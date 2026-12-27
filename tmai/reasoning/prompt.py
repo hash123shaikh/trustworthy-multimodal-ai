@@ -58,9 +58,10 @@ def build_prompt(facts: Sequence[Evidence], literature: Sequence[Evidence], pred
 
 def parse_claims(text: str, prompt: Prompt) -> list[Claim]:
     """Raise ParseError on anything but the requested JSON. Unknown aliases are kept, so the verifier can reject them."""
-    m = re.search(r"\{.*\}", text, re.S)
+    m = re.search(r'"claims"\s*:\s*(?=\[)', text)
     try:
-        items = json.loads(m[0])["claims"] if m else None
+        # Read the claims list itself, so a missing final bracket does not matter. A cut-off list still fails.
+        items = json.JSONDecoder().raw_decode(text, m.end())[0] if m else None
         if not isinstance(items, list) or not items:
             raise ParseError("no claims")
         out = []

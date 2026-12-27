@@ -31,6 +31,7 @@ Each reads the output of the one before. Replace `C` with `experiments/data/hist
 |---|---|
 | `python experiments/prepare_images.py --config C` | cached CT volumes |
 | `python experiments/encode.py --config C` | CT-FM and MedCPT features |
+| `python experiments/audit_images.py --config C` | crop sizes, repeated scans, hospital fingerprint |
 | `python experiments/baselines.py --config C` | single modalities, hospital-only and presence-only controls |
 | `python experiments/fusion.py --config C` | fusion, calibration, ablations, label-permutation check |
 | `python experiments/evidence.py --config C` | retrieval, explanations, claim checks |

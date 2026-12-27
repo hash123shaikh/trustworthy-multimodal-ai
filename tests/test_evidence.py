@@ -155,6 +155,14 @@ def test_parse_retry_then_give_up():
         parse_claims('{"claims":[{"type":"opinion","text":"x","cites":[]}]}', p)
 
 
+def test_missing_final_bracket_is_fine_but_a_cut_off_list_is_not():
+    p = prompt()
+    full = reply(("observation", "The patient is male.", ["P2"]), ("prediction", "adenocarcinoma, 0.83", ["MODEL"]))
+    assert len(parse_claims("```json\n" + full[:-1], p)) == 2
+    with pytest.raises(ParseError):
+        parse_claims(full[:-3], p)
+
+
 def test_trace():
     p = prompt()
     c = [Claim("x", ClaimType.OBSERVATION, (FACTS[0].id,)), Claim("y", ClaimType.PREDICTION, (RUN,))]
