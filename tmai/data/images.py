@@ -46,21 +46,28 @@ def _box(mask: np.ndarray) -> tuple[slice, ...]:
     return tuple(slice(int(a.min()), int(a.max()) + 1) for a in np.nonzero(mask))
 
 
+def _filled(m: np.ndarray) -> np.ndarray:
+    """Close gaps up to about 12 mm (thin chest walls), then fill holes. `m` is one slice."""
+    disk = ndimage.iterate_structure(ndimage.generate_binary_structure(2, 1), 2)
+    p = ndimage.binary_closing(np.pad(m, 4), disk)
+    lab, _ = ndimage.label(~p)
+    return (p | ((lab > 0) & (lab != lab[0, 0])))[4:-4, 4:-4]  # the padded corner is always outside
+
+
 def body_mask(hu: np.ndarray) -> np.ndarray:
     """Largest solid object, filled slice by slice. Leaves out the table, cushions and other hospital equipment."""
-    solid = ndimage.binary_opening(hu > -300, iterations=1)
-    lab, n = ndimage.label(solid)
+    lab, n = ndimage.label(ndimage.binary_opening(hu > -300))
     if n == 0:
         return np.zeros(hu.shape, bool)
     size = np.bincount(lab.ravel())
     size[0] = 0
-    body = lab == size.argmax()
-    return np.stack([ndimage.binary_fill_holes(s) for s in body])
+    return np.stack([_filled(s) for s in lab == size.argmax()])
 
 
 def lung_box(hu: np.ndarray, spacing: tuple[float, ...]) -> tuple[slice, ...] | None:
-    """Bounding box of the large air regions inside the body, without the airway above the lungs."""
-    air = (hu < -400) & body_mask(hu)
+    """Box around both lungs. Constants assume voxels of about 3 mm. Checked against 461 tumour outlines (docs/PROTOCOL.md)."""
+    inside = body_mask(hu)
+    air = (hu < -400) & inside
     # Cut passages up to about 18 mm wide: in scans that include the head, the airway joins the lungs to outside air.
     lab, n = ndimage.label(ndimage.binary_opening(air, iterations=3))
     if n == 0:
@@ -77,7 +84,17 @@ def lung_box(hu: np.ndarray, spacing: tuple[float, ...]) -> tuple[slice, ...] | 
     lung = ndimage.binary_dilation(np.isin(lab, keep), iterations=2) & air
     area = lung.sum((1, 2))
     lung[area < 0.05 * area.max()] = False  # trachea and pharynx: air, but only a sliver of it
-    return _box(lung)
+    s, p, l = _box(lung)
+    # A collapsed or solid lung holds no air, and may hold the tumour: mirror the box about the body's midline.
+    mids = [(c[0] + c[-1]) / 2 for c in (np.flatnonzero(b.any(0)) for b in inside[s]) if len(c)]
+    mid = float(np.median(mids))
+    half = max(mid - l.start, l.stop - 1 - mid)
+    return s, p, slice(max(0, int(np.floor(mid - half))), min(hu.shape[2], int(np.ceil(mid + half)) + 1))
+
+
+def shows_chest(x: torch.Tensor, cfg: ImageConfig) -> bool:
+    """False for abdominal scans that catch only the lung bases (under 90 mm of lung, plus margins)."""
+    return x.shape[1] * cfg.spacing_mm[0] >= 90 + 2 * cfg.margin_mm
 
 
 def preprocess_ct(path: Path, cfg: ImageConfig, info: dict | None = None) -> torch.Tensor:

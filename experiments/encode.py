@@ -8,7 +8,7 @@ import torch
 
 from tmai.config import load_config
 from tmai.data.audit import thumbnail
-from tmai.data.images import cache_path, cached_ct
+from tmai.data.images import cache_path, cached_ct, shows_chest
 from tmai.pipeline import features_file, load_study, reading_texts
 
 
@@ -31,10 +31,12 @@ def images(study, cfg, wait):
             z = model(x[None].cuda())[-1].float().mean((2, 3, 4))[0].cpu().numpy()
         if not np.isfinite(z).all():
             raise RuntimeError(f"non-finite features for {k}")
-        np.savez(f, z=z, thumb=thumbnail(x))
+        np.savez(f, z=z, thumb=thumbnail(x), chest=shows_chest(x, cfg.image))
         if i % 50 == 0:
             print(i, len(keys), x.shape, f"{torch.cuda.max_memory_allocated() / 2**30:.1f} GiB", flush=True)
-    new = pd.DataFrame({k: np.load(part / f"{k}_{tag}.npz")["z"] for k in keys}).T
+    chest = [k for k in keys if np.load(part / f"{k}_{tag}.npz")["chest"]]
+    print("no chest CT, treated as missing:", sorted(set(keys) - set(chest)))
+    new = pd.DataFrame({k: np.load(part / f"{k}_{tag}.npz")["z"] for k in chest}).T
     new.columns = [f"f{i}" for i in range(new.shape[1])]
     if out.exists():  # several tasks share one file
         old = pd.read_parquet(out)

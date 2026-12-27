@@ -72,6 +72,22 @@ def test_air_trapped_above_the_lungs_is_ignored():
     assert lung_box(hu, (3.0, 3.0, 3.0))[0] == slice(5, 35)
 
 
+def test_collapsed_lung_stays_in_the_box():
+    hu = np.full((60, 90, 100), -1000.0)
+    hu[:, 10:80, 10:90] = 40
+    hu[10:50, 20:70, 15:45] = -850  # right lung only; the left is solid
+    b = lung_box(hu, (3.0, 3.0, 3.0))[2]
+    assert b.start <= 15 and b.stop >= 85
+
+
+def test_thin_chest_wall():
+    hu = np.full((60, 90, 100), -1000.0)
+    hu[:, 10:80, 10:90] = 40
+    hu[10:50, 20:70, 15:45] = hu[10:50, 20:70, 55:85] = -850
+    hu[20:40, 40:43, 10:16] = -850  # wall broken over 9 mm
+    assert lung_box(hu, (3.0, 3.0, 3.0))[0] == slice(10, 50)
+
+
 def test_montage_shows_anterior_on_top():
     from tmai.reasoning.models import ct_montage
     x = torch.zeros(1, 9, 40, 40)

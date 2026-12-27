@@ -84,3 +84,4 @@ so it tests transfer with missing modalities, not the full system. No tuning aft
 |---|---|---|
 - 2026-12-27, before any image result: CT crop changed after viewing sample scans. It had included a positioning cushion (Lung1) and the head and neck (Lung3). Now: air inside the body only, airway cut, regions at lung height only. No labels were used.
 - 2026-12-27: retrieved passages that address the model ("ignore the instructions ...") are dropped before the prompt. The verifier checks that a source says something, not that it is true.
+- 2026-12-27, before any image result: crop rule revised once more and checked against the 461 available tumour outlines (used for this check only, never as model input). Tumours mostly outside the crop: 3 before, 0 after. Partly outside: 18 before, 14 after (at least 73% kept). Four Radiogenomics scans show the abdomen with under 90 mm of lung; their CT is treated as missing. No diagnosis was used.
