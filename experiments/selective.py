@@ -13,15 +13,20 @@ from tmai.pipeline import load_study
 from tmai.runs import start_run
 from tmai.uncertainty.selectors import SELECTORS, Selector
 
+# Control added after the first result, on review: how much of the gain is just "the prediction is this hospital's usual diagnosis"?
+CONTROL = {"control: confidence + usual diagnosis of the hospital": ("confidence", "usual_diagnosis")}
 ABLATIONS = {f"joint without {x}": tuple(s for s in SELECTORS["joint"] if s != x) for x in SELECTORS["joint"]}
 
 
 def score(df: pd.DataFrame, seed: int) -> pd.DataFrame:
     """Fit each selector on a fold's calibration patients and score that fold's test patients."""
-    out = []
+    out, df = [], df.copy()
+    if "cohort" in df:
+        usual = df[df.set == "calib"].groupby(["fold", "cohort"]).label.mean().round().rename("usual").reset_index()
+        df["usual_diagnosis"] = (df.pred == df.merge(usual, on=["fold", "cohort"], how="left").usual.to_numpy()).astype(float)
     for _, g in df.groupby("fold"):
         ca, te = g[g.set == "calib"], g[g.set == "test"].copy()
-        for n, sig in {**SELECTORS, **ABLATIONS}.items():
+        for n, sig in {**SELECTORS, **ABLATIONS, **(CONTROL if "usual_diagnosis" in df else {})}.items():
             te[f"risk:{n}"] = Selector(sig).fit(ca).risk(te)
         out.append(te)
     t = pd.concat(out).sort_values("key", ignore_index=True)
@@ -42,6 +47,20 @@ def summarise(t: pd.DataFrame, draws: int = 2000) -> tuple[pd.DataFrame, dict]:
          "rare-common gap at 80%": diff(lambda i, v: M.stratum_gap(e[i], v[i], rare[i])["gap"]),
          "coverage of rare at 80%": diff(lambda i, v: M.stratum_gap(e[i], v[i], rare[i])["coverage_rare"])}
     return pd.DataFrame(rows), d
+
+
+def by_coverage(t: pd.DataFrame, draws: int = 1000) -> pd.DataFrame:
+    """The gap at other coverages, with error counts, so one chosen coverage cannot carry the conclusion."""
+    e, rare, rows = t.error.to_numpy(float), (t.stratum == "rare").to_numpy(), []
+    j, c = t["risk:joint"].to_numpy(), t["risk:confidence"].to_numpy()
+    for q in (0.6, 0.7, 0.8, 0.9):
+        gap = lambda i, v: M.stratum_gap(e[i], v[i], rare[i], q)["gap"]
+        n = {}
+        for name, v in (("joint", j), ("confidence", c)):
+            k = np.argsort(v, kind="stable")[:round(q * len(t))]
+            n[f"rare errors / answered, {name}"] = f"{int(e[k][rare[k]].sum())}/{int(rare[k].sum())}"
+        rows.append({"coverage": q, **bootstrap_ci(lambda i: gap(i, j) - gap(i, c), len(t), draws), **n})
+    return pd.DataFrame(rows)
 
 
 def verdict(d: dict) -> str:
@@ -68,6 +87,12 @@ if __name__ == "__main__":
             "", "## Joint minus confidence-only (negative AURC = better)", "",
             markdown(pd.DataFrame([{"measure": k, **v} for k, v in d.items()])), "", "## All selectors", "", markdown(table)]
     metrics = {"primary": d, "verdict": verdict(d), "table": table.to_dict("records")}
+    text += ["", "## Change in the rare-common gap at other coverages (joint minus confidence)", "", markdown(by_coverage(t))]
+    p = pd.read_parquet(s.out / "fusion" / "primary.parquet").query("set == 'test'")
+    cov = pd.DataFrame([{"cohort": c, "true class": int(y), "coverage": float(g[f"set{int(y)}"].mean())} for (c, y), g in p.groupby(["cohort", "label"])])
+    text += ["", "## Conformal coverage by hospital and class (target 0.90, all repeats)", "", markdown(cov)]
+    text += ["", "## Mean signal when the prediction is right or wrong", "",
+             markdown(t.groupby(["cohort", "error"])[list(SELECTORS["joint"])].mean().reset_index())]
     for c in ("cohort", "pattern"):
         text += ["", f"## Joint minus confidence-only by {c}", ""]
         rows = []

@@ -61,7 +61,7 @@ def parse_pubmed(xml: bytes) -> list[dict]:
             (c.findtext("Article/Journal/JournalIssue/PubDate/MedlineDate") or "")[:4]
         out.append({"pmid": c.findtext("PMID"), "title": "".join(c.find("Article/ArticleTitle").itertext()).strip(),
                     "journal": c.findtext("Article/Journal/ISOAbbreviation") or "", "year": year, "abstract": text,
-                    "same_patients": bool(SAME_PATIENTS.search(text))})
+                    "same_patients": bool(SAME_PATIENTS.search(text) or SAME_PATIENTS.search("".join(c.find("Article/ArticleTitle").itertext())))})
     return out
 
 

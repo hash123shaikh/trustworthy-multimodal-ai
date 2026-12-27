@@ -49,28 +49,25 @@ class Explainer:
         lit = self.support.bundle(facts) if literature is None else literature
         return build_prompt(reading_first, lit, class_name(self.s.cfg.task, pred), prob, f"run:{self.s.cfg.task}:{self.s.cfg.sha256()[:8]}")
 
-    def reverify(self):
-        """Check the stored replies again with the current rules. Nothing is generated. The old file is kept."""
-        rows = []
-        for r in self.done.values():
-            p = self.prompt(r["key"], r["pred"], r["prob"])
-            if {a: x.id for a, x in p.alias.items()} != r["evidence_ids"]:
-                raise RuntimeError(f"evidence changed for {r['id']}")
-            try:
-                rows.append(r | verify_all(parse_claims(r["raw"], p), p, self.v, r["raw"]).to_json())
-            except ParseError:
-                rows.append(r)
-        self.store.rename(self.store.with_suffix(".before_reverify.jsonl"))
-        self.store.write_text("".join(json.dumps(r) + "\n" for r in rows))
-        self.done = {r["id"]: r for r in rows}
+    def recheck(self, r, p):
+        """Check a stored reply with the current rules. Nothing is generated."""
+        if {a: x.id for a, x in p.alias.items()} != r["evidence_ids"]:
+            raise RuntimeError(f"evidence changed for {r['id']}")
+        try:
+            return r | verify_all(parse_claims(r["raw"], p), p, self.v, r["raw"]).to_json()
+        except ParseError:
+            return r | {"kept": [], "removed": [], "parse_failed": True, "supported_fraction": 0.0}
 
     def run(self, jobs, batch=2, tag=""):
         """jobs: (key, predicted class, probability of that class[, literature])."""
         todo = {}
         for j in jobs:
             i = f"{tag}{j[0]}:{j[1]}:{j[2]:.2f}"
-            if i not in self.done:
+            if i in self.done:
+                self.done[i] = self.recheck(self.done[i], self.prompt(*j))
+            else:
                 todo[i] = j
+        self.store.write_text("".join(json.dumps(r) + "\n" for r in self.done.values()))
         items = sorted(todo.items())
         if items and self.vlm is None:
             self.vlm = VisionLanguage()
@@ -116,12 +113,9 @@ if __name__ == "__main__":
     a = argparse.ArgumentParser()
     a.add_argument("--config", type=Path, required=True)
     a.add_argument("--limit", type=int)
-    a.add_argument("--reverify", action="store_true", help="check stored replies again before continuing")
     a = a.parse_args()
     cfg = load_config(a.config)
     s, sup, ex = build(cfg)
-    if a.reverify:
-        ex.reverify()
     d = pd.read_parquet(s.out / "fusion" / "primary.parquet").query("repeat == 0")
     if a.limit:
         d = d.head(a.limit)

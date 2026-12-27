@@ -64,6 +64,7 @@ Clinical-only logistic regression; site only; modality presence only; each modal
 ## External test
 
 Each external patient is scored by all five repeat-0 fold pipelines (features, 5 seeds, temperature, selectors) and the results are averaged. No model is refitted.
+The averaged probability gives the final prediction. Each pipeline's selector scores that pipeline's own prediction and signals. A pipeline that predicts the other class contributes 1 minus its risk. Abstention is the share of pipelines whose own risk is above the development threshold (80% coverage). One explanation is generated per patient, for the final prediction, and its supported fraction is used by all pipelines. The comparator for large-cell abstention is in-class Lung1 patients.
 
 Lung3 and the large-cell patients are evaluated **once**, after the code and config are frozen by commit hash. Lung3 has no text, genes or age,
 so it tests transfer with missing modalities, not the full system. No tuning afterwards.
@@ -86,3 +87,9 @@ so it tests transfer with missing modalities, not the full system. No tuning aft
 - 2026-12-27: retrieved passages that address the model ("ignore the instructions ...") are dropped before the prompt. The verifier checks that a source says something, not that it is true.
 - 2026-12-27, before any image result: crop rule revised once more and checked against the 461 available tumour outlines (used for this check only, never as model input). Tumours mostly outside the crop: 3 before, 0 after. Partly outside: 18 before, 14 after (at least 73% kept). Four Radiogenomics scans show the abdomen with under 90 mm of lung; their CT is treated as missing. No diagnosis was used.
 - 2026-12-27, before the selective-prediction result was computed: the exact-match check ignores articles ("the", "a", "an"). It had rejected about 100 true location claims ("lobe of the left lung" for "lobe of left lung"), only in patients with radiologist readings. Stored replies were checked again, not regenerated.
+- 2026-12-27, AFTER the first development result (commit 3d18073: joint minus confidence AURC -0.004, 95% CI -0.027 to 0.021; gap change +0.058, 0.008 to 0.118) and BEFORE the external test. An independent reviewer read the code. Changes:
+  - External test: signals had been averaged before the selectors. That lowers confidence and inflates abstention (28% instead of 20% on development patients). Now scored per pipeline, as the protocol says. Comparator added for large cell. Every attempt is logged.
+  - Verifier: closed gaps that accepted claims with content outside the source, an unnamed finding, or an invented reason. Stored replies are checked again, not regenerated. The development result is recomputed with these rules; both versions are reported.
+  - Stage codes "PT2" and "PN2" are read as T2 and N2 (two Lung3 records).
+  - Post-hoc additions, not hypotheses: a control selector that knows the hospital's usual diagnosis, the gap at other coverages, conformal coverage by hospital and class.
+  - The primary hypothesis, signals, selectors and models are unchanged.

@@ -123,6 +123,37 @@ def test_articles_do_not_matter_but_side_does():
         assert Verifier(nli).check(c, f, "adenocarcinoma", .8, RUN).status == want
 
 
+GAPS = [  # every claim here was wrongly accepted before the independent review
+    ("Emphysema", "present", "Cavitation is present."), ("Emphysema", "present", "It is present."),
+    ("Sex", "male", "The patient is male with a spiculated margin and pleural invasion."),
+    ("T stage", "T2", "The tumour is stage T2 with N3 nodal disease."),
+    ("Satellite nodules in the same lobe", "absent", "There is no emphysema."),
+    ("Sex", "male", "The male patient has a malignant lung carcinoma."), ("Emphysema", "present", "Emphysema is not present.")]
+
+
+@pytest.mark.parametrize("field,value,text", GAPS)
+def test_review_gaps_are_closed(field, value, text):
+    f = Evidence(EvidenceKind.PATIENT_FACT, f"{field}: {value}", SourceRef("x", "y", "h"), {"field": field, "value": value})
+    assert Verifier(nli).check(Claim(text, ClaimType.OBSERVATION, (f.id,)), [f], "adenocarcinoma", .75, RUN).status != "supported"
+
+
+@pytest.mark.parametrize("field,value,text", [
+    ("Emphysema", "absent", "Emphysema is absent."), ("Emphysema", "absent", "The patient has no emphysema."), ("Age", "77 years", "The patient is 77 years old."),
+    ("Axial location", "peripheral", "The lesion is located in the peripheral region."), ("N stage", "N0", "The N stage is N0."),
+    ("Nodules in another lobe of the same lung", "absent", "Nodules in another lobe of the same lung are absent."),
+    ("Internal features", "internal air bronchogram sign", "The nodule shows an internal air bronchogram sign.")])
+def test_plain_statements_still_pass(field, value, text):
+    f = Evidence(EvidenceKind.PATIENT_FACT, f"{field}: {value}", SourceRef("x", "y", "h"), {"field": field, "value": value})
+    assert Verifier(nli).check(Claim(text, ClaimType.OBSERVATION, (f.id,)), [f], "adenocarcinoma", .75, RUN).status == "supported"
+
+
+def test_prediction_may_not_add_reasons_or_other_classes():
+    for t in ("The model favours squamous cell carcinoma over adenocarcinoma with probability 0.83.",
+              "Adenocarcinoma is predicted at 0.83 because of the spiculated margin and EGFR mutation."):
+        assert status(t, "prediction", ["MODEL"]) == "insufficient"
+    assert status("The predicted class is adenocarcinoma with a calibrated probability of 0.83.", "prediction", ["MODEL"]) == "supported"
+
+
 def test_prediction_rules():
     ok = "The model predicts adenocarcinoma with probability 0.83."
     assert status(ok, "prediction", ["MODEL"]) == "supported"

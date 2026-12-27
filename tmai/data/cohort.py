@@ -44,7 +44,7 @@ def _stage(value: object, letter: str, top: int, notes: Counter) -> float:
     """'T2a' and 'T2' both give 2: the suffix is only used by one hospital."""
     if not isinstance(value, str) or not value.strip():
         return np.nan
-    m = re.fullmatch(rf"{letter}([0-{top}])[a-c]?", value.strip())
+    m = re.fullmatch(rf"[pc]?{letter}([0-{top}])[a-c]?", value.strip(), re.I)  # "PT2" is pathological T2
     if not m or (letter == "T" and m[1] == "0"):
         notes[f"{letter.lower()}_stage_unrecognised:{value.strip()}"] += 1
         return np.nan

@@ -72,7 +72,7 @@ def parse_claims(text: str, prompt: Prompt) -> list[Claim]:
             ids = tuple(prompt.model_run_id if a == MODEL_ALIAS else prompt.alias[a].id if a in prompt.alias else f"unknown:{a}"
                         for a in map(str, cites))
             out.append(Claim(c["text"].strip(), ClaimType(c["type"]), ids))
-        return out
+        return list(dict.fromkeys(out))  # a repeated claim counts once
     except ParseError:
         raise
     except (KeyError, TypeError, ValueError, AttributeError) as e:
