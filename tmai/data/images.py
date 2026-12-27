@@ -46,17 +46,38 @@ def _box(mask: np.ndarray) -> tuple[slice, ...]:
     return tuple(slice(int(a.min()), int(a.max()) + 1) for a in np.nonzero(mask))
 
 
+def body_mask(hu: np.ndarray) -> np.ndarray:
+    """Largest solid object, filled slice by slice. Leaves out the table, cushions and other hospital equipment."""
+    solid = ndimage.binary_opening(hu > -300, iterations=1)
+    lab, n = ndimage.label(solid)
+    if n == 0:
+        return np.zeros(hu.shape, bool)
+    size = np.bincount(lab.ravel())
+    size[0] = 0
+    body = lab == size.argmax()
+    return np.stack([ndimage.binary_fill_holes(s) for s in body])
+
+
 def lung_box(hu: np.ndarray, spacing: tuple[float, ...]) -> tuple[slice, ...] | None:
-    """Bounding box of large air regions that do not touch the in-plane border."""
-    lab, n = ndimage.label(hu < -400)
+    """Bounding box of the large air regions inside the body, without the airway above the lungs."""
+    air = (hu < -400) & body_mask(hu)
+    # Cut passages up to about 18 mm wide: in scans that include the head, the airway joins the lungs to outside air.
+    lab, n = ndimage.label(ndimage.binary_opening(air, iterations=3))
     if n == 0:
         return None
-    edge = np.unique(np.concatenate([lab[:, [0, -1], :].ravel(), lab[:, :, [0, -1]].ravel()]))
     vol = np.bincount(lab.ravel()) * float(np.prod(spacing)) / 1000  # mL
     vol[0] = 0
-    vol[edge] = 0
     keep = np.flatnonzero(vol >= max(200.0, 0.1 * vol.max()))
-    return _box(np.isin(lab, keep)) if len(keep) else None
+    if not len(keep):
+        return None
+    # Left and right lung share their height range. Air trapped between neck, pillow and table lies above them.
+    rows = {k: np.flatnonzero((lab == k).any((1, 2))) for k in keep}
+    main = rows[vol.argmax()]
+    keep = [k for k, r in rows.items() if np.isin(r, main).mean() >= 0.5]
+    lung = ndimage.binary_dilation(np.isin(lab, keep), iterations=2) & air
+    area = lung.sum((1, 2))
+    lung[area < 0.05 * area.max()] = False  # trachea and pharynx: air, but only a sliver of it
+    return _box(lung)
 
 
 def preprocess_ct(path: Path, cfg: ImageConfig, info: dict | None = None) -> torch.Tensor:

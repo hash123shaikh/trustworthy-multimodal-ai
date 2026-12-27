@@ -82,3 +82,5 @@ so it tests transfer with missing modalities, not the full system. No tuning aft
 
 | Date | Change | Reason |
 |---|---|---|
+- 2026-12-27, before any image result: CT crop changed after viewing sample scans. It had included a positioning cushion (Lung1) and the head and neck (Lung3). Now: air inside the body only, airway cut, regions at lung height only. No labels were used.
+- 2026-12-27: retrieved passages that address the model ("ignore the instructions ...") are dropped before the prompt. The verifier checks that a source says something, not that it is true.

@@ -26,7 +26,7 @@ class ImageConfig(_Strict):
     hu_max: float = 2048.0
     crop: Literal["lung", "body"] = "lung"
     margin_mm: float = 10.0
-    version: int = 1
+    version: int = 2  # raise when the preprocessing code changes, so old caches are not reused
 
 
 class DataConfig(_Strict):

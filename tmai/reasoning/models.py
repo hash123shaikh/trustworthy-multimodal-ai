@@ -16,7 +16,7 @@ def ct_montage(x: torch.Tensor, height: int = 224):
     hu = x[0].float() * 3072 - 1024
     tiles = []
     for f in (0.75, 0.5, 0.25):
-        s = hu[int(f * (hu.shape[0] - 1))].flip(0).flip(1)  # anterior on top, patient left on the right
+        s = hu[int(f * (hu.shape[0] - 1))]  # rows run to posterior, columns to patient left: the usual radiology view
         a = ((s + 1000) / 1400).clamp(0, 1).mul(255).byte().numpy()
         im = Image.fromarray(a)
         tiles.append(im.resize((max(1, round(im.width * height / im.height)), height)))

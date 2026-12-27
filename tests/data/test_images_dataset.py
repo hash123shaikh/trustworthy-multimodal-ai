@@ -7,7 +7,7 @@ from torch.utils.data import DataLoader
 from tmai.config import ImageConfig
 from tmai.data.cohort import build_cohort
 from tmai.data.dataset import ModalityDropout, MultimodalDataset, collate
-from tmai.data.images import CTReadError, cache_path, cached_ct, preprocess_ct
+from tmai.data.images import CTReadError, cache_path, cached_ct, lung_box, preprocess_ct
 from tmai.types import MODALITIES, Modality
 
 
@@ -46,6 +46,38 @@ def test_orientation_invariant_range_and_crop(tmp_path):
     b = preprocess_ct(phantom(tmp_path / "b.nii.gz", flip=True), CFG)
     assert info["crop"] == "lung" and torch.allclose(a, b, atol=1e-4)
     assert a.min() >= 0 and a.max() == 1.0
+
+
+def test_crop_ignores_cushion_and_neck(tmp_path):
+    """A hollow cushion behind the patient and a long airway above the lungs must not enlarge the crop."""
+    p = phantom(tmp_path / "a.nii.gz")
+    clean = preprocess_ct(p, CFG).shape
+    img = nib.load(p)
+    v = np.asarray(img.dataobj).copy()
+    v[20:130, 133:149, :] = 60
+    v[22:128, 135:147, 2:-2] = -900      # foam inside a shell, 1.2 L or more
+    v[71:80, 90:99, 85:] = -1000         # 18 mm airway up to the last slice
+    q = tmp_path / "b.nii.gz"
+    nib.save(nib.Nifti1Image(v, img.affine), q)
+    assert all(abs(a - b) <= 2 for a, b in zip(clean, preprocess_ct(q, CFG).shape))
+
+
+def test_air_trapped_above_the_lungs_is_ignored():
+    hu = np.full((60, 70, 70), -1000.0)
+    hu[:, 5:65, 5:65] = 40
+    hu[5:35, 15:50, 10:30] = hu[5:35, 15:50, 40:60] = -850
+    hu[42:56, 20:50, 20:50] = -1000  # air around the neck ...
+    hu[20:44, 30:35, 30:35] = -1000  # ... joined to both lungs by a 15 mm airway
+    hu[20:23, 30:35, 28:42] = -1000
+    assert lung_box(hu, (3.0, 3.0, 3.0))[0] == slice(5, 35)
+
+
+def test_montage_shows_anterior_on_top():
+    from tmai.reasoning.models import ct_montage
+    x = torch.zeros(1, 9, 40, 40)
+    x[:, :, :20] = 0.4  # first rows are anterior
+    a = np.asarray(ct_montage(x, 40))[..., 0]
+    assert a[5].mean() > a[35].mean()
 
 
 def test_unreadable_file_names_the_path(tmp_path):
