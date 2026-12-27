@@ -39,4 +39,4 @@ Each reads the output of the one before. Replace `C` with `experiments/data/hist
 | `python experiments/counterfactual.py --config C` | do explanations follow their evidence? |
 | `python experiments/labelling.py --config C` | blinded sheets for human raters |
 | `python experiments/external.py --config C --i-understand-this-runs-once` | locked external test |
-| `streamlit run tmai/app/main.py --server.address 127.0.0.1` | interface, saved runs only |
+| `streamlit run tmai/app/main.py --server.address 127.0.0.1 --client.toolbarMode minimal` | interface, saved runs only |

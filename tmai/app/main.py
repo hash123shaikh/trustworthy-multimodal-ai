@@ -39,7 +39,8 @@ if not tasks:
 with st.sidebar:
     task = st.selectbox("Task", tasks)
     df, explanations = load(task)
-    coverage = st.slider("Share of cases to answer", 0.3, 1.0, 0.8, 0.05)
+    coverage = st.slider("Share of cases passing the risk threshold", 0.3, 1.0, 0.8, 0.05,
+                         help="Fewer are answered: the system also abstains when both classes stay plausible.")
     cohort = st.selectbox("Cohort", ["All", *sorted(df.cohort.unique())])
     pattern = st.selectbox("Available data", ["All", *sorted(df.pattern.unique())])
     threshold = float(df["risk:joint"].quantile(coverage))
@@ -101,7 +102,8 @@ with mid:
                     st.caption("Matches the stored abstract." if ok else "WARNING: does not match the stored abstract.")
 with right:
     st.subheader("Generated explanation")
-    st.caption("Written by a language model. Each claim passed an automatic source check, which can be wrong.")
+    st.caption("Written by a language model. The automatic check asks only whether the cited source says this. "
+               "The source can be unusual or wrong, and the check can make mistakes.")
     if not e or e["parse_failed"]:
         st.write("No usable explanation was produced.")
     else:
