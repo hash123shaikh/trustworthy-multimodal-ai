@@ -1,0 +1,15 @@
+/cache/
+/runs/
+/external/
+/mlruns/
+*.nii.gz
+*.pt
+*.npy
+*.npz
+__pycache__/
+.pytest_cache/
+*.egg-info/
+labelling/*filled*
+
+/labelling/
+/.streamlit/

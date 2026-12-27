@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tmai"
+version = "0.1.0"
+description = "Trustworthy multimodal AI for evidence-grounded scientific reasoning"
+requires-python = ">=3.12"
+
+[tool.setuptools.packages.find]
+include = ["tmai*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["realdata: needs the local NSCLC cohorts", "gpu: needs a GPU"]
+addopts = "-m 'not realdata and not gpu' -q"

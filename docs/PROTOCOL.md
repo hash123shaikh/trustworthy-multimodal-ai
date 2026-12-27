@@ -1,0 +1,84 @@
+# Study protocol
+
+Written 2026-12-27, before any model was trained. Its git commit is the time stamp (local, not independently registered).
+Changes after this date go in the change log with a reason.
+
+## Main question
+
+Abstaining on model uncertainty can fail on rare cases ([Lechuga López 2026](https://consensus.app/papers/details/w:f4eb8624-6042-44c1-943e-8a0a52bd1189/?utm_source=claude_code)).
+**Does adding checks on retrieved evidence fix that, or make it worse?**
+
+- **H1 (primary):** a joint selector (confidence + evidence signals) has lower AURC than a confidence-only selector fitted the same way.
+- **H2 (key secondary, two-sided):** the joint selector changes the rare-minus-common gap in selective risk at 80% coverage.
+
+## Tasks and patients
+
+| | histology (primary) | egfr (exploratory) |
+|---|---|---|
+| Label 1 / 0 | adenocarcinoma / squamous | mutant / wild type |
+| Development | Lung1 203, Radiogenomics 207 | Radiogenomics 172 (43 mutant) |
+| External, tested once | Lung3 78 | none |
+| Out of class | large cell 115 | none |
+| Clinical inputs | age, sex, T (1-4), N (0-3) | same + smoking, pack-years |
+| Rare stratum | squamous in Radiogenomics (35), adenocarcinoma in Lung1 (51) | mutant (43) |
+
+"Rare" means the minority class within a hospital, not a rare disease.
+
+## Resampling
+
+5 x 5 repeated cross-validation, by patient, stratified by cohort x label. In each fold, 20% of non-test patients are for calibration
+and selector fitting only. Everything fitted (scaling, gene choice, temperature, selectors, similar-case index) uses only its permitted part.
+Steps that use the language model run on repeat 0 only.
+
+## Models
+
+- Image: frozen CT-FM features of the lung region. Text: frozen MedCPT article encoder on templated readings. Genes: 2,000 most variable, z-scored.
+  Each is reduced by PCA (32 / 16 / 16 components) fitted on training patients. Clinical: median imputation and scaling, no missing indicators.
+- **Primary model:** masked attention fusion, modality dropout 0.3, mean of 5 seeds. **Baseline:** late fusion (mean logit of per-modality logistic models).
+- Training weights P(cohort)P(label)/P(cohort, label) make hospital and label independent, so the hospital is not a useful shortcut. Unweighted training is an ablation.
+- Hyperparameters are fixed in code before the first run; none is chosen by test-fold results.
+
+## Selectors
+
+Each is a logistic model for "the prediction is wrong", fitted on calibration patients.
+
+| Selector | Inputs |
+|---|---|
+| Confidence only (comparator) | calibrated confidence |
+| **Joint (primary)** | confidence, ensemble disagreement, similar-case agreement, literature support margin, supported-claim fraction |
+| Reference | disagreement only; evidence only; random |
+
+## Endpoints
+
+- **Primary:** AURC(joint) - AURC(confidence only), out-of-fold on development patients, repeat 0. Paired patient bootstrap, 2,000 draws, 95% CI.
+  H1 is met only if the whole interval is below 0.
+- **Key secondary:** CA-AURC difference; change in the rare-minus-common gap at 80% coverage; both with 95% CI.
+- **Other:** AUROC, AUPRC, Brier, ECE, conformal coverage by class, claim support, counterfactual tests, all by cohort, stratum and modality pattern.
+- Discrimination is reported **within cohort**. A pooled AUROC is never reported alone.
+- Bootstrap intervals treat fitted models as fixed, so they understate uncertainty from retraining. This is stated with every result.
+
+## Baselines
+
+Clinical-only logistic regression; site only; modality presence only; each modality alone; late fusion; random abstention.
+
+## External test
+
+Each external patient is scored by all five repeat-0 fold pipelines (features, 5 seeds, temperature, selectors) and the results are averaged. No model is refitted.
+
+Lung3 and the large-cell patients are evaluated **once**, after the code and config are frozen by commit hash. Lung3 has no text, genes or age,
+so it tests transfer with missing modalities, not the full system. No tuning afterwards.
+
+## Known limits, stated in advance
+
+- Histology mix differs by hospital, and text and genes exist only in Radiogenomics, so evidence signals may act as a hospital marker.
+  Therefore H1 is also reported within each cohort.
+- CT-FM was pretrained (without labels) on 148,000 public Imaging Data Commons scans, which probably include these cohorts.
+- The text is templated from coded fields, not clinical notes.
+- GEO does not define NA in the expression table (41% of values). The table contains no zeros and its smallest value is 0.12, so NA is read as "not detected" (0).
+- Claim support and retrieval relevance are scored automatically until human labels are added; such results are marked provisional.
+- EGFR: about 7 mutants per calibration set, so class-conditional conformal cannot reach alpha below 1/8.
+
+## Change log
+
+| Date | Change | Reason |
+|---|---|---|
