@@ -115,6 +115,14 @@ def test_observation_rules():
     assert status("The margin is spiculated.", "observation", ["P99"]) == "insufficient"
 
 
+def test_articles_do_not_matter_but_side_does():
+    f = patient_facts("k", {}, Reading("R", (Finding("Location", ("upper lobe of left lung",), "x"),)))
+    p = build_prompt(f, [], "adenocarcinoma", .8, RUN)
+    for text, want in (("It is in the upper lobe of the left lung.", "supported"), ("It is in the upper lobe of the right lung.", "contradicted")):
+        c = parse_claims(reply(("observation", text, ["P1"])), p)[0]
+        assert Verifier(nli).check(c, f, "adenocarcinoma", .8, RUN).status == want
+
+
 def test_prediction_rules():
     ok = "The model predicts adenocarcinoma with probability 0.83."
     assert status(ok, "prediction", ["MODEL"]) == "supported"

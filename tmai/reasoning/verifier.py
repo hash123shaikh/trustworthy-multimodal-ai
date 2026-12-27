@@ -19,7 +19,8 @@ def _numbers(s: str) -> list[float]:
 
 
 def _norm(s: str) -> str:
-    return re.sub(r"[^a-z0-9]+", " ", s.lower()).strip()
+    words = re.sub(r"[^a-z0-9]+", " ", s.lower()).split()
+    return " ".join(w for w in words if w not in ("the", "a", "an"))
 
 
 def _word_in(needle: str, hay: str) -> bool:
