@@ -10,37 +10,65 @@ Bootstrap intervals hold the fitted models fixed, so they understate uncertainty
 
 | measure | estimate | low | high | n |
 |---|---|---|---|---|
-| AURC | -0.004 | -0.027 | 0.021 | 410 |
-| CA-AURC | -0.014 | -0.040 | 0.013 | 410 |
-| rare-common gap at 80% | 0.058 | 0.008 | 0.118 | 410 |
-| coverage of rare at 80% | -0.012 | -0.091 | 0.048 | 410 |
+| AURC | -0.005 | -0.027 | 0.020 | 410 |
+| CA-AURC | -0.015 | -0.041 | 0.011 | 410 |
+| rare-common gap at 80% | 0.059 | 0.006 | 0.118 | 410 |
+| coverage of rare at 80% | -0.035 | -0.096 | 0.043 | 410 |
 
 ## All selectors
 
 | selector | AURC | CA-AURC | risk at 80% | risk_rare | risk_common | gap | coverage_rare | coverage_common |
 |---|---|---|---|---|---|---|---|---|
 | confidence | 0.149 | 0.172 | 0.195 | 0.446 | 0.133 | 0.313 | 0.756 | 0.812 |
-| joint | 0.145 | 0.159 | 0.201 | 0.500 | 0.129 | 0.371 | 0.744 | 0.815 |
+| joint | 0.144 | 0.157 | 0.198 | 0.500 | 0.128 | 0.372 | 0.721 | 0.821 |
 | disagreement | 0.174 | 0.197 | 0.216 | 0.468 | 0.158 | 0.310 | 0.721 | 0.821 |
-| evidence | 0.167 | 0.175 | 0.207 | 0.516 | 0.135 | 0.381 | 0.721 | 0.821 |
-| joint without confidence | 0.155 | 0.167 | 0.210 | 0.500 | 0.146 | 0.354 | 0.698 | 0.827 |
-| joint without disagreement | 0.146 | 0.159 | 0.195 | 0.484 | 0.125 | 0.359 | 0.744 | 0.815 |
+| evidence | 0.166 | 0.174 | 0.204 | 0.500 | 0.138 | 0.362 | 0.698 | 0.827 |
+| joint without confidence | 0.154 | 0.166 | 0.213 | 0.492 | 0.150 | 0.342 | 0.709 | 0.824 |
+| joint without disagreement | 0.145 | 0.158 | 0.195 | 0.484 | 0.125 | 0.359 | 0.744 | 0.815 |
 | joint without case_agreement | 0.170 | 0.185 | 0.204 | 0.449 | 0.139 | 0.310 | 0.802 | 0.799 |
-| joint without literature_margin | 0.142 | 0.160 | 0.195 | 0.475 | 0.131 | 0.344 | 0.709 | 0.824 |
+| joint without literature_margin | 0.141 | 0.158 | 0.192 | 0.467 | 0.131 | 0.336 | 0.698 | 0.827 |
 | joint without supported_fraction | 0.143 | 0.158 | 0.195 | 0.500 | 0.121 | 0.379 | 0.744 | 0.815 |
+| control: confidence + usual diagnosis of the hospital | 0.111 | 0.112 | 0.149 | 0.660 | 0.051 | 0.609 | 0.616 | 0.849 |
 | random | 0.230 | 0.236 | 0.238 | 0.431 | 0.190 | 0.241 | 0.756 | 0.812 |
+
+## Change in the rare-common gap at other coverages (joint minus confidence)
+
+| coverage | estimate | low | high | n | rare errors / answered, joint | rare errors / answered, confidence |
+|---|---|---|---|---|---|---|
+| 0.600 | 0.122 | -0.023 | 0.220 | 410 | 21/36 | 21/46 |
+| 0.700 | 0.112 | 0.022 | 0.206 | 410 | 28/52 | 24/56 |
+| 0.800 | 0.059 | 0.007 | 0.116 | 410 | 31/62 | 29/65 |
+| 0.900 | 0.003 | -0.029 | 0.043 | 410 | 32/73 | 32/74 |
+
+## Conformal coverage by hospital and class (target 0.90, all repeats)
+
+| cohort | true class | coverage |
+|---|---|---|
+| lung1 | 0 | 0.903 |
+| lung1 | 1 | 0.753 |
+| radiogenomics | 0 | 0.834 |
+| radiogenomics | 1 | 0.986 |
+
+## Mean signal when the prediction is right or wrong
+
+| cohort | error | confidence | disagreement | case_agreement | literature_margin | supported_fraction |
+|---|---|---|---|---|---|---|
+| lung1 | 0.000 | 0.744 | 0.128 | 0.668 | -0.009 | 0.935 |
+| lung1 | 1.000 | 0.731 | 0.120 | 0.506 | 0.024 | 0.961 |
+| radiogenomics | 0.000 | 0.849 | 0.054 | 0.677 | 0.024 | 0.972 |
+| radiogenomics | 1.000 | 0.708 | 0.166 | 0.484 | 0.002 | 1.000 |
 
 ## Joint minus confidence-only by cohort
 
 | cohort | patients | errors | estimate | low | high | n |
 |---|---|---|---|---|---|---|
-| lung1 | 203 | 77 | -0.070 | -0.119 | -0.011 | 203 |
-| radiogenomics | 207 | 19 | 0.001 | -0.016 | 0.016 | 207 |
+| lung1 | 203 | 77 | -0.072 | -0.120 | -0.014 | 203 |
+| radiogenomics | 207 | 19 | 0.000 | -0.016 | 0.015 | 207 |
 
 ## Joint minus confidence-only by pattern
 
 | pattern | patients | errors | estimate | low | high | n |
 |---|---|---|---|---|---|---|
-| clinical+genomic+image+text | 117 | 8 | 0.002 | -0.023 | 0.026 | 117 |
-| clinical+image | 213 | 77 | -0.069 | -0.115 | -0.017 | 213 |
+| clinical+genomic+image+text | 117 | 8 | -0.000 | -0.025 | 0.023 | 117 |
+| clinical+image | 213 | 77 | -0.070 | -0.116 | -0.018 | 213 |
 | clinical+image+text | 67 | 10 | 0.004 | -0.006 | 0.021 | 67 |
