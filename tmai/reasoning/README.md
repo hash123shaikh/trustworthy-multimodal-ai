@@ -1,6 +1,12 @@
 # Reasoning: write, check and decide
 
+<img src="../../docs/images/strip-4-5.svg" width="100%" alt="The patient's journey in seven stops. This folder: evidence, and answer or not.">
+
+*A fluent explanation is easy to write and easy to believe. So here, nothing the writer says is taken on trust.*
+
 The language model writes claims from the evidence it is given. Separate code checks every claim, and a fixed rule turns the signals into answer, caution or abstain.
+
+> **A made-up patient, [Case 003](../../web/demo/cases/demo-3.json):** the writer said "a peripheral mass typical of adenocarcinoma" and cited a paper. A paper knows nothing about this patient, so the sentence was removed.
 
 - **In:** a finished prediction and the retrieved evidence
 - **Out:** kept and removed claims, and a decision with its reasons
@@ -20,4 +26,6 @@ The language model writes claims from the evidence it is given. Separate code ch
 
 `Qwen/Qwen3-VL-4B-Instruct` writes the claims and `MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli` checks them. Neither can change the prediction.
 
-Up: [tmai](../README.md) | Previous: [retrieval](../retrieval/README.md) | Next: [explainability](../explainability/README.md)
+---
+
+← [retrieval](../retrieval/README.md) · Up: [tmai](../README.md) · [explainability](../explainability/README.md) →

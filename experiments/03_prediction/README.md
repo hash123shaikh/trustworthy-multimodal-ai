@@ -1,6 +1,13 @@
 # 03_prediction: predict and calibrate
 
+<img src="../../docs/images/strip-3.svg" width="100%" alt="The patient's journey in seven stops. This folder: prediction.">
+
+*Now the model has to commit: which cancer is it, and how sure is it?*
+
 One job: estimate the diagnosis and its probability, and compare with simple baselines.
+
+> **A made-up patient, [Case 001](../../web/demo/cases/demo-1.json)**, has all four kinds of data: adenocarcinoma, 94% sure.<br>
+> **[Case 003](../../web/demo/cases/demo-3.json)** has only a scan and clinical data: 57% sure, close to a coin toss.
 
 ## Inputs
 - `cache/image_*.parquet` and `cache/text.parquet` from stage 02
@@ -25,4 +32,6 @@ python experiments/03_prediction/attribution.py --config C       # exploratory: 
 ## Check
 In `fusion.md`, the run with shuffled labels scores about 0.5 within each hospital. If not, labels are leaking.
 
-Up: [experiments](../README.md) | Previous: [02_features](../02_features/README.md) | Next: [04_evidence](../04_evidence/README.md)
+---
+
+← [02_features](../02_features/README.md) · Up: [experiments](../README.md) · [04_evidence](../04_evidence/README.md) →

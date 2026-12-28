@@ -1,5 +1,9 @@
 # Documentation
 
+<img src="../docs/images/strip-all.svg" width="100%" alt="The patient's journey in seven stops. This folder: all seven stops.">
+
+*Three rooms: how it was built, what was planned and found, and the raw reports.*
+
 | Read | For |
 |---|---|
 | [study/RESEARCH_BRIEF.md](study/RESEARCH_BRIEF.md) | the original aims, and where the work differs |
@@ -22,4 +26,6 @@
 | [results/](results/README.md) | reports written by the experiment stages |
 | `archive/` | finished plans |
 
-Up: [project](../README.md) | Folders: [architecture](architecture/README.md), [study](study/README.md), [results](results/README.md)
+---
+
+Up: [project](../README.md) · Folders: [architecture](architecture/README.md), [study](study/README.md), [results](results/README.md)

@@ -1,6 +1,12 @@
 # Uncertainty: how sure is the system, and why
 
+<img src="../../docs/images/strip-3-5.svg" width="100%" alt="The patient's journey in seven stops. This folder: prediction, and answer or not.">
+
+*A model says 79%. Does that mean it is right 79 times out of 100?*
+
 Calibrates probabilities, builds conformal sets and estimates the risk that a prediction is wrong.
+
+> **A made-up patient, [Case 003](../../web/demo/cases/demo-3.json):** both diagnoses stay plausible, so the system does not choose between them.
 
 - **In:** predictions of the five models, evidence signals
 - **Out:** calibrated probability, set of plausible diagnoses, risk of error
@@ -14,4 +20,6 @@ Calibrates probabilities, builds conformal sets and estimates the risk that a pr
 | [`selectors.py`](selectors.py) | Selectors: estimate the chance that a prediction is wrong, from chosen signals |
 | [`shift.py`](shift.py) | How far is a patient from the training patients? |
 
-Up: [tmai](../README.md) | Previous: [fusion](../fusion/README.md) | Next: [retrieval](../retrieval/README.md)
+---
+
+← [fusion](../fusion/README.md) · Up: [tmai](../README.md) · [retrieval](../retrieval/README.md) →

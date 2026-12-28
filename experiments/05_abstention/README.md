@@ -1,6 +1,12 @@
 # 05_abstention: decide when not to answer
 
+<img src="../../docs/images/strip-5.svg" width="100%" alt="The patient's journey in seven stops. This folder: answer or not.">
+
+*The hardest sentence for a machine: "I don't know." This is where it learns when to say it.*
+
 One job: compare abstaining on confidence alone with abstaining on confidence plus evidence. This is the main result.
+
+> **A made-up patient, [Case 003](../../web/demo/cases/demo-3.json):** the estimated risk of error is 44% and the limit is 30%, so the system stays silent. Its guess would have been wrong.
 
 ## Inputs
 - `runs/<task>/evidence/signals.parquet` from stage 04
@@ -20,4 +26,6 @@ python experiments/05_abstention/ladder.py --config C        # exploratory: base
 ## Check
 The report states whether the main hypothesis was met, with its interval.
 
-Up: [experiments](../README.md) | Previous: [04_evidence](../04_evidence/README.md) | Next: [06_external_test](../06_external_test/README.md)
+---
+
+← [04_evidence](../04_evidence/README.md) · Up: [experiments](../README.md) · [06_external_test](../06_external_test/README.md) →

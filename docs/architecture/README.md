@@ -1,5 +1,9 @@
 # Architecture
 
+<img src="../../docs/images/strip-all.svg" width="100%" alt="The patient's journey in seven stops. This folder: all seven stops.">
+
+*If you only have five minutes, open the first page and look at the pictures.*
+
 Read in this order:
 
 | Page | Answers |
@@ -9,4 +13,6 @@ Read in this order:
 | [design.md](design.md) | Why was it designed this way? |
 | [agents.md](agents.md) | Which agent roles can continue the work? |
 
-Up: [documentation](../README.md) | Next: [study documents](../study/README.md) | Code: [tmai](../../tmai/README.md)
+---
+
+Up: [documentation](../README.md) · Code: [tmai](../../tmai/README.md) · [study documents](../study/README.md) →

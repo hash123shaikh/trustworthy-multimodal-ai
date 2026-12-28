@@ -1,65 +1,99 @@
+<p align="center"><a href="https://hash123shaikh.github.io/trustworthy-multimodal-ai/"><picture>
+  <source media="(max-width: 600px)" srcset="docs/images/hero_phone.svg">
+  <img src="docs/images/hero.svg" width="100%" alt="When should a medical AI say I don't know? Two lungs drawn from 410 marks, one for each patient: 263 answered correctly, 65 wrongly, and 82 where the system declined to answer.">
+</picture></a></p>
+
 # Trustworthy Multimodal Scientific AI
 
-**Evidence-Grounded Reasoning, Retrieval-Augmented Learning and Uncertainty Quantification**
+**A lung cancer AI that shows its sources, checks its own claims, and is allowed to stay silent.**
 
-[Live demo](https://hash123shaikh.github.io/trustworthy-multimodal-ai/) | [Results](docs/study/RESULTS.md) | [Protocol](docs/study/PROTOCOL.md) | [Research brief](docs/study/RESEARCH_BRIEF.md) | [Architecture](docs/architecture/system.md) | Version 0.6.1
+[Live demo](https://hash123shaikh.github.io/trustworthy-multimodal-ai/) · [Results](docs/study/RESULTS.md) · [Protocol](docs/study/PROTOCOL.md) · [Architecture](docs/architecture/system.md) · [Research brief](docs/study/RESEARCH_BRIEF.md) · Version 0.7.0
 
-This project builds and tests an AI system for lung cancer that does three things together:
+Most medical AI gives you an answer and a number. It rarely tells you why, and almost never says "I am not sure about this one."
 
-1. **Predicts** from CT scans, radiology readings, gene expression and clinical data, even when some of them are missing.
-2. **Explains** each prediction with claims that cite a patient record or a PubMed paper, and removes claims the source does not support.
-3. **Knows when not to answer**, by estimating the risk that its own prediction is wrong.
+Meet Case 004. She is 63, with a nodule near the edge of her lung. We made her up, but her problem is real. The model looks at her data and says *squamous cell carcinoma*, 79% sure. It sounds convincing.
 
-The scientific question is whether the second part helps the third: **does checking a prediction against retrieved evidence make an AI better at recognising its own mistakes?**
+Then the system does something unusual: it opens the medical literature and checks whether the evidence agrees.
 
-![Overview page of the demo: drag a slider to see how many patients are answered correctly, answered wrongly, or not answered](docs/images/overview.png)
+<p align="center"><a href="https://hash123shaikh.github.io/trustworthy-multimodal-ai/#/case/demo-4"><picture>
+  <source media="(max-width: 600px)" srcset="docs/images/case_phone.svg">
+  <img src="docs/images/case.svg" width="100%" alt="Case 004, a made-up patient. The model: 79% sure, squamous cell carcinoma. The papers: not so sure, they lean towards the other diagnosis. The answer: with caution, shown with its sources.">
+</picture></a></p>
 
-**Contents:**
-[Problem](#the-problem) ·
-[Questions and answers](#research-questions-and-answers) ·
-[Data](#data) ·
-[Workflow](#workflow-one-patient-from-start-to-finish) ·
-[Models](#foundation-models) ·
-[Technical details](#technical-details) ·
-[Results](#results) ·
-[Use the app](#use-the-app) ·
-[Reproduce](#reproduce-the-study) ·
-[Folders](#folder-map) ·
-[Integrity](#scientific-integrity) ·
-[Author](#author)
+Would you trust the 79%, or the doubt? Read her evidence, make your guess, then reveal the diagnosis. It takes a minute, in your browser.
 
-## The problem
+<p align="center"><a href="https://hash123shaikh.github.io/trustworthy-multimodal-ai/#/case/demo-4"><img src="docs/images/button.svg" width="330" alt="Can you outguess the AI? Open Case 004 in the live demo"></a></p>
 
-A medical AI usually gives an answer and a confidence score. Three things can go wrong:
+## From a scan to an honest answer
 
-- **Confident mistakes.** The score can be high when the answer is wrong, most of all for the less common diagnosis.
-- **Explanations without a basis.** A language model can write a fluent reason that no source supports.
-- **Incomplete patients.** Real patients rarely have every test, but many models need all inputs.
+How does a machine learn to hesitate? Real patients rarely arrive with every test done. Of our 410, only 117 have a CT scan, a radiologist's reading, gene activity (RNA) *and* clinical data. So the model works with whatever is there.
 
-A common remedy is to let the system decline when its confidence is low. Recent work shows this can fail for under-represented patients ([related work](docs/study/literature.md)).
-This project tests a different remedy: look for outside evidence, check whether it agrees with the prediction, and use that to decide whether to answer.
+<p align="center"><img src="docs/images/patients.svg" width="640" alt="Only 117 of 410 patients have all four kinds of data. 67 have CT, reading and clinical data; 9 have CT, RNA and clinical data; 213 have only CT and clinical data; 4 have no CT."></p>
 
-**An example from the demo (made-up patient, Case 004).** The model predicts squamous cell carcinoma with 79% probability, which looks convincing.
-The retrieved literature leans the other way, so the system answers *with caution* and says why. The invented true diagnosis is adenocarcinoma: the caution was right.
-The study measures whether this happens often enough in real patients to be useful.
+A prediction comes first. Then the system searches 10,113 passages from PubMed, finds similar patients, and a language model writes a short explanation in which every sentence must name its source. A second model checks those sentences. When Case 004's explanation claimed "Air bronchogram predicts squamous cell carcinoma", the cited paper said otherwise, so the sentence was deleted.
+
+Only then does the system decide: answer, answer with caution, or stay silent. **The language model never makes or changes the prediction. It only explains it.**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/system-dark.svg">
+  <img width="100%" alt="The whole system: CT, reading, RNA and clinical data are encoded and combined into a prediction. Patient facts, similar patients and PubMed papers give evidence for a checked explanation. Five signals estimate the risk of error and lead to an answer, a cautious answer, or no answer." src="docs/images/system-light.svg">
+</picture>
+
+## Then we asked 410 real patients
+
+For Case 004, looking for evidence gave us a reason to pause. But she is one patient, and we invented her. Does checking the evidence help an AI notice its own mistakes in real people?
+
+We let the system decline one patient in five, first using only its own confidence, then using the evidence as well.
+
+<p align="center"><img src="docs/images/mistakes.svg" width="640" alt="Of the same 410 patients, confidence alone gave 264 right, 64 wrong and 82 declined. With evidence checks: 263 right, 65 wrong and 82 declined."></p>
+
+**The answer was no.** All that reading did not measurably help. We then tested it on 78 patients from a hospital the system had never seen, once, with no second try. No clear difference there either. For a second task, predicting an EGFR mutation, it made things worse.
+
+<p align="center"><img src="docs/images/result.svg" width="640" alt="Change in error score with evidence checks. Cancer type, 410 patients: -0.005, interval -0.027 to 0.020. New hospital, 78 patients: -0.020, interval -0.087 to 0.041. EGFR, 172 patients, exploratory: +0.075, interval 0.023 to 0.129."></p>
+
+<sub>AURC measures how many mistakes remain as the system answers more patients; lower is better. An interval that crosses the middle line means no clear difference. A small benefit cannot be ruled out.</sub>
+
+**So why did it fail?** That turned out to be the interesting part. Nearly every sentence passed the check, so the check could not tell a good prediction from a bad one. And "similar patients agree" mostly meant "this hospital usually sees this cancer". A simple rule that knew only the model's confidence and the hospital's usual diagnosis scored better than our whole evidence system.
+
+<p align="center"><img src="docs/images/reason.svg" width="640" alt="Error score, lower is better. Confidence only 0.149, confidence and evidence checks 0.144, confidence and the usual diagnosis of the hospital 0.111. Worked out afterwards, without an interval."></p>
+
+The lesson we would keep: **a well-sourced explanation can sit on top of a wrong answer.** When every claim was supported by its source, the cancer type was still wrong in 24% of patients, about the same as the 23% for everyone.
 
 ## Research questions and answers
 
-Each hypothesis was tested, not assumed. Intervals are 95% confidence intervals.
+We wrote down the main questions before training anything, and kept every answer, including the ones we did not hope for.
 
-| | Hypothesis | What was found | Verdict |
-|---|---|---|---|
-| Q1 | Combining data types captures complementary information | Cancer type: the full model beats clinical data alone by 0.109 AUROC (0.030 to 0.186). EGFR: no gain, +0.003 (-0.083 to 0.085). | Partly supported, exploratory |
-| Q2 | Retrieved evidence makes predictions more reliable and easier to verify | Every claim shown cites a source that can be opened. But adding retrieval did not improve the prediction: -0.006 (-0.029 to 0.019) for cancer type. | Verifiable yes, more reliable no |
-| Q3 | Prediction and retrieval uncertainty together find errors better than confidence alone | **Main test.** Change in error score (AURC, lower is better): -0.005 (-0.027 to 0.020) in 410 patients, and -0.020 (-0.087 to 0.041) in 78 patients from a third hospital. | **Not supported** |
-| Q4 | Evidence-aware abstention reduces errors in rare cases | The gap between rare and common patients did not shrink. It grew by 0.059 (0.006 to 0.118). | Not supported |
-| Q5 | Checking citations reduces unsupported claims | In a test with planted errors, 4 of 480 bad claims got through. People have not yet rated the claims. | Promising, needs human raters |
+| We hoped that… | We found |
+|---|---|
+| **Q1.** more kinds of data give better predictions | **Partly.** Yes for cancer type: +0.109 AUROC over clinical data alone (0.030 to 0.186). No for EGFR: +0.003 (-0.083 to 0.085). |
+| **Q2.** evidence makes predictions better and easier to check | **Half.** Each statement points to its source: a patient record, a paper, or the model's own run. Predictions did not improve: -0.006 (-0.029 to 0.019). |
+| **Q3.** evidence helps the AI notice its mistakes | **No.** This was the main test, shown above. |
+| **Q4.** it protects patients with the less common diagnosis | **No, and perhaps the reverse.** The gap to common patients grew by 0.059 (0.006 to 0.118). This is suggestive only. |
+| **Q5.** checking citations stops unsupported claims | **Promising.** Only 4 of 480 planted bad claims got through. People have not yet judged it. |
 
-Q3 and Q4 are called H1 and H2 in the [protocol](docs/study/PROTOCOL.md), which was written before any model was trained.
+<sub>Q3 and Q4 are H1 and H2 in the [protocol](docs/study/PROTOCOL.md). Q1, Q2 and Q5 were measured after the main result was known, so they are exploratory. Brackets are 95% intervals.</sub>
 
-## Data
+<p align="center"><img src="docs/images/ladder.svg" width="640" alt="Accuracy for cancer type, AUROC with 0.5 as guessing. Clinical data alone 0.62 and 0.64, CT alone 0.62, CT with clinical data 0.59 and 0.58, all four kinds of data 0.73, all four with papers 0.73."></p>
 
-All patient data are public and de-identified. **No patient data are stored in this repository.**
+<sub>For EGFR, clinical data alone did as well as everything together: 0.76 and 0.76.</sub>
+
+Three more things worth knowing:
+
+- **It does not recognise the unknown.** Shown a cancer type it was never taught, it stayed silent for 34% of patients, against 27% for ordinary patients from the same hospital.
+- **Heat maps can fool you.** For cancer type, those of a trained network touched the tumour no more often than those of an untrained one.
+- **Longer passages look like the best lead.** For cancer type, passages of five sentences pointed to the true diagnosis better than three (+0.109, 0.051 to 0.173). For EGFR they did not.
+
+And what to hold against us: the external test is small and has no readings or RNA, claims were judged by software rather than people, and one borderline sentence, shown to 94 patients, passed that check by a hair. [All results and limits](docs/study/RESULTS.md) · [Reports written by the code](docs/results/README.md)
+
+## Look inside
+
+Open what interests you.
+
+<details>
+<summary><b>The data: three hospital collections, gene activity and PubMed</b></summary>
+<br>
+
+All patient data are public and de-identified. No patient data are stored in this repository.
 
 | Source | What it is | Used for |
 |---|---|---|
@@ -69,25 +103,12 @@ All patient data are public and de-identified. **No patient data are stored in t
 | [GSE103584](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE103584) | RNA sequencing of Radiogenomics patients, 22,126 genes | development |
 | [PubMed](https://pubmed.ncbi.nlm.nih.gov/) | 2,034 abstracts found with 7 fixed queries; 21 were left out because they may describe the same patients | evidence to cite |
 
-### The four kinds of patient data
-
-| Data | What the model receives | Example |
-|---|---|---|
-| CT scan | the 3D lung region | the whole volume, not one slice |
-| Radiology reading | coded findings, written as short sentences | "Axial location: peripheral" |
-| Gene expression | the 2,000 genes that vary most | RNA from the tumour |
-| Clinical data | age, sex, T stage and N stage; for EGFR also smoking and pack-years | "63 years, female, T2, N0" |
-
-### The two prediction tasks
-
 | | Cancer type (main task) | EGFR mutation (exploratory) |
 |---|---|---|
 | Question | adenocarcinoma or squamous cell carcinoma? | mutant or wild type? |
 | Development patients | 410 (223 and 187) | 172 (43 and 129) |
 | External test | 78 (43 and 35) | none |
 | Why it matters | the two types are treated differently | some drugs target this mutation |
-
-### Who has which data
 
 | Task and hospital | Patients | Clinical | CT | Reading | RNA |
 |---|---|---|---|---|---|
@@ -96,29 +117,13 @@ All patient data are public and de-identified. **No patient data are stored in t
 | Cancer type, Lung3 (external) | 78 | 78 | 78 | 0 | 0 |
 | EGFR, Radiogenomics | 172 | 172 | 170 | 158 | 101 |
 
-Only 117 of the 410 patients have all four data types, so the model had to be built for missing data. A further 115 patients with large cell carcinoma, a type the model was never taught, test whether it notices something unfamiliar.
-Exclusions, licences and other datasets that were considered: [datasets.md](docs/study/datasets.md).
+A further 115 patients with large cell carcinoma, a type the model was never taught, test whether it notices something unfamiliar. Exclusions and licences: [datasets.md](docs/study/datasets.md).
 
-## Workflow: one patient from start to finish
+</details>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/system-dark.svg">
-  <img alt="The whole system: Four kinds of patient data go in. An answer with its sources comes out, or no answer when the risk of error is too high." src="docs/images/system-light.svg">
-</picture>
-
-| Step | What happens | Where |
-|---|---|---|
-| 1. Prepare | The CT is cropped to the lungs and brought to the same spacing and intensity. Scans are checked for repeats. | [`01_images`](experiments/01_images/README.md) |
-| 2. Encode | Pretrained models turn the CT and the reading into numbers. | [`02_features`](experiments/02_features/README.md) |
-| 3. Predict | An attention model combines the data this patient has. Five copies vote, and the probability is calibrated on separate patients. | [`03_prediction`](experiments/03_prediction/README.md) |
-| 4. Retrieve | The system searches PubMed passages for each patient fact, and finds 10 similar training patients. | [`04_evidence`](experiments/04_evidence/README.md) |
-| 5. Explain | A language model writes up to six short claims and cites a source for each. | [`04_evidence`](experiments/04_evidence/README.md) |
-| 6. Check | Code compares patient facts exactly. A second language model tests whether each paper supports its claim. Failed claims are removed. | [`04_evidence`](experiments/04_evidence/README.md) |
-| 7. Decide | Five signals give one estimated risk of error. The system answers, answers with caution, or abstains, and gives its reasons. | [`05_abstention`](experiments/05_abstention/README.md) |
-
-**The language model never makes or changes the prediction.** The number comes from the trained model; the language model only explains it.
-
-## Foundation models
+<details>
+<summary><b>The foundation models: CT-FM, MedCPT, Qwen3-VL and DeBERTa</b></summary>
+<br>
 
 All of these are used as published ("frozen"): none was trained further here. They run on one 16 GB GPU, on the local computer.
 
@@ -138,7 +143,11 @@ All of these are used as published ("frozen"): none was trained further here. Th
 - Text: BioClinicalBERT, PubMedBERT and general BERT
 - Reranking: [`ncbi/MedCPT-Cross-Encoder`](https://huggingface.co/ncbi/MedCPT-Cross-Encoder)
 
-## Technical details
+</details>
+
+<details>
+<summary><b>How a prediction is made: preparation, fusion model and training</b></summary>
+<br>
 
 ### Preparation
 
@@ -164,11 +173,15 @@ Scaling, gene choice and PCA are fitted on training patients only, again in ever
 | Hospital shortcut | training weights make hospital and diagnosis independent |
 | Comparison methods | late, early, gated, cross-attention and contrastive fusion |
 
-### Retrieval-augmented generation (RAG)
+</details>
+
+<details>
+<summary><b>How sources are found and checked (RAG)</b></summary>
+<br>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/rag-dark.svg">
-  <img alt="How it finds and uses sources (RAG): Retrieval-augmented generation: the language model writes from sources it is given, not from memory." src="docs/images/rag-light.svg">
+  <img width="100%" alt="Collect abstracts, cut them into passages, index them by word and by meaning. For each patient: search, merge, weigh. Then write claims and check them; unsupported claims are removed." src="docs/images/rag-light.svg">
 </picture>
 
 | Setting | Value |
@@ -179,13 +192,17 @@ Scaling, gene choice and PCA are fitted on training patients only, again in ever
 | Prompt | up to 8 patient facts and 4 passages; no random sampling, so a rerun gives the same text |
 | Claim check | a literature claim stays only if the cited passage supports it with probability of at least 0.5 |
 
-Every step, its safeguards and its tests: [rag.md](docs/architecture/rag.md).
+The language model also receives three CT slices, but it is told not to add facts from them. Every step and its tests: [rag.md](docs/architecture/rag.md).
 
-### Uncertainty and abstention
+</details>
+
+<details>
+<summary><b>How it decides to stay silent</b></summary>
+<br>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/uncertainty-dark.svg">
-  <img alt="Four kinds of uncertainty: A model can be unsure for different reasons. The tested system uses the first two. A later comparison adds the other two." src="docs/images/uncertainty-light.svg">
+  <img width="100%" alt="Four kinds of uncertainty: in the prediction, in the search, an unfamiliar patient, and missing data. Together they estimate the risk of error." src="docs/images/uncertainty-light.svg">
 </picture>
 
 | Part | Method |
@@ -196,49 +213,20 @@ Every step, its safeguards and its tests: [rag.md](docs/architecture/rag.md).
 | Compared later | Monte Carlo dropout, entropy, mutual information, distance from the training patients, missing data, learned search reliability |
 | Decision | abstain if the risk is above the threshold or both diagnoses stay plausible; answer with caution if the evidence is weak or disagrees |
 
-### Metrics
+</details>
 
-- **Prediction:** AUROC, AUPRC, sensitivity, specificity, PPV, NPV, F1
-- **Calibration:** Brier score, ECE, slope and intercept
-- **Abstention:** risk-coverage curve and its area (AURC), error-detection AUROC and AUPRC, conformal coverage
-- **Retrieval and claims:** hit rate, MRR, supported, contradicted and unsupported claims
-- **Statistics:** paired bootstrap by patient, 2,000 draws; rare and common patients reported separately
+<details>
+<summary><b>How well it predicts, hospital by hospital</b></summary>
+<br>
 
-### How leakage is prevented
-
-- A patient is never in both training and test. Similar-patient search can find training patients only.
-- Papers that may describe the same patients are left out of the search.
-- Accuracy is reported **within each hospital**. Knowing only the hospital gives an AUROC of 0.78 on the pooled data, which would look like skill.
-- With shuffled labels, the model falls to chance, as it should.
-
-The full list of safeguards: [datasets.md](docs/study/datasets.md#how-leakage-is-prevented).
-
-## Results
-
-### Main result
-
-**Checking the evidence did not measurably improve the decision when to answer.** This is a negative result, and it is reported as one.
-
-| Evidence checks minus confidence alone | Patients | Change in AURC (negative = better) | 95% interval |
-|---|---|---|---|
-| Cancer type, development | 410 | -0.005 | -0.027 to 0.020 |
-| Cancer type, external hospital, run once | 78 | -0.020 | -0.087 to 0.041 |
-| EGFR, exploratory | 172 | +0.075, worse | 0.023 to 0.129 |
-
-### Prediction accuracy
-
-AUROC: 0.5 is guessing, 1 is perfect.
+AUROC: 0.5 is guessing, 1 is perfect. Brackets are 95% intervals.
 
 | | Lung1 | Radiogenomics | Lung3 (external) |
 |---|---|---|---|
 | Cancer type | 0.58 (0.49 to 0.67) | 0.91 (0.84 to 0.97) | 0.63 (0.50 to 0.75) |
 | EGFR | - | 0.81 (0.72 to 0.89) | - |
 
-Accuracy depends on which data a hospital has. Only Radiogenomics has gene expression, which alone reaches 0.97, and readings, which alone reach 0.74.
-
-### From the simplest model to the full system
-
-Exploratory: planned after the main result was known, on development patients only.
+Accuracy depends on which data a hospital has. Only Radiogenomics has gene activity, which alone reaches 0.97 in the 127 patients who have it, and readings, which alone reach 0.74.
 
 | Step | Cancer type, 406 patients | EGFR, 170 patients |
 |---|---|---|
@@ -250,61 +238,70 @@ Exploratory: planned after the main result was known, on development patients on
 | B6 all data types, attention fusion | **0.73** | **0.76** |
 | B7 with retrieval | 0.73 | 0.76 |
 
-### What was learned
+</details>
 
-- **Fluent, cited explanations are not a sign of a correct prediction.** When every claim was supported, the prediction was still wrong in 24% (cancer type) and 18% (EGFR) of patients.
-- **Rare cases stay the weak point.** Model confidence does not reveal errors there.
-- **Heat maps did not show the reason.** For cancer type, Grad-CAM on a trained network touched the tumour no more often than on an untrained one.
-- **Passage length and reranking matter.** For cancer type, 5-sentence passages pointed to the true diagnosis better than the 3-sentence ones used here (+0.109, 0.051 to 0.173). EGFR did not show this. It is the best lead for a next study.
-- **Unfamiliar cancers are not recognised.** The system abstains on only 34% of patients with a type it was never taught.
+<details>
+<summary><b>How we tried not to fool ourselves</b></summary>
+<br>
 
-### Limits
+- A patient is never in both training and test. Similar-patient search can find training patients only.
+- Papers that may describe the same patients are left out of the search.
+- Accuracy is reported **within each hospital**. Knowing only the hospital gives an AUROC of 0.78 on the pooled data, which would look like skill.
+- With shuffled labels, the model falls to chance, as it should.
+- The analysis plan was written before training, and every later change is dated. It is a commit in this project, not an independent registration.
+- The external test was run once, after the code was frozen.
+- CT-FM was pretrained, without labels, on public scans that probably include these collections.
+- No result is typed by hand into a report. Each run saves its settings, seed and code version.
 
-- The external test is small and has no readings or RNA.
-- Claim support is checked by software. People have not yet rated it.
-- "Rare" means the less common diagnosis in a hospital, not a rare disease.
+**What we measured**
 
-All results with their intervals: [RESULTS.md](docs/study/RESULTS.md). Reports written by the code: [docs/results](docs/results/README.md).
+- **Prediction:** AUROC, AUPRC, sensitivity, specificity, PPV, NPV, F1
+- **Calibration:** Brier score, ECE, slope and intercept
+- **Abstention:** risk-coverage curve and its area (AURC), error-detection AUROC and AUPRC, conformal coverage
+- **Retrieval and claims:** hit rate, MRR, supported, contradicted and unsupported claims
+- **Statistics:** paired bootstrap by patient, 2,000 draws; rare and common patients reported separately
 
-## Use the app
+The full list: [datasets.md](docs/study/datasets.md#how-leakage-is-prevented). The original aims, and where the work differs: [research brief](docs/study/RESEARCH_BRIEF.md) and [point by point](docs/study/BLUEPRINT.md).
 
-### Open it
+</details>
 
-| You want | Do this |
-|---|---|
-| Try it now, nothing to install | open the [live demo](https://hash123shaikh.github.io/trustworthy-multimodal-ai/) |
-| Run the demo on your computer | `python3 -m http.server 8600 --directory web`, then open http://127.0.0.1:8600 |
-| Run the demo in Docker | `docker build -t tmai .`, then `docker run --rm -p 127.0.0.1:8600:8600 tmai demo` |
-| See your own finished runs | `python experiments/07_app/export_web.py`, then `python -m tmai.app.serve` |
+## Try it yourself
 
-The demo needs no data and no GPU. Its patients are made up and its CT images are drawings; the study results it shows are real.
-The app shows finished cases. It does not accept a new patient's files.
+The [live demo](https://hash123shaikh.github.io/trustworthy-multimodal-ai/) has six made-up patients and the real results of the study. To run it on your own computer you need Python and nothing else:
 
-### Find your way
+```bash
+git clone https://github.com/hash123shaikh/trustworthy-multimodal-ai.git
+cd trustworthy-multimodal-ai
+python3 -m http.server 8600 --directory web    # then open http://127.0.0.1:8600
+```
 
-| Page | What you can do |
-|---|---|
-| **Overview** | Move the slider to let the system answer more or fewer patients. Switch between "Confidence only" and "With evidence checks" and see how little changes. |
-| **Cases** | Choose cancer type or EGFR, search, and filter by decision, hospital or available data. Select a case to open it. |
-| **Results** | Compare error rates, hospitals, encoders and passage settings. Open "Show the numbers" under a chart for the exact values. |
-| **How it works** | See the diagrams of the system, the data, RAG and uncertainty. |
+<p align="center"><a href="https://hash123shaikh.github.io/trustworthy-multimodal-ai/#/case/demo-4"><img src="docs/images/case.png" width="100%" alt="The case page in the demo: the decision with its reason, a drawn CT image, and an explanation whose sentences link to their sources"></a></p>
 
-### Read a case
+Start with **Cases**. The coloured bar is the decision and its reason. Select `P7` or `L2` to see where a sentence comes from, open the removed claim to see what the checker rejected, and move the slider to go through the scan. On **Overview**, let the system answer more patients and watch the mistakes grow.
 
-![Case page for a made-up patient: decision, drawn CT image and explanation with citations](docs/images/case.png)
+The app shows finished cases. It cannot read a new patient's files.
 
-1. **Decision:** answer, answer with caution, or no answer, always with the reasons.
-2. **Model probability and estimated risk of error:** two different numbers. The system abstains when the risk passes the mark on the bar.
-3. **CT:** move the slider to go through the slices.
-4. **Explanation:** select a label to see its source. `P` is a patient fact and `L` is a paper from the literature.
-5. **Removed claims:** open this to see what the checker rejected, and why.
-6. **True diagnosis:** decide what you think first, then reveal it.
+<details>
+<summary><b>Run the demo in Docker, or show your own results</b></summary>
+<br>
 
-## Reproduce the study
+```bash
+docker build -t tmai .
+docker run --rm -p 127.0.0.1:8600:8600 tmai demo    # the demo
+```
 
-### Requirements
+```bash
+python experiments/07_app/export_web.py    # after you have run the study
+python -m tmai.app.serve
+```
 
-Python 3.12, and a CUDA 11.8 GPU with 16 GB for the full pipeline. The study ran on a Quadro RTX 5000 with 62 GB of memory. Tests and the demo need neither a GPU nor patient data.
+</details>
+
+<details>
+<summary><b>Repeat the whole study</b></summary>
+<br>
+
+Python 3.12 and a CUDA 11.8 GPU with 16 GB. The study ran on a Quadro RTX 5000 with 62 GB of memory. The tests and the demo need neither a GPU nor patient data.
 
 ### Install
 
@@ -318,7 +315,7 @@ export PYTHONNOUSERSITE=1 PYTHONPATH=. HF_HOME=/path/to/model_cache
 
 ### Get the data
 
-1. Download the three CT collections from the links in [Data](#data), and set your folders in [`tmai/config.py`](tmai/config.py).
+1. Download the three CT collections from the links in [the data section](#look-inside), and set your folders in [`tmai/config.py`](tmai/config.py).
 2. The RNA file downloads itself the first time it is needed, and its checksum is tested.
 3. Download the PubMed abstracts. A later download can return newer papers than the study used:
 
@@ -353,9 +350,13 @@ Every script, input and output: [experiments](experiments/README.md). Docker and
 | `python -m tmai.smoke` | GPU, language model, search | GPU |
 | `python -m pytest -m realdata` | patient counts and saved runs | the data and finished runs |
 
-## Folder map
+</details>
 
-Every folder has its own README with its files, inputs and outputs, and links to the folders before and after it.
+## Find your way around
+
+<p align="center"><img src="docs/images/strip-all.svg" width="100%" alt="The patient's journey in seven stops: scan, features, prediction, evidence, answer or not, new hospital, app"></p>
+
+The study follows one patient through seven folders. Every folder has its own guide, and along the journey a map like this one shows where you are.
 
 | Folder | What it holds |
 |---|---|
@@ -371,42 +372,14 @@ Every folder has its own README with its files, inputs and outputs, and links to
 | [`scripts/`](scripts/README.md), [`requirements/`](requirements/README.md) | downloads, diagrams, pinned packages |
 | [`.claude/`](.claude/README.md) | agent roles and rules for continuing the work |
 
-`cache/`, `runs/`, `external/` and `labelling/` appear when you run the study. They hold patient-level or downloaded data, so git ignores them.
+`cache/`, `runs/`, `external/` and `labelling/` appear when you run the study. They hold patient-level or downloaded data, so git ignores them. What comes next: [STATUS.md](docs/study/STATUS.md).
 
-## Scientific integrity
-
-- The hypotheses and analysis plan were written before training. Every later change is dated, with its reason, in the [protocol](docs/study/PROTOCOL.md).
-- The external test was run once, after the code was frozen.
-- Negative and inconclusive results are kept. Analyses added later are marked exploratory.
-- Generated text is never used as evidence, and no result is typed by hand into a report.
-- Each run saves its settings, seed, code version and package versions.
-
-The [research brief](docs/study/RESEARCH_BRIEF.md) gives the original aims and shows where the work differs from them. The longer plan is checked [point by point](docs/study/BLUEPRINT.md).
-
-### Status
-
-| Phase | Status |
-|---|---|
-| 1. Research design | done |
-| 2. Data engineering | done |
-| 3. One data type at a time | done |
-| 4. Multimodal learning | done |
-| 5. Retrieval-augmented reasoning | done |
-| 6. Uncertainty | done |
-| 7. Trust and citation checks | partly: people still need to rate the claims |
-| 8. Evaluation and external test | done |
-| 9. Application | done |
-| 10. Larger cohort and publication | next |
-
-## Author
+## Who made this
 
 **Hasan Shaikh**  
 Department of Computer Science and Engineering, Aligarh Muslim University, Aligarh, India  
 Email: [hasanshaikh3198@gmail.com](mailto:hasanshaikh3198@gmail.com) | GitHub: [hash123shaikh](https://github.com/hash123shaikh)
 
-Questions, ideas and collaboration are welcome.
+If you have an idea for teaching machines better doubt, please write.
 
-## Citation and licence
-
-To cite this work, use [CITATION.cff](CITATION.cff) or "Cite this repository" on GitHub.
-The code is under the [MIT licence](LICENSE). The datasets and pretrained models have their own licences and terms.
+To cite this work, use [CITATION.cff](CITATION.cff) or "Cite this repository" on GitHub. The code is under the [MIT licence](LICENSE). The datasets and pretrained models have their own licences and terms.

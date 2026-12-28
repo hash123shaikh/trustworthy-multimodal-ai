@@ -17,11 +17,11 @@
   "rows": [
    {"label": "Patient data, any of it may be missing", "cards": [
     {"icon": "scan", "tone": "blue", "t": "CT scan", "d": "Lungs cropped, 3 mm voxels"}, {"icon": "text", "tone": "purple", "t": "Reading", "d": "Radiologist findings in fixed fields"},
-    {"icon": "gene", "tone": "green", "t": "RNA", "d": "2,000 most variable genes"}, {"icon": "form", "tone": "amber", "t": "Clinical", "d": "Age, sex and stage"}]},
+    {"icon": "gene", "tone": "pink", "t": "RNA", "d": "2,000 most variable genes"}, {"icon": "form", "tone": "olive", "t": "Clinical", "d": "Age, sex and stage"}]},
    {"label": "Encoders turn each type into numbers", "cards": [
     {"tone": "blue", "t": "CT-FM", "d": "Pretrained 3D scan model"}, {"tone": "purple", "t": "MedCPT", "d": "Pretrained medical text model"},
-    {"tone": "green", "t": "Scaling and PCA", "d": "Fitted on training patients"}, {"tone": "amber", "t": "Fill and scale", "d": "Fitted on training patients"}]},
-   {"cards": [{"icon": "merge", "tone": "strong", "t": "Attention fusion", "d": "Combines whatever data a patient has. Five copies vote, and the probability is calibrated on separate patients."}]},
+    {"tone": "pink", "t": "Scaling and PCA", "d": "Fitted on training patients"}, {"tone": "olive", "t": "Fill and scale", "d": "Fitted on training patients"}]},
+   {"cards": [{"icon": "merge", "tone": "strong", "t": "Attention fusion", "d": "Combines whatever data a patient has. Five copies are averaged, and the probability is calibrated on separate patients."}]},
    {"split": true, "label": "Evidence, which never changes the prediction", "cards": [
     {"icon": "form", "t": "Patient facts", "d": "Each with its file and field"}, {"icon": "people", "t": "Similar patients", "d": "From training patients only"},
     {"icon": "book", "t": "PubMed papers", "d": "10,113 passages searched"}]},
@@ -32,8 +32,8 @@
   "rows": [
    {"join": false, "cards": [
     {"n": "1", "tone": "blue", "t": "Multimodal learning", "d": "Learn from scans, readings, genes and clinical data, even when some are missing."},
-    {"n": "2", "tone": "green", "t": "Evidence-grounded retrieval", "d": "Find sources and measure whether they support the prediction."},
-    {"n": "3", "tone": "purple", "t": "Trust and uncertainty", "d": "Estimate the risk of error, remove unsupported claims and abstain when needed."}]},
+    {"n": "2", "tone": "purple", "t": "Evidence-grounded retrieval", "d": "Find sources and measure whether they support the prediction."},
+    {"n": "3", "tone": "strong", "t": "Trust and uncertainty", "d": "Estimate the risk of error, remove unsupported claims and abstain when needed."}]},
    {"cards": [{"tone": "strong", "t": "Central question", "d": "Does judging the prediction, its evidence and its uncertainty together make the system better at knowing when not to answer?"}]}]},
  {"id": "data", "title": "From raw files to a safe dataset", "lead": "Every step is written down, and a patient can never be in both training and test.",
   "rows": [
@@ -53,8 +53,8 @@
     {"n": "5", "icon": "merge", "tone": "purple", "t": "Merge and rank", "d": "Both lists are joined. Eight passages stay, one per paper."},
     {"n": "6", "icon": "chart", "tone": "purple", "t": "Weigh", "d": "Which diagnosis does each passage favour? The clearest are kept."}]},
    {"label": "Write and check", "flow": true, "cards": [
-    {"n": "7", "icon": "pen", "tone": "amber", "t": "Write", "d": "The language model gets facts, passages, CT slices and the prediction."},
-    {"n": "8", "icon": "check", "tone": "amber", "t": "Check", "d": "Does the cited source say this?"}]},
+    {"n": "7", "icon": "pen", "tone": "strong", "t": "Write", "d": "The language model gets facts, passages, CT slices and the prediction."},
+    {"n": "8", "icon": "check", "tone": "strong", "t": "Check", "d": "Does the cited source say this?"}]},
    {"cards": [{"tone": "green", "t": "Supported", "d": "Shown with its source"}, {"tone": "red", "t": "Not supported", "d": "Removed, with the reason"}]}]},
  {"id": "uncertainty", "title": "Four kinds of uncertainty", "lead": "A model can be unsure for different reasons. The tested system uses the first two. A later comparison adds the other two.",
   "rows": [
@@ -62,8 +62,8 @@
    {"cards": [
     {"icon": "chart", "tone": "blue", "t": "Predictive", "d": "Do the five models agree? Confidence, disagreement, dropout"},
     {"icon": "book", "tone": "purple", "t": "Retrieval", "d": "Are the sources close, clear, stable and in agreement?"},
-    {"icon": "search", "tone": "green", "t": "Unfamiliar patient", "d": "How far is this patient from the training patients?"},
-    {"icon": "form", "tone": "amber", "t": "Missing data", "d": "How many of the four data types are missing?"}], "cols": 2},
+    {"icon": "search", "tone": "strong", "t": "Unfamiliar patient", "d": "How far is this patient from the training patients?"},
+    {"icon": "form", "tone": "plain", "t": "Missing data", "d": "How many of the four data types are missing?"}], "cols": 2},
    {"cards": [{"icon": "shield", "tone": "strong", "t": "Reliability assessment", "d": "Estimated risk of error, enough evidence or not, answer or abstain"}]}]},
  {"id": "agents", "title": "Agent team", "lead": "Role files in .claude/agents/ for continuing the work with Claude Code. They were added after the study.",
   "rows": [

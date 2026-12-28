@@ -96,3 +96,21 @@ def test_no_disclaimer_banner():
     """The owner asked for this wording to stay out. The original brief and archived plans are kept as written."""
     pages = [p for p in PAGES if p.name != "RESEARCH_BRIEF.md"] + [ROOT / "web" / "index.html", ROOT / "tmai" / "app" / "main.py"]
     assert not [p for p in pages if re.search(r"not for clinical use|research software|research only", p.read_text(), re.I)]
+
+
+@pytest.mark.parametrize("page", PAGES, ids=lambda p: str(p.relative_to(ROOT)))
+def test_pictures_exist_and_say_what_they_show(page):
+    text = page.read_text()
+    assert not [x for x in re.findall(r'(?:src|srcset)="(?!https?:)([^"]+)"', text) if not (page.parent / x).exists()]
+    assert all(re.search(r'alt="[^"]{12,}"', tag) for tag in re.findall(r"<img [^>]*>", text))
+    assert text.count("<details>") == text.count("</details>") == text.count("<summary>")
+
+
+def test_figures_match_the_study():
+    """Run scripts/draw_figures.py after a change in the results."""
+    import sys
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import draw_figures as f
+    for name, svg in f.draw().items():
+        assert (f.OUT / name).read_text() == svg, name
+    assert sum(f.counts("joint")) == sum(f.counts("confidence")) == 410

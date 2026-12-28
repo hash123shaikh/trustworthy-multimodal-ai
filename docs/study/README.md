@@ -1,5 +1,9 @@
 # Study documents
 
+<img src="../../docs/images/strip-all.svg" width="100%" alt="The patient's journey in seven stops. This folder: all seven stops.">
+
+*The paper trail: what we planned, what we changed, and what we found when it did not go our way.*
+
 | Page | Answers |
 |---|---|
 | [RESEARCH_BRIEF.md](RESEARCH_BRIEF.md) | What was the original aim, and where does the work differ? |
@@ -13,4 +17,6 @@
 | [REPORTING.md](REPORTING.md) | Which reporting items are covered? |
 | [HANDOVER.md](HANDOVER.md), [COMMIT_IDS.md](COMMIT_IDS.md) | working notes |
 
-Up: [documentation](../README.md) | Previous: [architecture](../architecture/README.md) | Next: [result reports](../results/README.md)
+---
+
+← [architecture](../architecture/README.md) · Up: [documentation](../README.md) · [result reports](../results/README.md) →

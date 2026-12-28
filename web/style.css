@@ -2,13 +2,13 @@
 :root {
   --page: #e9eff2; --panel: #fff; --sunk: #dfe8ec; --ink: #10242e; --soft: #4a606b; --line: #c6d3d9; --accent: #00648a; --on-accent: #fff; --tint: #d8ebf3;
   --series-1: #0077a3; --series-2: #c2540a; --rest: #a9bac2;
-  --ok: #1b6b3f; --ok-bg: #dcf0e3; --care: #7d4e00; --care-bg: #fbebc8; --stop: #a02b22; --stop-bg: #fae0dc; --film: #000; --blue: #1d5fae; --blue-bg: #e6effb; --purple: #7440ad; --purple-bg: #f1eafa;
+  --ok: #1b6b3f; --ok-bg: #dcf0e3; --care: #7d4e00; --care-bg: #fbebc8; --stop: #a02b22; --stop-bg: #fae0dc; --film: #000; --blue: #1d5fae; --blue-bg: #e6effb; --purple: #7440ad; --purple-bg: #f1eafa; --pink: #a3286b; --pink-bg: #fbe6f0; --olive: #566300; --olive-bg: #eef2d5;
   color-scheme: light;
 }
 [data-theme="dark"] {
   --page: #0c171d; --panel: #16242c; --sunk: #0f1c23; --ink: #e8f0f3; --soft: #a3b6bf; --line: #2d414c; --accent: #62c4e4; --on-accent: #06202b; --tint: #143a4a;
   --series-1: #2a9bb8; --series-2: #d9722e; --rest: #4d626d;
-  --ok: #86d9a6; --ok-bg: #143524; --care: #f2c566; --care-bg: #3a2c0c; --stop: #ff9f94; --stop-bg: #43201c; --blue: #7db8f5; --blue-bg: #15304a; --purple: #c5a3f2; --purple-bg: #2f2445;
+  --ok: #86d9a6; --ok-bg: #143524; --care: #f2c566; --care-bg: #3a2c0c; --stop: #ff9f94; --stop-bg: #43201c; --blue: #7db8f5; --blue-bg: #15304a; --purple: #c5a3f2; --purple-bg: #2f2445; --pink: #f59ac6; --pink-bg: #431c31; --olive: #c9d66b; --olive-bg: #2b3010;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -84,7 +84,7 @@ input[type=range] { display: block; width: 100%; height: 1.75rem; margin: .15rem
 .card { position: relative; --c: var(--soft); border: 1px solid var(--line); border-radius: 10px; padding: .85rem 1rem; }
 .card h3 { margin: .1rem 0; } .card p { font-size: .925rem; color: var(--soft); }
 .card:not(.base) { background: var(--b); border-color: transparent; }
-.card.blue { --b: var(--blue-bg); --c: var(--blue); } .card.purple { --b: var(--purple-bg); --c: var(--purple); } .card.green { --b: var(--ok-bg); --c: var(--ok); }
+.card.blue { --b: var(--blue-bg); --c: var(--blue); } .card.purple { --b: var(--purple-bg); --c: var(--purple); } .card.pink { --b: var(--pink-bg); --c: var(--pink); } .card.olive { --b: var(--olive-bg); --c: var(--olive); } .card.green { --b: var(--ok-bg); --c: var(--ok); }
 .card.amber { --b: var(--care-bg); --c: var(--care); } .card.red { --b: var(--stop-bg); --c: var(--stop); } .card.strong { --b: var(--tint); --c: var(--accent); }
 .dia .card svg { stroke: var(--c); }
 .top-line { display: flex; align-items: center; justify-content: space-between; margin-bottom: .35rem; } .c1 .top-line { justify-content: center; gap: .5rem; }

@@ -1,11 +1,20 @@
 # 04_evidence: the RAG stage
 
+<img src="../../docs/images/strip-4.svg" width="100%" alt="The patient's journey in seven stops. This folder: evidence.">
+
+*The model has made its prediction. Can it name a paper that agrees?*
+
 One job: find sources for each patient, write a cited explanation, and remove claims the sources do not support.
+
+> **A made-up patient, [Case 004](../../web/demo/cases/demo-4.json)**
+>
+> **Kept:** "The air bronchogram sign is seen in all histologic types of lung cancer."<br>
+> **Removed:** ~~"Air bronchogram predicts squamous cell carcinoma."~~ The source contradicts the claim.
 
 ## Inputs
 - `runs/<task>/fusion/primary.parquet` from stage 03
 - `external/pubmed.jsonl`: PubMed abstracts, downloaded by `tmai/retrieval/corpus.py`
-- Design: `docs/architecture/rag.md`
+- Design: [rag.md](../../docs/architecture/rag.md)
 
 ## Run
 ```bash
@@ -27,4 +36,6 @@ python experiments/04_evidence/labelling.py --config C        # blinded sheets f
 ## Check
 In `counterfactual.md`, no literature claim is kept once the literature is removed. People still need to fill in the labelling sheets.
 
-Up: [experiments](../README.md) | Previous: [03_prediction](../03_prediction/README.md) | Next: [05_abstention](../05_abstention/README.md)
+---
+
+← [03_prediction](../03_prediction/README.md) · Up: [experiments](../README.md) · [05_abstention](../05_abstention/README.md) →

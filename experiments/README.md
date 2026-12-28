@@ -1,5 +1,9 @@
 # Experiments: the study in seven stages
 
+<img src="../docs/images/strip-all.svg" width="100%" alt="The patient's journey in seven stops. This folder: all seven stops.">
+
+*One patient, seven stops. Follow the data from a raw scan to an answer, or to silence.*
+
 | Stage | Job | Main output |
 |---|---|---|
 | [01_images](01_images/README.md) | prepare and audit CT scans | `cache/ct_*` |
@@ -16,4 +20,6 @@ Each stage reads what the earlier ones wrote and stops with an error if it is mi
 Outputs are not kept beside each stage, because they are patient-level: they go to `cache/` and `runs/`, which git ignores.
 Reports with group totals only go to `docs/results/<task>/`.
 
-Up: [project](../README.md) | Settings: [configs](configs/README.md) | Start: [01_images](01_images/README.md) | Library: [tmai](../tmai/README.md)
+---
+
+Up: [project](../README.md) · Settings: [configs](configs/README.md) · Start: [01_images](01_images/README.md) · Library: [tmai](../tmai/README.md)

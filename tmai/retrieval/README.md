@@ -1,5 +1,9 @@
 # Retrieval: find papers and similar patients
 
+<img src="../../docs/images/strip-4.svg" width="100%" alt="The patient's journey in seven stops. This folder: evidence.">
+
+*Ten thousand passages, one question. Which eight are worth reading?*
+
 The search half of the RAG system. It never sees the prediction when choosing papers. Explained step by step in [rag.md](../../docs/architecture/rag.md).
 
 - **In:** patient facts and PubMed abstracts
@@ -21,4 +25,6 @@ The search half of the RAG system. It never sees the prediction when choosing pa
 
 `ncbi/MedCPT-Query-Encoder` and `ncbi/MedCPT-Article-Encoder` for the search. `ncbi/MedCPT-Cross-Encoder` only in later comparisons.
 
-Up: [tmai](../README.md) | Previous: [uncertainty](../uncertainty/README.md) | Next: [reasoning](../reasoning/README.md)
+---
+
+← [uncertainty](../uncertainty/README.md) · Up: [tmai](../README.md) · [reasoning](../reasoning/README.md) →

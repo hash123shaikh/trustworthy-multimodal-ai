@@ -1,6 +1,12 @@
 # Fusion: combine whatever data a patient has
 
+<img src="../../docs/images/strip-3.svg" width="100%" alt="The patient's journey in seven stops. This folder: prediction.">
+
+*One patient has a scan, a reading and RNA. The next has only a scan and a clinical table. How can one model serve both?*
+
 The prediction model of the study is `AttentionFusion`. Missing data types get exactly zero weight.
+
+> **A made-up patient, [Case 003](../../web/demo/cases/demo-3.json):** CT and clinical data are there, the reading and RNA are not. The model looks only at what is there and says adenocarcinoma, 57% sure.
 
 - **In:** one feature vector for each available data type
 - **Out:** one prediction per patient and per ensemble member
@@ -10,12 +16,14 @@ The prediction model of the study is `AttentionFusion`. Missing data types get e
 
 | File | What it does |
 |---|---|
-| [`attention.py`](attention.py) | Masked attention over modality tokens |
-| [`late.py`](late.py) | Late fusion baseline: mean logit of the available single-modality logistic models |
-| [`variants.py`](variants.py) | Other ways to combine data types, compared with the registered attention fusion. All accept missing types |
+| [`attention.py`](attention.py) | the study's model: attention that skips missing data types |
+| [`late.py`](late.py) | the simple rival: one logistic model per data type, then their average |
+| [`variants.py`](variants.py) | the challengers: early, gated, cross-attention and contrastive fusion |
 
 ## Main settings
 
 Width 32, 4 attention heads, dropout 0.3, data types hidden at random with probability 0.3, 5 seeds. All settings: [main README](../../README.md#fusion-model).
 
-Up: [tmai](../README.md) | Previous: [models](../models/README.md) | Next: [uncertainty](../uncertainty/README.md)
+---
+
+← [models](../models/README.md) · Up: [tmai](../README.md) · [uncertainty](../uncertainty/README.md) →

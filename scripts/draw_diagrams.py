@@ -10,6 +10,7 @@ FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Noto Sans',Helvetica
 # tone: (light fill, light accent, dark fill, dark accent)
 TONES = {"plain": ("#ffffff", "#4a606b", "#16242c", "#a3b6bf"), "blue": ("#e6effb", "#1d5fae", "#15304a", "#7db8f5"), "purple": ("#f1eafa", "#7440ad", "#2f2445", "#c5a3f2"),
          "green": ("#e2f4ea", "#1b6b3f", "#143524", "#86d9a6"), "amber": ("#fbf0db", "#7d4e00", "#3a2c0c", "#f2c566"), "red": ("#fbe5e2", "#a02b22", "#43201c", "#ff9f94"),
+         "pink": ("#fbe6f0", "#a3286b", "#431c31", "#f59ac6"), "olive": ("#eef2d5", "#566300", "#2b3010", "#c9d66b"),
          "strong": ("#d8ebf3", "#00648a", "#143a4a", "#62c4e4")}
 INK = {"light": ("#f7fafb", "#c6d3d9", "#10242e", "#4a606b"), "dark": ("#0f1c23", "#2d414c", "#e8f0f3", "#a3b6bf")}  # panel, line, text, soft
 STATUS = {"done": ("green", "Done"), "part": ("amber", "Partly done"), "next": ("plain", "Next")}
