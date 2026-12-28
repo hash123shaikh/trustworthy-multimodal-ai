@@ -2,7 +2,7 @@
 
 **Evidence-Grounded Reasoning, Retrieval-Augmented Learning and Uncertainty Quantification**
 
-[Live demo](https://hash123shaikh.github.io/trustworthy-multimodal-ai/) | [Results](docs/study/RESULTS.md) | [Protocol](docs/study/PROTOCOL.md) | [Research brief](docs/study/RESEARCH_BRIEF.md) | [Architecture](docs/architecture/system.md) | Version 0.6.0
+[Live demo](https://hash123shaikh.github.io/trustworthy-multimodal-ai/) | [Results](docs/study/RESULTS.md) | [Protocol](docs/study/PROTOCOL.md) | [Research brief](docs/study/RESEARCH_BRIEF.md) | [Architecture](docs/architecture/system.md) | Version 0.6.1
 
 This project builds and tests an AI system for lung cancer that does three things together:
 
