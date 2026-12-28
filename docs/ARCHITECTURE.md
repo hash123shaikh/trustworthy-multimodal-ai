@@ -1,6 +1,6 @@
 # Trustworthy Multimodal AI for Evidence-Grounded Scientific Reasoning
 
-Architecture, 2026-12-27. **Status: APPROVED by the user on 2026-12-27 (approach A, templated readings first, histology primary). Nothing is implemented yet.**
+Architecture, 2026-12-27. **Status: APPROVED by the user on 2026-12-27 (approach A, templated readings first, histology primary) and implemented in version 0.1.0.** This is the original design; `README.md` shows the system as built and `PROTOCOL.md` lists later changes.
 Counts were computed from the files on this server unless marked (web).
 
 ## 1. Aim
