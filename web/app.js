@@ -215,7 +215,20 @@ function results() {
       "The claim checker is automatic. People have not yet verified its decisions.", "“Supported” means the source says it. The source can still be wrong, and so can the prediction.",
       "Each abstention method was tuned on about 66 patients, so a small benefit could have been missed.", "The external hospital has 78 patients and no RNA, radiologist readings or age.", "Intervals treat the trained models as fixed, so they are somewhat too narrow."].map(x => h("li", {}, x)))))];
 }
-const how = () => ["How it works", "how", h("div", {}, h("h1", {}, "How it works"), h("ol", { class: "steps" }, STEPS.map(([i, t, , d]) => h("li", {}, icon(ICON[i]), h("div", {}, h("h2", {}, t), h("p", {}, d))))),
+const RAG = [
+  ["Prepared once", [["book", "Collect papers", "2,034 PubMed abstracts about lung cancer. 21 that may use the same patients are left out."],
+    ["split", "Cut into passages", "10,113 short passages. Each keeps its paper and exact position."],
+    ["model", "Index two ways", "One index finds the same words, the other finds similar meaning."]]],
+  ["For each patient", [["people", "Search each finding", "A finding such as “air bronchogram” becomes a search. It never includes who the patient is."],
+    ["model", "Pick passages", "Both searches are merged. The most decisive passages are kept, whichever diagnosis they favour."],
+    ["book", "Write with sources", "The language model gets the prediction, CT slices, facts and passages. It must cite a source for every claim."],
+    ["check", "Check every claim", "If the cited source does not say it, the claim is removed."]]],
+];
+const rag = () => h("section", { class: "block" }, h("h2", {}, "How it finds and uses sources"),
+  h("p", { class: "lead" }, "This is called retrieval-augmented generation, or RAG: the language model writes from sources it is given, not from memory. It explains the prediction and never changes it."),
+  RAG.map(([title, steps]) => h("div", { class: "lane" }, h("h3", {}, title), h("ol", { class: `flow of${steps.length}` }, steps.map(([i, t, d]) => h("li", {}, icon(ICON[i]), h("h4", {}, t), h("p", {}, d)))))),
+  h("p", {}, h("b", {}, "Does it help? "), "The explanations follow their sources: with the papers removed, no claim about the literature was kept in 60 tested patients. But it did not measurably improve the choice of when to answer, and people have not yet judged how good the search is."));
+const how = () => ["How it works", "how", h("div", {}, h("h1", {}, "How it works"), h("ol", { class: "steps" }, STEPS.map(([i, t, , d]) => h("li", {}, icon(ICON[i]), h("div", {}, h("h2", {}, t), h("p", {}, d))))), rag(),
   h("p", {}, "Technical details, code and the study protocol are on ", h("a", { href: "https://github.com/hash123shaikh/trustworthy-multimodal-ai" }, "GitHub"), "."))];
 
 /* ---------- navigation ---------- */

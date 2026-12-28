@@ -1,0 +1,29 @@
+# Trustworthy multimodal AI: where everything is
+
+Predicts lung cancer type from CT, readings, RNA and clinical data, explains it with cited sources, and abstains when the risk of error is high.
+
+| Folder | One job |
+|---|---|
+| [`experiments/`](experiments/CONTEXT.md) | the study, as numbered stages in the order they run |
+| `tmai/` | the library the stages call; one sub-package per topic |
+| `web/` | the case explorer; `web/demo/` is public and holds made-up patients only |
+| [`docs/`](docs/README.md) | architecture, protocol, results |
+| `tests/` | same topics as the code; synthetic data unless marked `realdata` |
+| `requirements/` | pinned packages |
+| `scripts/` | download helper |
+
+## Go to
+
+| Task | Read |
+|---|---|
+| run or change a stage | [`experiments/CONTEXT.md`](experiments/CONTEXT.md), then that stage's `CONTEXT.md` |
+| understand retrieval (RAG) | [`docs/architecture/rag.md`](docs/architecture/rag.md) |
+| understand the whole system | [`docs/architecture/system.md`](docs/architecture/system.md) |
+| quote a result | [`docs/study/RESULTS.md`](docs/study/RESULTS.md) |
+| change the app | `web/app.js`, then run `tests/app/` |
+
+## Rules
+
+- The external test ran once. Never run it again or tune against it.
+- `cache/`, `runs/`, `external/` and `labelling/` hold patient-level or downloaded data. They never enter git.
+- Generated text is never evidence.

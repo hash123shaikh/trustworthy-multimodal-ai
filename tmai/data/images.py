@@ -65,7 +65,7 @@ def body_mask(hu: np.ndarray) -> np.ndarray:
 
 
 def lung_box(hu: np.ndarray, spacing: tuple[float, ...]) -> tuple[slice, ...] | None:
-    """Box around both lungs. Constants assume voxels of about 3 mm. Checked against 461 tumour outlines (docs/PROTOCOL.md)."""
+    """Box around both lungs. Constants assume voxels of about 3 mm. Checked against 461 tumour outlines (docs/study/PROTOCOL.md)."""
     inside = body_mask(hu)
     air = (hu < -400) & inside
     # Cut passages up to about 18 mm wide: in scans that include the head, the airway joins the lungs to outside air.

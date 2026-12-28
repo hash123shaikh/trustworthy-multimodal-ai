@@ -1,0 +1,43 @@
+"""The folder guide stays true: links resolve, and every stage has a contract that names real scripts."""
+import re
+from pathlib import Path
+
+import pytest
+
+from tmai.config import ROOT
+
+SKIP = {"cache", "runs", "external", "labelling", ".git", "archive", ".pytest_cache"}
+PAGES = [p for p in ROOT.rglob("*.md") if not SKIP & set(p.relative_to(ROOT).parts)]
+STAGES = sorted((ROOT / "experiments").glob("0*"))
+
+
+@pytest.mark.parametrize("page", PAGES, ids=lambda p: str(p.relative_to(ROOT)))
+def test_links_resolve(page):
+    links = re.findall(r"\]\((?!https?:|#|mailto:)([^)#\s]+)", page.read_text())
+    assert not [x for x in links if not (page.parent / x).exists()]
+
+
+@pytest.mark.parametrize("stage", STAGES, ids=lambda p: p.name)
+def test_stage_contract(stage):
+    text = (stage / "CONTEXT.md").read_text()
+    assert all(h in text for h in ("One job:", "## Inputs", "## Run", "## Outputs", "## Check"))
+    named = set(re.findall(r"experiments/[\w/]+\.py", text))
+    assert named and all((ROOT / n).exists() for n in named)
+    assert {f"experiments/{stage.name}/{p.name}" for p in stage.glob("*.py")} <= named
+    assert f"{stage.name}/CONTEXT.md" in (ROOT / "experiments" / "CONTEXT.md").read_text()
+
+
+def test_script_paths_in_code_and_docs_exist():
+    files = PAGES + [p for d in ("tmai", "experiments") for p in (ROOT / d).rglob("*.py")]
+    named = {n for p in files for n in re.findall(r"(?:experiments|scripts|tmai)/[\w/]+\.(?:py|yaml)", p.read_text())}
+    assert not [n for n in sorted(named) if not (ROOT / Path(n)).exists()]
+
+
+def test_imports_between_stages_are_declared():
+    """A stage that uses another stage's script must put that folder on the path itself."""
+    home = {p.stem: p.parent.name for s in STAGES for p in s.glob("*.py")}
+    for s in STAGES:
+        for p in s.glob("*.py"):
+            text = p.read_text()
+            for name in re.findall(r"^\s*(?:from|import) (\w+)", text, re.M):
+                assert home.get(name, s.name) == s.name or f'"{home[name]}"' in text, f"{p.name} imports {name}"

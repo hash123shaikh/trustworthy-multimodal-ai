@@ -7,7 +7,7 @@ Shows the evidence for each generated claim, estimates its own risk of error, an
 
 Research software. Not for clinical use.
 
-**[Open the live demo](https://hash123shaikh.github.io/trustworthy-multimodal-ai/)** (made-up patients, real study results). Version 0.2.0.
+**[Open the live demo](https://hash123shaikh.github.io/trustworthy-multimodal-ai/)** (made-up patients, real study results). Version 0.3.0.
 
 ![Overview page: drag a slider to see how many patients are answered correctly, answered wrongly, or not answered](docs/images/overview.png)
 ![Case page for a made-up patient: decision, synthetic CT drawing and explanation with citations](docs/images/case.png)
@@ -20,7 +20,7 @@ Research software. Not for clinical use.
 | Histology, Lung3 external, run once | 78 | -0.020 | -0.087 to 0.041 |
 | EGFR, exploratory | 172 | +0.075 (worse) | 0.023 to 0.129 |
 
-All results and their limits: [docs/RESULTS.md](docs/RESULTS.md). Claim support is an automatic check, not yet human-validated.
+All results and their limits: [docs/study/RESULTS.md](docs/study/RESULTS.md). Claim support is an automatic check, not yet human-validated.
 
 ## Architecture
 
@@ -33,27 +33,43 @@ flowchart LR
 ```
 
 Retrieval and the language model never change the prediction. They explain it and help decide whether to abstain.
-Detailed diagram and design: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Protocol and its dated changes: [docs/PROTOCOL.md](docs/PROTOCOL.md).
+Detailed diagram and design: [docs/architecture/system.md](docs/architecture/system.md). Protocol and its dated changes: [docs/study/PROTOCOL.md](docs/study/PROTOCOL.md).
+
+## RAG: how sources are found and checked
+
+```mermaid
+flowchart LR
+    F["Patient finding"] --> S["Search 10,113<br/>PubMed passages<br/>by word and meaning"]
+    S --> R["Keep the most<br/>decisive passages"]
+    R --> G["Language model writes<br/>claims with citations"]
+    G --> V{"Does the source<br/>say this?"}
+    V -->|yes| K["Shown with<br/>its source"]
+    V -->|no| X["Removed"]
+```
+
+Full RAG architecture, safeguards and test results: [docs/architecture/rag.md](docs/architecture/rag.md).
 
 ## Folder structure
 
 ```text
-tmai/                 the library
-  data/               cohorts, patient-level splits, CT preparation, readings, RNA, audits
-  models/             encoders for tables and single-modality baselines
-  fusion/             masked attention fusion, late fusion
-  uncertainty/        calibration, conformal sets, abstention selectors
-  retrieval/          PubMed corpus, search index, similar cases, patient facts
-  reasoning/          prompt, language model, claim checker, abstention policy
-  explainability/     claim-to-source links, counterfactual evidence
-  evaluation/         metrics, bootstrap intervals, reports
-  app/                local web server, and a simple Streamlit audit view
-web/                  the case explorer; web/demo/ holds made-up patients and group totals
-experiments/          one script per stage; data/*.yaml holds the settings
-tests/                synthetic tests, plus tests that need the real data
-docs/                 design, protocol, results, literature
-scripts/fetch.py      checksum-verified downloads
+experiments/            the study, in the order it runs
+  configs/              settings for each task
+  01_images/            prepare and audit CT scans
+  02_features/          turn scans and readings into vectors
+  03_prediction/        predict, calibrate, compare with baselines
+  04_evidence/          RAG: retrieve, explain, check
+  05_abstention/        decide when not to answer
+  06_external_test/     locked test on a third hospital
+  07_app/               write the files the app shows
+tmai/                   the library: data, models, fusion, uncertainty, retrieval,
+                        reasoning, explainability, evaluation, app
+web/                    the case explorer, with made-up demo patients
+docs/                   architecture/, study/, results/
+tests/                  data, prediction, evidence, evaluation, pipeline, app
+requirements/           pinned packages
 ```
+
+Each stage folder has a `CONTEXT.md` with its inputs, command, outputs and check. Start at [AGENTS.md](AGENTS.md).
 
 Not in the repository: `cache/`, `runs/`, `external/` and `labelling/`. They hold features, patient-level results and downloads.
 
@@ -63,7 +79,7 @@ Python 3.12. The full pipeline needs a CUDA 11.8 GPU with 16 GB. `scripts/fetch.
 
 ```bash
 uv pip install --no-deps torch-2.7.1+cu118-*.whl torchvision-0.22.1+cu118-*.whl
-uv pip install --no-deps --require-hashes -r requirements.lock
+uv pip install --no-deps --require-hashes -r requirements/requirements.lock
 export PYTHONNOUSERSITE=1 PYTHONPATH=. HF_HOME=/path/to/model_cache
 ```
 
@@ -72,7 +88,7 @@ export PYTHONNOUSERSITE=1 PYTHONPATH=. HF_HOME=/path/to/model_cache
 | Command | Shows |
 |---|---|
 | `python -m tmai.app.serve --demo` | the public demo; needs no data, GPU or packages beyond the setup |
-| `python experiments/export_web.py`, then `python -m tmai.app.serve` | your own finished runs, with CT slices |
+| `python experiments/07_app/export_web.py`, then `python -m tmai.app.serve` | your own finished runs, with CT slices |
 
 Open http://127.0.0.1:8600. The server only accepts connections from the same computer, because the real runs are patient-level.
 
@@ -90,24 +106,10 @@ The cohorts are public on The Cancer Imaging Archive: NSCLC-Radiomics (Lung1), N
 RNA expression is GEO GSE103584. This repository contains no patient data. Set your local paths in `DataConfig` in `tmai/config.py`.
 The code expects the scans already converted to NIfTI with one clinical table; that conversion is not included here.
 
-## Stages
+## Run the study
 
-Each reads the output of the one before. Replace `C` with `experiments/data/histology.yaml` or `experiments/data/egfr.yaml`.
-
-| Command | Result |
-|---|---|
-| `python experiments/prepare_images.py --config C` | cached CT volumes |
-| `python experiments/encode.py --config C` | CT-FM and MedCPT features |
-| `python experiments/audit_images.py --config C` | crop sizes, repeated scans, hospital fingerprint |
-| `python experiments/baselines.py --config C` | single modalities, hospital-only and presence-only controls |
-| `python experiments/fusion.py --config C` | fusion, calibration, ablations, label-permutation check |
-| `python experiments/evidence.py --config C` | retrieval, explanations, claim checks |
-| `python experiments/selective.py --config C` | main result: joint against confidence-only selection |
-| `python experiments/counterfactual.py --config C` | do explanations follow their evidence? |
-| `python experiments/labelling.py --config C` | blinded sheets for human raters |
-| `python experiments/external.py --config C --i-understand-this-runs-once` | locked external test |
-| `python experiments/export_web.py` | files for the case explorer |
-| `streamlit run tmai/app/main.py --server.address 127.0.0.1` | simple audit view of the saved runs |
+Follow the seven stages in [experiments/CONTEXT.md](experiments/CONTEXT.md). Stage 06 is a locked test that has already been run once.
+`streamlit run tmai/app/main.py --server.address 127.0.0.1` opens a simple audit view of saved runs.
 
 ## Licence
 

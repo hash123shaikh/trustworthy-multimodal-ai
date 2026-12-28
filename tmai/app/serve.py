@@ -58,7 +58,7 @@ def main():
     a.add_argument("--demo", action="store_true")
     a = a.parse_args()
     if not a.demo and not (DATA / "index.json").exists():
-        raise SystemExit("No exported data. Run `python experiments/export_web.py` first, or add --demo.")
+        raise SystemExit("No exported data. Run `python experiments/07_app/export_web.py` first, or add --demo.")
     if a.demo:
         Handler.data = None
     print(f"Open http://127.0.0.1:{a.port}  (Ctrl+C stops it)", flush=True)
