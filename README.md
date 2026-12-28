@@ -26,7 +26,6 @@ The scientific question is whether the second part helps the third: **does check
 [Reproduce](#reproduce-the-study) ·
 [Folders](#folder-map) ·
 [Integrity](#scientific-integrity) ·
-[Next steps](#open-questions-for-a-phd-project) ·
 [Author](#author)
 
 ## The problem
@@ -398,14 +397,6 @@ The [research brief](docs/study/RESEARCH_BRIEF.md) gives the original aims and s
 | 8. Evaluation and external test | done |
 | 9. Application | done |
 | 10. Larger cohort and publication | next |
-
-## Open questions for a PhD project
-
-1. **Which evidence helps?** Longer passages and reranking gave better support for cancer type but not for EGFR. Can a system learn which passages to trust for each question?
-2. **How can rare cases be protected?** Neither confidence nor evidence found their errors. What signal would?
-3. **Can calibration survive a new hospital?** It failed in one of the two development hospitals.
-4. **Does it hold for outcomes over time?** Two-year locoregional failure needs follow-up, censoring and competing risks.
-5. **Do people agree with the automatic claim checker?** The rating sheets are designed; clinicians are needed.
 
 ## Author
 
