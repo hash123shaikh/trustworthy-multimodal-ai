@@ -7,7 +7,7 @@ Shows the evidence for each generated claim, estimates its own risk of error, an
 
 Research software. Not for clinical use.
 
-**[Open the live demo](https://hash123shaikh.github.io/trustworthy-multimodal-ai/)** (made-up patients, real study results). Version 0.3.0.
+**[Open the live demo](https://hash123shaikh.github.io/trustworthy-multimodal-ai/)** (made-up patients, real study results). Version 0.4.0.
 
 ![Overview page: drag a slider to see how many patients are answered correctly, answered wrongly, or not answered](docs/images/overview.png)
 ![Case page for a made-up patient: decision, synthetic CT drawing and explanation with citations](docs/images/case.png)
@@ -20,32 +20,30 @@ Research software. Not for clinical use.
 | Histology, Lung3 external, run once | 78 | -0.020 | -0.087 to 0.041 |
 | EGFR, exploratory | 172 | +0.075 (worse) | 0.023 to 0.129 |
 
+Later, exploratory comparisons agree: adding retrieval uncertainty to model uncertainty did not clearly help to spot wrong predictions, and no other fusion method was clearly better.
+Errors on the rarer diagnosis are the weak point: model confidence does not reveal them.
+
 All results and their limits: [docs/study/RESULTS.md](docs/study/RESULTS.md). Claim support is an automatic check, not yet human-validated.
+How the project follows its 47-point research plan, and where it does not: [docs/study/BLUEPRINT.md](docs/study/BLUEPRINT.md).
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    A["<b>1. Patient data</b><br/>CT, clinical, reading, RNA"] --> B["<b>2. Prediction</b><br/>five models vote"]
-    B --> C["<b>3. Evidence</b><br/>patient facts, similar cases, PubMed"]
-    C --> D["<b>4. Checked explanation</b><br/>unsupported claims removed"]
-    D --> E["<b>5. Answer or abstain</b><br/>by estimated risk of error"]
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/system-dark.svg">
+  <img alt="The whole system: Four kinds of patient data go in. An answer with its sources comes out, or no answer when the risk of error is too high." src="docs/images/system-light.svg">
+</picture>
 
 Retrieval and the language model never change the prediction. They explain it and help decide whether to abstain.
-Detailed diagram and design: [docs/architecture/system.md](docs/architecture/system.md). Protocol and its dated changes: [docs/study/PROTOCOL.md](docs/study/PROTOCOL.md).
+More diagrams:
+[data](docs/architecture/system.md#data), [uncertainty](docs/architecture/system.md#uncertainty), [agent team](docs/architecture/agents.md), [roadmap](docs/study/STATUS.md).
+Design: [docs/architecture/system.md](docs/architecture/system.md). Protocol and its dated changes: [docs/study/PROTOCOL.md](docs/study/PROTOCOL.md).
 
 ## RAG: how sources are found and checked
 
-```mermaid
-flowchart LR
-    F["Patient finding"] --> S["Search 10,113<br/>PubMed passages<br/>by word and meaning"]
-    S --> R["Keep the most<br/>decisive passages"]
-    R --> G["Language model writes<br/>claims with citations"]
-    G --> V{"Does the source<br/>say this?"}
-    V -->|yes| K["Shown with<br/>its source"]
-    V -->|no| X["Removed"]
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/rag-dark.svg">
+  <img alt="How it finds and uses sources (RAG): Retrieval-augmented generation: the language model writes from sources it is given, not from memory." src="docs/images/rag-light.svg">
+</picture>
 
 Full RAG architecture, safeguards and test results: [docs/architecture/rag.md](docs/architecture/rag.md).
 
@@ -67,6 +65,7 @@ web/                    the case explorer, with made-up demo patients
 docs/                   architecture/, study/, results/
 tests/                  data, prediction, evidence, evaluation, pipeline, app
 requirements/           pinned packages
+.claude/                agent roles and rules for continuing the work
 ```
 
 Each stage folder has a `CONTEXT.md` with its inputs, command, outputs and check. Start at [AGENTS.md](AGENTS.md).

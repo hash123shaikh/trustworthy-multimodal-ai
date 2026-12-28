@@ -9,6 +9,7 @@ One job: compare abstaining on confidence alone with abstaining on confidence pl
 ## Run
 ```bash
 python experiments/05_abstention/selective.py --config C
+python experiments/05_abstention/uncertainty.py --config C   # exploratory; needs compare_fusion.py and retrieval_check.py first
 ```
 
 ## Outputs

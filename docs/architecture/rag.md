@@ -3,35 +3,10 @@
 Retrieval-augmented generation (RAG) means the language model writes from sources it is given, not from memory.
 Here it **explains** a prediction. It never makes or changes one.
 
-```mermaid
-flowchart TD
-    subgraph A["Prepare once"]
-        PM["PubMed<br/>2,034 abstracts"] --> FIL["Leave out 21 papers that<br/>may use the same patients"]
-        FIL --> CH["10,113 passages<br/>3 sentences each, overlapping"]
-        CH --> BM[("Keyword index<br/>BM25")]
-        CH --> VE[("Meaning index<br/>MedCPT + FAISS")]
-    end
-    subgraph B["Retrieve, for each patient finding"]
-        PF["Finding, for example<br/>'internal air bronchogram'"] --> Q["Search question<br/>no patient identity"]
-        Q --> H["Merge both rankings<br/>keep 8 passages, 1 per paper"]
-        H --> SC["Score each passage:<br/>which diagnosis does it favour?"]
-    end
-    subgraph C["Generate"]
-        PR["Prompt: up to 8 patient facts,<br/>up to 4 passages, the prediction,<br/>CT slices"] --> LLM["Qwen3-VL-4B writes<br/>claims with citations"]
-    end
-    subgraph D["Check"]
-        V{"Does the cited<br/>source say this?"}
-        V -->|yes| K["Shown, with its source"]
-        V -->|no| X["Removed, with the reason"]
-    end
-    BM --> H
-    VE --> H
-    SC -->|most decisive passages| PR
-    PF --> PR
-    LLM --> V
-    SC -->|literature support| S["Risk of error:<br/>answer or abstain"]
-    V -->|share of claims kept| S
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../images/rag-dark.svg">
+  <img alt="How it finds and uses sources (RAG): Retrieval-augmented generation: the language model writes from sources it is given, not from memory." src="../images/rag-light.svg">
+</picture>
 
 ## Steps
 

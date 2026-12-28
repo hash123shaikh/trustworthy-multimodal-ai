@@ -92,3 +92,48 @@ def ndcg_at_k(ranked: Sequence[str], gain: dict[str, float], k: int) -> float:
         return sum(x / np.log2(i + 2) for i, x in enumerate(g))
     best = dcg(sorted(gain.values(), reverse=True)[:k])
     return float(dcg([gain.get(d, 0.0) for d in ranked[:k]]) / best) if best > 0 else NAN
+
+
+def at_threshold(y, p, threshold: float = 0.5) -> dict[str, float]:
+    """Sensitivity, specificity, PPV, NPV and F1. An empty denominator gives NaN."""
+    y, hit = np.asarray(y, int) == 1, np.asarray(p, float) >= threshold
+    tp, fp, fn, tn = (y & hit).sum(), (~y & hit).sum(), (y & ~hit).sum(), (~y & ~hit).sum()
+
+    def ratio(a, b):
+        return float(a / b) if b else NAN
+    return {"sensitivity": ratio(tp, tp + fn), "specificity": ratio(tn, tn + fp), "ppv": ratio(tp, tp + fp),
+            "npv": ratio(tn, tn + fn), "f1": ratio(2 * tp, 2 * tp + fp + fn)}
+
+
+def calibration_line(y, p) -> dict[str, float]:
+    """Slope (1 = right spread) and intercept with slope fixed at 1 (0 = right on average)."""
+    y, p = np.asarray(y, float), np.clip(np.asarray(p, float), 1e-6, 1 - 1e-6)
+    if len(np.unique(y)) < 2:
+        return {"slope": NAN, "intercept": NAN}
+    z = np.log(p / (1 - p))
+
+    def newton(x, offset):
+        b = np.zeros(x.shape[1])
+        for _ in range(100):
+            q = 1 / (1 + np.exp(-np.clip(offset + x @ b, -30, 30)))
+            step = np.linalg.solve(x.T @ (x * (q * (1 - q))[:, None]) + 1e-9 * np.eye(len(b)), x.T @ (y - q))
+            b = b + np.clip(step, -5, 5)
+            if np.abs(step).max() < 1e-9:
+                break
+        return b
+    one = np.ones((len(z), 1))
+    return {"slope": float(newton(np.column_stack([one, z]), 0.0)[1]), "intercept": float(newton(one, z)[0])}
+
+
+def net_benefit(y, p, threshold: float) -> float:
+    """Decision curve value: true positives minus false positives weighted by the odds of the threshold."""
+    y, hit = np.asarray(y, int) == 1, np.asarray(p, float) >= threshold
+    return float((y & hit).mean() - (~y & hit).mean() * threshold / (1 - threshold)) if len(y) else NAN
+
+
+def precision_at_k(ranked: Sequence[str], relevant: set[str], k: int) -> float:
+    return len(set(ranked[:k]) & relevant) / k
+
+
+def reciprocal_rank(ranked: Sequence[str], relevant: set[str]) -> float:
+    return next((1 / i for i, d in enumerate(ranked, 1) if d in relevant), 0.0)

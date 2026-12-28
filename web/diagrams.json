@@ -1,0 +1,91 @@
+{
+"icons": {
+ "scan": "M4 5h16v14H4zM12 8v8M9.5 9.5C7 10 7 14.5 8.5 15.5c1 .5 1.5-.5 1.5-1.5zM14.5 9.5C17 10 17 14.5 15.5 15.5c-1 .5-1.5-.5-1.5-1.5z",
+ "form": "M7 4h10v16H7zM10 4V2.8h4V4M10 10h4M10 14h4", "text": "M4 6h16M4 10.5h16M4 15h10M4 19h7",
+ "gene": "M7 3c0 6 10 6 10 12v6M17 3c0 6-10 6-10 12v6M8.5 7h7M8.5 17.5h7",
+ "people": "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5c.5-4 3.5-6 7.5-6s7 2 7.5 6", "chart": "M4 18l5-7 4 4 7-10M15 5h5v5",
+ "book": "M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13C17 4 14 4.5 12 6zM12 6v13",
+ "check": "M4 5h16v11H11l-4 4v-4H4zM8.5 10.5l2.5 2.5 4.5-5", "split": "M12 3v6M12 9l-6 6v6M12 9l6 6v6",
+ "crown": "M4 8l4 4 4-7 4 7 4-4-2 10H6zM6 21h12", "search": "M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5L21 21",
+ "store": "M5 6c0-1.7 3-3 7-3s7 1.3 7 3-3 3-7 3-7-1.3-7-3zM5 6v12c0 1.7 3 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3 3 7 3s7-1.3 7-3",
+ "merge": "M6 3v4c0 4 6 4 6 8v6M18 3v4c0 4-6 4-6 8", "shield": "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5",
+ "pen": "M4 20l1-5L16 4l4 4L9 19zM13.5 6.5l4 4", "gear": "M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.2 2.2M16.200 16.200l2.200 2.200M18.400 5.600l-2.200 2.200M7.800 16.200l-2.200 2.200",
+ "screen": "M3 5h18v12H3zM9 21h6M12 17v4"
+},
+"diagrams": [
+ {"id": "system", "title": "The whole system", "lead": "Four kinds of patient data go in. An answer with its sources comes out, or no answer when the risk of error is too high.",
+  "rows": [
+   {"label": "Patient data, any of it may be missing", "cards": [
+    {"icon": "scan", "tone": "blue", "t": "CT scan", "d": "Lungs cropped, 3 mm voxels"}, {"icon": "text", "tone": "purple", "t": "Reading", "d": "Radiologist findings in fixed fields"},
+    {"icon": "gene", "tone": "green", "t": "RNA", "d": "2,000 most variable genes"}, {"icon": "form", "tone": "amber", "t": "Clinical", "d": "Age, sex and stage"}]},
+   {"label": "Encoders turn each type into numbers", "cards": [
+    {"tone": "blue", "t": "CT-FM", "d": "Pretrained 3D scan model"}, {"tone": "purple", "t": "MedCPT", "d": "Pretrained medical text model"},
+    {"tone": "green", "t": "Scaling and PCA", "d": "Fitted on training patients"}, {"tone": "amber", "t": "Fill and scale", "d": "Fitted on training patients"}]},
+   {"cards": [{"icon": "merge", "tone": "strong", "t": "Attention fusion", "d": "Combines whatever data a patient has. Five copies vote, and the probability is calibrated on separate patients."}]},
+   {"split": true, "label": "Evidence, which never changes the prediction", "cards": [
+    {"icon": "form", "t": "Patient facts", "d": "Each with its file and field"}, {"icon": "people", "t": "Similar patients", "d": "From training patients only"},
+    {"icon": "book", "t": "PubMed papers", "d": "10,113 passages searched"}]},
+   {"cards": [{"icon": "pen", "t": "Explanation", "d": "A language model writes claims and cites a source for each"}, {"icon": "check", "t": "Claim check", "d": "Claims the source does not support are removed"}], "flow": true},
+   {"cards": [{"icon": "split", "tone": "strong", "t": "Reliability assessment", "d": "Five signals give one estimated risk of error"}]},
+   {"cards": [{"tone": "green", "t": "Answer", "d": "With evidence and checked claims"}, {"tone": "amber", "t": "Cautious answer", "d": "With the weak point named"}, {"tone": "red", "t": "Abstain", "d": "With the reasons"}]}]},
+ {"id": "pillars", "title": "What is new here", "lead": "Each part exists elsewhere. This study tests how they work together.",
+  "rows": [
+   {"join": false, "cards": [
+    {"n": "1", "tone": "blue", "t": "Multimodal learning", "d": "Learn from scans, readings, genes and clinical data, even when some are missing."},
+    {"n": "2", "tone": "green", "t": "Evidence-grounded retrieval", "d": "Find sources and measure whether they support the prediction."},
+    {"n": "3", "tone": "purple", "t": "Trust and uncertainty", "d": "Estimate the risk of error, remove unsupported claims and abstain when needed."}]},
+   {"cards": [{"tone": "strong", "t": "Central question", "d": "Does judging the prediction, its evidence and its uncertainty together make the system better at knowing when not to answer?"}]}]},
+ {"id": "data", "title": "From raw files to a safe dataset", "lead": "Every step is written down, and a patient can never be in both training and test.",
+  "rows": [
+   {"cards": [{"n": "1", "icon": "store", "t": "Raw archives", "d": "CT scans, clinical tables, readings and RNA from three public collections. Read only."}]},
+   {"cards": [{"n": "2", "icon": "search", "t": "Checks on arrival", "d": "Checksums, scan size and position, repeated scans, and unknown stage codes counted."}]},
+   {"cards": [{"n": "3", "icon": "gear", "t": "Preparation", "d": "Scans cropped to the lungs, readings turned into sentences, genes put on one scale."}]},
+   {"cards": [{"n": "4", "icon": "people", "t": "One record per patient", "d": "Data types linked, missing types recorded, one diagnosis rule for all hospitals."}]},
+   {"cards": [{"n": "5", "icon": "shield", "tone": "green", "t": "Validated dataset", "d": "Development: 410 patients. External test: 78. Never-taught cancer type: 115."}]}]},
+ {"id": "rag", "title": "How it finds and uses sources (RAG)", "lead": "Retrieval-augmented generation: the language model writes from sources it is given, not from memory.",
+  "rows": [
+   {"label": "Prepared once", "flow": true, "cards": [
+    {"n": "1", "icon": "book", "tone": "blue", "t": "Collect", "d": "2,034 PubMed abstracts. 21 that may use the same patients are left out."},
+    {"n": "2", "icon": "split", "tone": "blue", "t": "Cut", "d": "10,113 passages of three sentences, with paper and position."},
+    {"n": "3", "icon": "store", "tone": "blue", "t": "Index twice", "d": "By word (BM25) and by meaning (MedCPT, FAISS)."}]},
+   {"label": "For each patient", "flow": true, "cards": [
+    {"n": "4", "icon": "search", "tone": "purple", "t": "Search", "d": "One question per finding. It never says who the patient is."},
+    {"n": "5", "icon": "merge", "tone": "purple", "t": "Merge and rank", "d": "Both lists are joined. Eight passages stay, one per paper."},
+    {"n": "6", "icon": "chart", "tone": "purple", "t": "Weigh", "d": "Which diagnosis does each passage favour? The clearest are kept."}]},
+   {"label": "Write and check", "flow": true, "cards": [
+    {"n": "7", "icon": "pen", "tone": "amber", "t": "Write", "d": "The language model gets facts, passages, CT slices and the prediction."},
+    {"n": "8", "icon": "check", "tone": "amber", "t": "Check", "d": "Does the cited source say this?"}]},
+   {"cards": [{"tone": "green", "t": "Supported", "d": "Shown with its source"}, {"tone": "red", "t": "Not supported", "d": "Removed, with the reason"}]}]},
+ {"id": "uncertainty", "title": "Four kinds of uncertainty", "lead": "A model can be unsure for different reasons. The tested system uses the first two. A later comparison adds the other two.",
+  "rows": [
+   {"cards": [{"icon": "people", "t": "Patient", "d": "Scan, reading, genes and clinical data"}]},
+   {"cards": [
+    {"icon": "chart", "tone": "blue", "t": "Predictive", "d": "Do the five models agree? Confidence, disagreement, dropout"},
+    {"icon": "book", "tone": "purple", "t": "Retrieval", "d": "Are the sources close, clear, stable and in agreement?"},
+    {"icon": "search", "tone": "green", "t": "Unfamiliar patient", "d": "How far is this patient from the training patients?"},
+    {"icon": "form", "tone": "amber", "t": "Missing data", "d": "How many of the four data types are missing?"}], "cols": 2},
+   {"cards": [{"icon": "shield", "tone": "strong", "t": "Reliability assessment", "d": "Estimated risk of error, enough evidence or not, answer or abstain"}]}]},
+ {"id": "agents", "title": "Agent team", "lead": "Role files in .claude/agents/ for continuing the work with Claude Code. They were added after the study.",
+  "rows": [
+   {"cards": [{"icon": "crown", "tone": "strong", "t": "Principal research orchestrator", "d": "Direction, task allocation, integration, quality control and final decisions"}]},
+   {"cols": 2, "cards": [
+    {"n": "01", "icon": "store", "t": "Data engineering", "d": "Finding, loading and preparing datasets"}, {"n": "02", "icon": "scan", "t": "Imaging AI", "d": "Scan encoders and features"},
+    {"n": "03", "icon": "text", "t": "Clinical text", "d": "Text preparation and encoders"}, {"n": "04", "icon": "gene", "t": "Genomics AI", "d": "Gene expression features"},
+    {"n": "05", "icon": "merge", "t": "Multimodal learning", "d": "Fusion and missing data"}, {"n": "06", "icon": "search", "t": "RAG engineering", "d": "Indexing, search and ranking"},
+    {"n": "07", "icon": "chart", "t": "Uncertainty", "d": "Calibration, ensembles, conformal sets"}, {"n": "08", "icon": "check", "t": "Trustworthiness", "d": "Grounding, claim checks, abstention"},
+    {"n": "09", "icon": "form", "t": "Evaluation", "d": "Metrics, statistics and ablations"}, {"n": "10", "icon": "screen", "t": "Application", "d": "The app and its server"}]},
+   {"cards": [{"icon": "shield", "tone": "green", "t": "Independent scientific auditor", "d": "Reads only. Checks leakage, statistics, claims and reproducibility."}]}]},
+ {"id": "roadmap", "title": "Roadmap and status", "lead": "Each phase ends with a gate. The next phase starts only when the gate is passed.",
+  "list": [
+   {"when": "Phase 1", "status": "done", "t": "Research design", "d": "Questions, hypotheses and rules written down before any model was trained."},
+   {"when": "Phase 2", "status": "done", "t": "Data engineering", "d": "Patients, exclusions and scan checks. Gate: no patient in both training and test."},
+   {"when": "Phase 3", "status": "done", "t": "One data type at a time", "d": "Scan, reading, gene and clinical models. Gate: every baseline reported."},
+   {"when": "Phase 4", "status": "done", "t": "Multimodal learning", "d": "Fusion methods with missing data. Gate: compared with simple baselines."},
+   {"when": "Phase 5", "status": "done", "t": "RAG", "d": "Literature and similar patients. Gate: no test patient can be retrieved."},
+   {"when": "Phase 6", "status": "done", "t": "Uncertainty", "d": "Calibration, conformal sets, unfamiliar patients, retrieval uncertainty."},
+   {"when": "Phase 7", "status": "part", "t": "Trustworthiness", "d": "Claim checker and evidence tests done. People still need to judge a sample of claims."},
+   {"when": "Phase 8", "status": "done", "t": "External test", "d": "Run once on a third hospital, after the code was frozen."},
+   {"when": "Phase 9", "status": "done", "t": "Application", "d": "Case explorer and public demo."},
+   {"when": "Phase 10", "status": "next", "t": "More patients and a paper", "d": "A larger cohort is needed before stronger claims."}]}
+]
+}

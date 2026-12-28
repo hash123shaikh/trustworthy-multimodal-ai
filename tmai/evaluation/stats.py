@@ -18,3 +18,27 @@ def bootstrap_ci(stat: Callable[[np.ndarray], float], n: int, draws: int = 2000,
     a = (1 - level) / 2
     lo, hi = np.quantile(ok, [a, 1 - a])
     return {"estimate": est, "low": float(lo), "high": float(hi), "n": n}
+
+
+def mcnemar(wrong_a, wrong_b) -> dict[str, float]:
+    """Exact test: do two models make a different number of errors on the same patients?"""
+    from scipy.stats import binomtest
+    a, b = np.asarray(wrong_a, bool), np.asarray(wrong_b, bool)
+    only_a, only_b = int((a & ~b).sum()), int((~a & b).sum())
+    p = binomtest(only_a, only_a + only_b).pvalue if only_a + only_b else 1.0
+    return {"only_a_wrong": only_a, "only_b_wrong": only_b, "p": float(p)}
+
+
+def delong(y, p_a, p_b) -> dict[str, float]:
+    """DeLong test for two correlated AUROCs."""
+    from scipy.stats import norm
+    y = np.asarray(y, int)
+    parts = []
+    for p in (np.asarray(p_a, float), np.asarray(p_b, float)):
+        pos, neg = p[y == 1], p[y == 0]
+        s = (pos[:, None] > neg) + 0.5 * (pos[:, None] == neg)
+        parts.append((s.mean(), s.mean(1), s.mean(0)))
+    (a, a1, a0), (b, b1, b0) = parts
+    var = np.var(a1 - b1, ddof=1) / len(a1) + np.var(a0 - b0, ddof=1) / len(a0)
+    p = 2 * norm.sf(abs(a - b) / np.sqrt(var)) if var > 0 else 1.0
+    return {"auroc_a": float(a), "auroc_b": float(b), "difference": float(a - b), "p": float(p)}

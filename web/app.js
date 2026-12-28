@@ -46,7 +46,7 @@ const segment = (label, options, value, pick) => {
   return box;
 };
 
-let base, index, study;
+let base, index, study, drawn;
 const cache = new Map();
 async function json(path) {
   if (!cache.has(path)) {
@@ -193,6 +193,11 @@ async function detail(id) {
 const sign = v => v.toFixed(3).replace("-", "−");
 const table = (head, body) => h("details", { class: "small" }, h("summary", {}, "Show the numbers"), h("div", { class: "scroll" }, h("table", {}, h("thead", {}, h("tr", {}, head.map(x => h("th", { scope: "col" }, x)))), h("tbody", {}, body.map(r => h("tr", {}, r.map(x => h("td", {}, x))))))));
 const panel = (wide, title, note, ...kids) => h("section", { class: `panel ${wide ? "wide" : ""}` }, h("h2", {}, title), h("p", { class: "soft" }, note), ...kids);
+function later(title, note, data, name, span, ticks) {
+  const label = m => `${m.task === "egfr" ? "EGFR" : "Cancer type"}, ${name(m).toLowerCase()}`;
+  return panel(false, title, note, sized(h("div"), w => rows(w, { label: `${title} Differences with 95% intervals`, min: -span, max: span, ref: 0, ticks, format: v => Math.abs(v) < .005 ? "0" : v.toFixed(2).replace("-", "−"), note: "Worse  |  Better",
+    items: data.map(m => ({ name: label(m), ...m, tip: `${label(m)}, ${m.n} patients\n${sign(m.estimate)} (${sign(m.low)} to ${sign(m.high)})` })) })), table(["Comparison", "Patients", "Change", "95% interval"], data.map(m => [label(m), m.n, sign(m.estimate), `${sign(m.low)} to ${sign(m.high)}`])));
+}
 function results() {
   const slot = h("div"), a = study.abstention;
   const plot = task => { const d = study.curves[task]; slot.replaceChildren(sized(h("div"), w => curve(w, d)), table(["Answered", "Wrong, confidence only", "Wrong, with evidence checks"], d.points.map(p => [`${p.answered} (${p.coverage}%)`, p.confidence, p.joint]))); };
@@ -211,25 +216,25 @@ function results() {
         items: [["Large cell cancer, never taught", a["large cell"]], ["Ordinary patients, same hospital (Lung1)", a["Lung1, in class (comparator)"]]].map(([name, estimate]) => ({ name, estimate, tip: `${name}\n${pct(estimate)}` })) }), table(["Patients", "Abstains"], [["Large cell cancer", pct(a["large cell"])], ["Ordinary Lung1 patients", pct(a["Lung1, in class (comparator)"])]])),
       panel(false, "The list of plausible diagnoses misses too often", "How often the list of plausible diagnoses contains the true one. The target is 90%, marked by the dark line. The less common diagnosis at each hospital falls short.", chart({ label: "Coverage of the plausible set by hospital and diagnosis", min: .6, max: 1, ref: .9, ticks: [.6, .75, .9, 1], format: pct,
         items: study.conformal.map(m => ({ name: `${m.hospital}, ${m.class}`, estimate: m.coverage, tip: `${m.hospital}, ${m.class}\n${pct(m.coverage)}, target 90%` })) }), table(["Hospital", "Diagnosis", "Coverage"], study.conformal.map(m => [m.hospital, m.class, pct(m.coverage)])))),
+    h("section", { class: "block" }, h("h2", {}, "Checked later, after the main result was known"), h("p", { class: "lead" }, "These comparisons are exploratory. They can suggest what to test next on new patients, but they cannot prove anything."),
+      h("div", { class: "charts" },
+        later("Can evidence help spot wrong predictions?", "Change in how well wrong predictions are spotted (error AUROC) when retrieval signals are added to model uncertainty. Right of zero means it helped. For rare EGFR patients it rose only from below chance to chance level.", study.uncertainty, m => cap(m.group), .35, [-.3, 0, .3]),
+        later("Do other ways of combining data predict better?", "Change in AUROC within hospitals, compared with the attention model used in the study. Right of zero means better.", study.fusion, m => cap(m.method), .06, [-.05, 0, .05]))),
     h("section", { class: "block" }, h("h2", {}, "What these results cannot tell you"), h("ul", { class: "limits" }, [
       "The claim checker is automatic. People have not yet verified its decisions.", "“Supported” means the source says it. The source can still be wrong, and so can the prediction.",
       "Each abstention method was tuned on about 66 patients, so a small benefit could have been missed.", "The external hospital has 78 patients and no RNA, radiologist readings or age.", "Intervals treat the trained models as fixed, so they are somewhat too narrow."].map(x => h("li", {}, x)))))];
 }
-const RAG = [
-  ["Prepared once", [["book", "Collect papers", "2,034 PubMed abstracts about lung cancer. 21 that may use the same patients are left out."],
-    ["split", "Cut into passages", "10,113 short passages. Each keeps its paper and exact position."],
-    ["model", "Index two ways", "One index finds the same words, the other finds similar meaning."]]],
-  ["For each patient", [["people", "Search each finding", "A finding such as “air bronchogram” becomes a search. It never includes who the patient is."],
-    ["model", "Pick passages", "Both searches are merged. The most decisive passages are kept, whichever diagnosis they favour."],
-    ["book", "Write with sources", "The language model gets the prediction, CT slices, facts and passages. It must cite a source for every claim."],
-    ["check", "Check every claim", "If the cited source does not say it, the claim is removed."]]],
-];
-const rag = () => h("section", { class: "block" }, h("h2", {}, "How it finds and uses sources"),
-  h("p", { class: "lead" }, "This is called retrieval-augmented generation, or RAG: the language model writes from sources it is given, not from memory. It explains the prediction and never changes it."),
-  RAG.map(([title, steps]) => h("div", { class: "lane" }, h("h3", {}, title), h("ol", { class: `flow of${steps.length}` }, steps.map(([i, t, d]) => h("li", {}, icon(ICON[i]), h("h4", {}, t), h("p", {}, d)))))),
-  h("p", {}, h("b", {}, "Does it help? "), "The explanations follow their sources: with the papers removed, no claim about the literature was kept in 60 tested patients. But it did not measurably improve the choice of when to answer, and people have not yet judged how good the search is."));
-const how = () => ["How it works", "how", h("div", {}, h("h1", {}, "How it works"), h("ol", { class: "steps" }, STEPS.map(([i, t, , d]) => h("li", {}, icon(ICON[i]), h("div", {}, h("h2", {}, t), h("p", {}, d))))), rag(),
-  h("p", {}, "Technical details, code and the study protocol are on ", h("a", { href: "https://github.com/hash123shaikh/trustworthy-multimodal-ai" }, "GitHub"), "."))];
+// The same file draws the images on GitHub (scripts/draw_diagrams.py).
+const STATUS = { done: ["answer", "Done"], part: ["partial", "Partly done"], next: ["later", "Next"] };
+const card = c => h("li", { class: `card ${c.tone ?? "base"}` }, (c.n || c.icon) && h("div", { class: "top-line" }, c.n && h("span", { class: "no" }, c.n), c.icon && icon(drawn.icons[c.icon])), h("h3", {}, c.t), h("p", {}, c.d));
+const diagram = g => h("section", { class: "block", id: `d-${g.id}`, tabindex: "-1" }, h("h2", {}, g.title), h("p", { class: "lead" }, g.lead),
+  h("div", { class: "dia" }, g.rows?.map((r, i) => [i > 0 && icon("M12 4v15M6 13.5l6 6 6-6"), r.label && h("p", { class: "tag-line" }, r.label), h("ol", { class: `cards c${r.cols ?? r.cards.length} ${r.flow ? "run" : ""}` }, r.cards.map(card))]),
+    g.list && h("ol", { class: "road" }, g.list.map(e => h("li", {}, h("b", {}, e.when), h("div", {}, h("h3", {}, e.t), h("p", {}, e.d)), h("span", { class: `badge ${STATUS[e.status][0]}` }, STATUS[e.status][1]))))),
+  g.id === "rag" && h("p", {}, h("b", {}, "Does it help? "), "The explanations follow their sources: with the papers removed, no claim about the literature was kept in 60 tested patients. But it did not measurably improve the choice of when to answer, and people have not yet judged how good the search is."));
+const how = () => ["How it works", "how", h("div", {}, h("h1", {}, "How it works"),
+  h("div", { class: "jump" }, drawn.diagrams.map(g => h("button", { type: "button", class: "plain", onclick: () => { const e = document.getElementById(`d-${g.id}`); e.scrollIntoView(); e.focus({ preventScroll: true }); } }, g.title))),
+  drawn.diagrams.map(diagram),
+  h("p", { class: "after" }, "Technical details, code and the study protocol are on ", h("a", { href: "https://github.com/hash123shaikh/trustworthy-multimodal-ai" }, "GitHub"), "."))];
 
 /* ---------- navigation ---------- */
 let latest = 0;
@@ -252,7 +257,7 @@ document.getElementById("theme").addEventListener("click", () => {
 document.querySelector(".skip").addEventListener("click", e => { e.preventDefault(); main.focus(); });
 try {
   ({ base } = await json("source.json"));
-  [index, study] = await Promise.all([json(`${base}/index.json`), json(`${base}/study.json`)]);
+  [index, study, drawn] = await Promise.all([json(`${base}/index.json`), json(`${base}/study.json`), json("diagrams.json")]);
   document.getElementById("notice-more").textContent = index.demo ? "All patients in this demo are made up." : "Real patient data: keep this on this computer.";
   addEventListener("hashchange", go);
   await go(true);

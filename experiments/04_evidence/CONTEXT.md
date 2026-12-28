@@ -11,6 +11,7 @@ One job: find sources for each patient, write a cited explanation, and remove cl
 ```bash
 python experiments/04_evidence/evidence.py --config C
 python experiments/04_evidence/counterfactual.py --config C   # do explanations follow their sources?
+python experiments/04_evidence/retrieval_check.py --config C  # exploratory: search methods and their stability
 python experiments/04_evidence/labelling.py --config C        # blinded sheets for people to check
 ```
 

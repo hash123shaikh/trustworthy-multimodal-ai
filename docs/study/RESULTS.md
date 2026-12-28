@@ -45,6 +45,33 @@ Before the claim checker was tightened, the histology development result was -0.
 - Similar-case agreement mostly reflects each hospital's usual diagnosis. A control that knows only that has AURC 0.111, better than every evidence selector (joint 0.144). The apparent gain in Lung1 (-0.072) should not be credited to retrieval.
 - Selectors were fitted on about 66 patients per fold. This study cannot rule out small benefits.
 
+## Later comparisons (exploratory)
+
+Added on 2026-12-28 after all results above were known, on development patients only. The plan was committed before anything was computed (`PROTOCOL.md`).
+They do not change the answers above. There are many comparisons and no correction for that.
+
+**Does retrieval uncertainty help to spot wrong predictions?** Error-detection AUROC: 0.5 is chance.
+
+| | Patients (errors) | None | Predictive | Retrieval | Both | Both minus predictive (95% CI) |
+|---|---|---|---|---|---|---|
+| Histology | 410 (96) | 0.50 | 0.67 | 0.67 | 0.69 | +0.023 (-0.032 to 0.083) |
+| EGFR | 172 (36) | 0.50 | 0.73 | 0.57 | 0.66 | -0.075 (-0.140 to -0.014), worse |
+
+- **Rare patients are the weak point.** Predictive uncertainty does not find their errors: 0.47 in histology (86 patients), 0.38 in EGFR (43). Both are no better than chance.
+- In EGFR, retrieval signals moved the rare patients from 0.38 to 0.52 (+0.134, 0.013 to 0.253). That is still chance level, and it cost accuracy for common patients (0.94 to 0.80).
+- Adding distance from the training patients and missing data gave no clear gain (histology +0.027, -0.030 to 0.086).
+- Missing data and search stability look useful alone in histology (0.69 and 0.70), but both can act as markers of the hospital.
+
+**Do other fusion methods predict better?** No clear difference. The largest is contrastive fusion in histology: +0.019 (-0.003 to 0.044), with more wrong predictions at the 0.5 threshold.
+Boosted trees on clinical data are no better than logistic regression in histology (0.64 and 0.63) and not better in EGFR (0.72 and 0.76).
+
+**Are the probabilities honest?** Not in Lung1. After temperature scaling the pooled calibration slope is 0.93 (ideal 1), but 0.18 in Lung1 and 1.35 in Radiogenomics. Isotonic calibration does not fix this.
+
+**Is the literature search stable?** No. After rewording the question, a finding shares only 16% (histology) and 44% (EGFR) of its passages. Keyword and meaning search share about 5%.
+Without human relevance labels we cannot say which search is better.
+
+Reports: `docs/results/<task>/fusion_methods.md`, `retrieval.md` and `uncertainty.md`.
+
 ## Limits
 
 - Claim support and retrieval quality are automatic scores, **not human-validated**. Blinded sheets are in `labelling/`.

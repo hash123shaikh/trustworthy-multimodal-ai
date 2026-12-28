@@ -10,7 +10,8 @@ Predicts lung cancer type from CT, readings, RNA and clinical data, explains it 
 | [`docs/`](docs/README.md) | architecture, protocol, results |
 | `tests/` | same topics as the code; synthetic data unless marked `realdata` |
 | `requirements/` | pinned packages |
-| `scripts/` | download helper |
+| `scripts/` | download helper, diagram images |
+| [`.claude/`](docs/architecture/agents.md) | agent roles and rules |
 
 ## Go to
 
@@ -21,6 +22,8 @@ Predicts lung cancer type from CT, readings, RNA and clinical data, explains it 
 | understand the whole system | [`docs/architecture/system.md`](docs/architecture/system.md) |
 | quote a result | [`docs/study/RESULTS.md`](docs/study/RESULTS.md) |
 | change the app | `web/app.js`, then run `tests/app/` |
+| change a diagram | `web/diagrams.json`, then run `python scripts/draw_diagrams.py` |
+| compare with the original 47-point plan | [`docs/study/BLUEPRINT.md`](docs/study/BLUEPRINT.md) |
 
 ## Rules
 

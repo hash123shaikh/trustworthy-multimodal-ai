@@ -145,3 +145,13 @@ def test_same_as_the_streamlit_view():
         assert {"answer": "Answer:", "partial": "Answer with caution", "abstain": "The system abstains"}[c["action"]] in shown[0].value
         text = " ".join(t.value for t in at.text)
         assert all(x["text"] in text for x in c["claims"]) and all(e["content"] in text for e in c["evidence"])
+
+
+def test_diagram_images_match_the_shared_file():
+    """GitHub images and the app draw the same file. Run scripts/draw_diagrams.py after a change."""
+    import sys
+    from tmai.config import ROOT
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import draw_diagrams as d
+    for name, svg in d.draw().items():
+        assert (d.OUT / name).read_text() == svg, name

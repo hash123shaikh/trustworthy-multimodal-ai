@@ -11,6 +11,7 @@ One job: estimate the diagnosis and its probability, and compare with simple bas
 python experiments/03_prediction/baselines.py --config C
 python experiments/03_prediction/fusion.py --config C
 python experiments/03_prediction/ablation_tumour.py --config C   # optional
+python experiments/03_prediction/compare_fusion.py --config C    # exploratory: other fusion and calibration methods
 ```
 
 ## Outputs

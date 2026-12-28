@@ -46,3 +46,27 @@ class ClassConditionalConformal:
 
     def sets(self, p1) -> list[frozenset[int]]:
         return [frozenset(c for c, s in ((0, p), (1, 1 - p)) if s <= self.q_[c]) for p in np.asarray(p1, float)]
+
+
+class Isotonic:
+    """Free-form calibration. It can overfit, because a fold has only about 66 calibration patients."""
+
+    def fit(self, logits, y) -> "Isotonic":
+        from sklearn.isotonic import IsotonicRegression
+        self.model = IsotonicRegression(y_min=0.01, y_max=0.99, out_of_bounds="clip").fit(np.asarray(logits, float), np.asarray(y, float))
+        return self
+
+    def predict(self, logits) -> np.ndarray:
+        return self.model.predict(np.asarray(logits, float))
+
+
+def entropy(p) -> np.ndarray:
+    """Binary entropy in bits: 0 = certain, 1 = undecided."""
+    p = np.clip(np.asarray(p, float), 1e-12, 1 - 1e-12)
+    return -(p * np.log2(p) + (1 - p) * np.log2(1 - p))
+
+
+def mutual_information(member_logits) -> np.ndarray:
+    """Part of the entropy that comes from members disagreeing (model uncertainty). Input (members, patients)."""
+    p = sigmoid(np.asarray(member_logits, float))
+    return np.maximum(entropy(p.mean(0)) - entropy(p).mean(0), 0)

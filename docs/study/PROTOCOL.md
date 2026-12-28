@@ -93,3 +93,15 @@ so it tests transfer with missing modalities, not the full system. No tuning aft
   - Stage codes "PT2" and "PN2" are read as T2 and N2 (two Lung3 records).
   - Post-hoc additions, not hypotheses: a control selector that knows the hospital's usual diagnosis, the gap at other coverages, conformal coverage by hospital and class.
   - The primary hypothesis, signals, selectors and models are unchanged.
+- 2026-12-28, AFTER all results including the external test were known: a second, **exploratory** set of comparisons was added, on development patients only.
+  It was written down before any of it was computed. It cannot change the answer to H1 or H2, and Lung3 is not used.
+  - Fusion: early, gated, cross-attention and contrastive (image-text) fusion against the registered attention fusion. Same folds, 5 seeds, same settings, no tuning.
+    Measure: mean within-hospital AUROC, paired bootstrap difference, McNemar test.
+  - Clinical baseline: gradient boosting beside logistic regression.
+  - Calibration: none, temperature scaling, isotonic regression.
+  - Uncertainty, four models: M1 none; M2 predictive (confidence, ensemble disagreement, mutual information, Monte Carlo dropout); M3 retrieval (similar-patient
+    agreement, similarity and gap; literature margin, similarity, contradiction and stability; supported claims); M4 both. M5 adds distance from the training data
+    and the number of missing data types. Main measure: AUROC for detecting wrong predictions, M4 minus M2, paired bootstrap. Also AUPRC, AURC and risk at 80% coverage,
+    overall and for rare and common patients.
+  - Search: keyword, meaning and hybrid search compared by overlap, stability and decisiveness. These are not relevance scores; relevance needs people.
+  - No correction for multiple comparisons. A single interval that excludes 0 is a lead to test on new data, not a finding.
