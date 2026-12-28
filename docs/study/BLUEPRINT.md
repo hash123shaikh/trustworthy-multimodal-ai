@@ -17,7 +17,7 @@ Everything marked "Added" that is an experiment was run **after** the main resul
 |---|---|---|---|
 | 1 | Research title | Done | Title of this repository. "Rare-case-aware" is not claimed, because rare cases did not improve. |
 | 2 | Overall objective | Done | CT, readings, RNA, clinical data and literature. No video: none of the cohorts has it. |
-| 3 | Five objectives | Done | Fusion, retrieval, uncertainty, trust and evaluation are the numbered [stages](../../experiments/CONTEXT.md). |
+| 3 | Five objectives | Done | Fusion, retrieval, uncertainty, trust and evaluation are the numbered [stages](../../experiments/README.md). |
 | 4 | Hypotheses | Done | H1 and H2 in the [protocol](PROTOCOL.md), written before training. H1 was not met. |
 | 5 | What is new | Done | The three parts tested together. [Diagram](../architecture/system.md). |
 

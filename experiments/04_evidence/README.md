@@ -26,3 +26,5 @@ python experiments/04_evidence/labelling.py --config C        # blinded sheets f
 
 ## Check
 In `counterfactual.md`, no literature claim is kept once the literature is removed. People still need to fill in the labelling sheets.
+
+Up: [experiments](../README.md) | Previous: [03_prediction](../03_prediction/README.md) | Next: [05_abstention](../05_abstention/README.md)

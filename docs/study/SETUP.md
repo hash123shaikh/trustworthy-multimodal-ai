@@ -42,7 +42,7 @@ The blueprint suggests one folder per kind of file. This repository has one fold
 | Same environment elsewhere | [Dockerfile](../../Dockerfile), pinned packages in `requirements/` |
 | Quality | pytest, Ruff |
 
-Not used: Qdrant (10,000 passages fit in memory, and FAISS searches them exactly), LangChain (the blueprint advises against it), FastAPI (the app only reads files).
+Not used: Qdrant (10,000 passages fit in memory, and FAISS searches them exactly), LangChain (the blueprint advises against it), FastAPI (the app only reads files), MAPIE (the conformal sets need one threshold per diagnosis and are a few lines of code), MLflow (each run writes its own manifest).
 
 ## Run the tests or the demo in Docker
 

@@ -2,6 +2,7 @@
 
 | Read | For |
 |---|---|
+| [study/RESEARCH_BRIEF.md](study/RESEARCH_BRIEF.md) | the original aims, and where the work differs |
 | [architecture/system.md](architecture/system.md) | the whole system, data and uncertainty, in diagrams |
 | [architecture/rag.md](architecture/rag.md) | retrieval-augmented generation: search, explanation, checks |
 | [architecture/design.md](architecture/design.md) | the original design and its reasons |
@@ -18,5 +19,7 @@
 | [study/COMMIT_IDS.md](study/COMMIT_IDS.md) | old and new commit ids |
 | [results/known_item.md](results/known_item.md) | can the search find a known article? |
 | [results/claims.md](results/claims.md) | is the claim checker right? |
-| `results/<task>/` | reports written by the experiment stages |
+| [results/](results/README.md) | reports written by the experiment stages |
 | `archive/` | finished plans |
+
+Up: [project](../README.md) | Folders: [architecture](architecture/README.md), [study](study/README.md), [results](results/README.md)

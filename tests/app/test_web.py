@@ -35,7 +35,7 @@ def test_demo_is_made_up_and_complete():
 
 def test_web_folder_holds_no_patient_data():
     files = [p for p in (ROOT / "web").rglob("*") if p.is_file()]
-    assert {p.suffix for p in files} <= {".html", ".css", ".js", ".json", ".woff2", ".txt"}  # no images, so no scans
+    assert {p.suffix for p in files if p != ROOT / "web" / "README.md"} <= {".html", ".css", ".js", ".json", ".woff2", ".txt"}  # no images, so no scans
     for p in files:
         if p.suffix != ".woff2":
             assert not re.search(r"\b[0-9a-f]{16}\b|LUNG1-\d|R01-\d|AMC-\d|/mnt/|/home/", p.read_text()), p

@@ -21,7 +21,7 @@ Tests show that changing a test patient does not change the fitted transform.
 
 ## Always
 
-- Read `AGENTS.md`, `docs/study/PROTOCOL.md` and the `CONTEXT.md` of the stage you change.
+- Read `AGENTS.md`, `docs/study/PROTOCOL.md` and the `README.md` of the stage you change.
 - Follow `.claude/rules/`. Never run stage 06, and never use Lung3 or large-cell patients for a choice.
 - Change only the files listed under "Owns". Ask the orchestrator for anything else.
 - Finish with the report in `docs/study/HANDOVER.md`. Report failed runs and negative results too.

@@ -19,3 +19,5 @@ python experiments/02_features/encode_others.py   # exploratory: nine other enco
 
 ## Check
 `python -m pytest -m realdata tests/data` passes.
+
+Up: [experiments](../README.md) | Previous: [01_images](../01_images/README.md) | Next: [03_prediction](../03_prediction/README.md)

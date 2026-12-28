@@ -19,3 +19,5 @@ python experiments/05_abstention/ladder.py --config C        # exploratory: base
 
 ## Check
 The report states whether the main hypothesis was met, with its interval.
+
+Up: [experiments](../README.md) | Previous: [04_evidence](../04_evidence/README.md) | Next: [06_external_test](../06_external_test/README.md)

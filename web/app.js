@@ -83,8 +83,8 @@ function home() {
   const m = study.main[0];
   return ["Overview", "home", h("div", {},
     h("div", { class: "hero" }, h("div", {}, h("h1", {}, "When should a medical AI say it doesn’t know?"),
-      h("p", { class: "lead" }, "This research model reads lung cancer data, shows the evidence behind each statement, and can refuse to answer."),
-      h("p", { class: "finding" }, h("b", {}, "What we found: "), "checking the evidence did not measurably improve its choice of when to refuse. Switch between the two methods here and the picture barely changes."),
+      h("p", { class: "lead" }, "This system reads lung cancer data, shows the evidence behind each statement, and can decline to answer."),
+      h("p", { class: "finding" }, h("b", {}, "What we found: "), "checking the evidence did not measurably improve its choice of when to decline. Switch between the two methods here and the picture barely changes."),
       h("a", { class: "go", href: "#/cases/histology" }, index.demo ? "Explore the made-up patients" : "Explore the cases")), dial()),
     h("section", { class: "block" }, h("h2", {}, "How a case moves through the system"), flow()),
     h("section", { class: "block" }, h("h2", {}, "The study in four numbers"), h("dl", { class: "facts" }, [

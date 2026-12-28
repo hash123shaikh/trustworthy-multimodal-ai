@@ -31,9 +31,9 @@ def source_ok(kind: str, content: str, origin: str, locator: str, sha256: str) -
 
 tasks = [t for t in LABEL_NAMES if (ROOT / "runs" / t / "selective" / "scores.parquet").exists()]
 st.title("Evidence-grounded prediction")
-st.caption("Research software. Not for clinical use. Development patients, out-of-fold predictions.")
+st.caption("Development patients, out-of-fold predictions.")
 if not tasks:
-    st.info("No finished run found. Run the stages in experiments/CONTEXT.md first.")
+    st.info("No finished run found. Run the stages in experiments/README.md first.")
     st.stop()
 
 with st.sidebar:

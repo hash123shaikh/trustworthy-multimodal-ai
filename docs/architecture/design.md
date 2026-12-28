@@ -13,7 +13,7 @@ uncertainty* gives lower error at the same coverage than abstaining on model con
 and the benefit is largest in rare cases and when modalities are missing.
 
 **Goals:** valid comparisons, reproducible runs, traceable claims, working behaviour with missing modalities.
-**Non-goals:** clinical use, a general chatbot, a new foundation model.
+**Non-goals:** a general chatbot, a new foundation model.
 **Failure even if it runs:** fluent explanations that do not depend on the evidence they cite;
 performance that comes from recognising the hospital instead of the disease.
 

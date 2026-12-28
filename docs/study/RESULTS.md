@@ -1,6 +1,6 @@
 # Results
 
-Research software, not for clinical use. Numbers come from the generated reports in `docs/results/`. The protocol and every change to it are in `PROTOCOL.md`.
+Numbers come from the generated reports in `docs/results/`. The protocol and every change to it are in `PROTOCOL.md`.
 
 ## Answer to the main question
 

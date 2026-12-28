@@ -19,12 +19,12 @@ def test_links_resolve(page):
 
 @pytest.mark.parametrize("stage", STAGES, ids=lambda p: p.name)
 def test_stage_contract(stage):
-    text = (stage / "CONTEXT.md").read_text()
+    text = (stage / "README.md").read_text()
     assert all(h in text for h in ("One job:", "## Inputs", "## Run", "## Outputs", "## Check"))
     named = set(re.findall(r"experiments/[\w/]+\.py", text))
     assert named and all((ROOT / n).exists() for n in named)
     assert {f"experiments/{stage.name}/{p.name}" for p in stage.glob("*.py")} <= named
-    assert f"{stage.name}/CONTEXT.md" in (ROOT / "experiments" / "CONTEXT.md").read_text()
+    assert f"{stage.name}/README.md" in (ROOT / "experiments" / "README.md").read_text()
 
 
 def test_script_paths_in_code_and_docs_exist():
@@ -53,3 +53,46 @@ def test_pipeline_file_names_real_scripts_and_never_the_external_test():
 def test_docker_image_cannot_take_patient_data():
     lines = (ROOT / ".dockerignore").read_text().split("\n")
     assert lines[1] == "*" and not {"!cache", "!runs", "!external", "!labelling"} & set(lines)
+
+
+def slug(title: str) -> str:
+    return re.sub(r"[^\w\- ]", "", title.strip().lower()).replace(" ", "-")
+
+
+@pytest.mark.parametrize("page", PAGES, ids=lambda p: str(p.relative_to(ROOT)))
+def test_links_to_sections_resolve(page):
+    for target, part in re.findall(r"\]\((?!https?:|mailto:)([^)#\s]*)#([^)\s]+)\)", page.read_text()):
+        text = re.sub(r"```.*?```", "", (page.parent / target if target else page).read_text(), flags=re.S)
+        assert part in {slug(t) for t in re.findall(r"(?m)^#+ (.+)$", text)}, f"{target}#{part}"
+
+
+GUIDED = ["", "docs", "docs/architecture", "docs/study", "docs/results", "experiments", "experiments/configs", "web", "tests", "notebooks", "scripts",
+          "requirements", ".claude", "tmai", *(str(p.relative_to(ROOT)) for p in STAGES),
+          *(str(p.parent.relative_to(ROOT)) for p in (ROOT / "tmai").glob("*/__init__.py"))]
+
+
+@pytest.mark.parametrize("folder", GUIDED)
+def test_every_folder_has_a_guide_that_links_onwards(folder):
+    text = (ROOT / folder / "README.md").read_text()
+    assert not folder or "Up: [" in text
+    if folder.startswith("tmai/"):
+        assert all(f"({p.name})" in text for p in (ROOT / folder).glob("*.py") if p.name != "__init__.py")
+
+
+def test_models_named_in_the_readme_are_the_ones_in_the_code():
+    code = "".join(p.read_text() for d in ("tmai", "experiments") for p in (ROOT / d).rglob("*.py"))
+    named = set(re.findall(r"huggingface\.co/([\w.-]+/[\w.-]+)", (ROOT / "README.md").read_text()))
+    assert len(named) == 6
+    for m in named:
+        assert m in code or re.sub("Article|Query", "{side.capitalize()}", m) in code, m
+
+
+def test_version_is_the_same_everywhere():
+    v = re.search(r'(?m)^version = "(.+)"', (ROOT / "pyproject.toml").read_text())[1]
+    assert f"Version {v}" in (ROOT / "README.md").read_text() and f"version: {v}" in (ROOT / "CITATION.cff").read_text()
+
+
+def test_no_disclaimer_banner():
+    """The owner asked for this wording to stay out. The original brief and archived plans are kept as written."""
+    pages = [p for p in PAGES if p.name != "RESEARCH_BRIEF.md"] + [ROOT / "web" / "index.html", ROOT / "tmai" / "app" / "main.py"]
+    assert not [p for p in pages if re.search(r"not for clinical use|research software|research only", p.read_text(), re.I)]

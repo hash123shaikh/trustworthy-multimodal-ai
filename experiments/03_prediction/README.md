@@ -24,3 +24,5 @@ python experiments/03_prediction/attribution.py --config C       # exploratory: 
 
 ## Check
 In `fusion.md`, the run with shuffled labels scores about 0.5 within each hospital. If not, labels are leaking.
+
+Up: [experiments](../README.md) | Previous: [02_features](../02_features/README.md) | Next: [04_evidence](../04_evidence/README.md)

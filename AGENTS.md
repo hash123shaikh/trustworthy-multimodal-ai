@@ -4,7 +4,7 @@ Predicts lung cancer type from CT, readings, RNA and clinical data, explains it 
 
 | Folder | One job |
 |---|---|
-| [`experiments/`](experiments/CONTEXT.md) | the study, as numbered stages in the order they run |
+| [`experiments/`](experiments/README.md) | the study, as numbered stages in the order they run |
 | `tmai/` | the library the stages call; one sub-package per topic |
 | `web/` | the case explorer; `web/demo/` is public and holds made-up patients only |
 | [`docs/`](docs/README.md) | architecture, protocol, results |
@@ -18,7 +18,7 @@ Predicts lung cancer type from CT, readings, RNA and clinical data, explains it 
 
 | Task | Read |
 |---|---|
-| run or change a stage | [`experiments/CONTEXT.md`](experiments/CONTEXT.md), then that stage's `CONTEXT.md` |
+| run or change a stage | [`experiments/README.md`](experiments/README.md), then that stage's `README.md` |
 | understand retrieval (RAG) | [`docs/architecture/rag.md`](docs/architecture/rag.md) |
 | understand the whole system | [`docs/architecture/system.md`](docs/architecture/system.md) |
 | set up Docker or DVC | [`docs/study/SETUP.md`](docs/study/SETUP.md) |

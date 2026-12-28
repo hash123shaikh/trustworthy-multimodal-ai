@@ -18,3 +18,5 @@ python experiments/07_app/export_web.py --demo   # made-up patients, public
 
 ## Check
 `python -m pytest tests/app` passes. It fails if a real case code or a scan reaches `web/`.
+
+Up: [experiments](../README.md) | Previous: [06_external_test](../06_external_test/README.md) | Next: [the app](../../web/README.md)

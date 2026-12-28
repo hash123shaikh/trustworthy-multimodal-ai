@@ -17,3 +17,5 @@ python experiments/01_images/audit_images.py --config C   # after stage 02
 
 ## Check
 Read the audit: no repeated patient, and no crop of an implausible size.
+
+Up: [experiments](../README.md) | Next: [02_features](../02_features/README.md)

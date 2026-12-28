@@ -30,6 +30,6 @@ The 27 main topics of TRIPOD+AI (2024), in our own short wording. This is a self
 | 24 | Model updating | none done |
 | 25 | Interpretation | [RESULTS.md](RESULTS.md) |
 | 26 | Limitations | [RESULTS.md](RESULTS.md) |
-| 27 | Usability in current care | **not for clinical use** |
+| 27 | Usability in current care | not studied: no hospital workflow was tested |
 
 A formal risk-of-bias judgement (PROBAST+AI) should be made by someone who did not do the study. The points most likely to be marked down: small samples, no human check of the claims, and one small external hospital.

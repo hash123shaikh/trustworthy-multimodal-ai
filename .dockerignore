@@ -12,6 +12,7 @@
 !AGENTS.md
 !CLAUDE.md
 !LICENSE
+!CITATION.cff
 !Dockerfile
 !.dockerignore
 !dvc.yaml
