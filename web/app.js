@@ -131,23 +131,36 @@ function cases(task) {
 /* ---------- one case ---------- */
 function film(c) {
   if (!c.ct) return h("section", { class: "film" }, h("div", { class: "none" }, h("h2", {}, "No CT for this case"), h("p", {}, "The prediction used the other data types only.")));
-  const n = c.ct.slices, view = h("canvas", { role: "img", "aria-label": "CT scan of this patient" }), pos = h("span", { class: "num" }), all = new Image();  // one picture holds all slices, stacked
-  let k = Math.floor(n / 2), turn = 0;
+  // One picture holds all slices, stacked. The slice where the tumour is largest has its own picture and takes the place of its nearest neighbour.
+  const n = c.ct.slices, tumour = c.ct.tumour, view = h("canvas", { role: "img", "aria-label": "CT scan of this patient" }), pos = h("span", { class: "num" }), all = new Image(), largest = new Image();
+  let k = tumour ? tumour.at : Math.floor(n / 2), turn = 0, on = true;
   const draw = () => {
-    pos.textContent = `Slice ${k + 1} of ${n}`; range.value = k; range.setAttribute("aria-valuetext", pos.textContent);
-    if (!all.naturalWidth) return;
-    const w = all.naturalWidth, high = all.naturalHeight / n;
-    if (view.width !== w || view.height !== high) { view.width = w; view.height = high; }
-    view.getContext("2d").drawImage(all, 0, k * high, w, high, 0, 0, w, high);
+    pos.textContent = `Slice ${k + 1} of ${n}`; range.value = k; range.setAttribute("aria-valuetext", `${pos.textContent}${tumour?.lines[k] ? ", tumour outlined" : ""}`);
+    const own = tumour?.at === k, from = own ? largest : all;
+    if (!from.naturalWidth) return;
+    const w = from.naturalWidth, high = own ? from.naturalHeight : from.naturalHeight / n, sharp = 3;  // drawn larger, so that the line is thin
+    if (view.width !== w * sharp || view.height !== high * sharp) { view.width = w * sharp; view.height = high * sharp; }
+    const g = view.getContext("2d");
+    g.drawImage(from, 0, own ? 0 : k * high, w, high, 0, 0, w * sharp, high * sharp);
+    if (!on) return;
+    g.strokeStyle = "#ffd36b"; g.lineWidth = 3; g.lineJoin = "round";
+    for (const line of tumour?.lines[k] ?? []) {
+      g.beginPath();
+      for (let i = 0; i < line.length; i += 2) g.lineTo(line[i] * sharp, line[i + 1] * sharp);
+      g.stroke();
+    }
   };
   const range = h("input", { type: "range", min: 0, max: n - 1, "aria-label": "Slice, from top to bottom of the chest", oninput: e => { k = +e.target.value; draw(); } });
   const screen = h("div", { class: "screen" }, view, h("span", { class: "side r" }, "R"), h("span", { class: "side l" }, "L"));
   screen.addEventListener("wheel", e => { e.preventDefault(); turn += e.deltaY; if (Math.abs(turn) > 30) { k = Math.max(0, Math.min(n - 1, k + Math.sign(turn))); turn = 0; draw(); } }, { passive: false });
-  all.addEventListener("load", draw);
-  all.addEventListener("error", () => { pos.textContent = "The scan could not be loaded"; });
+  for (const x of [all, largest]) { x.addEventListener("load", draw); x.addEventListener("error", () => { pos.textContent = "The scan could not be loaded"; }); }
   all.src = `${base}/${c.ct.path}`;
+  if (tumour) largest.src = `${base}/${tumour.path}`;
   draw();
-  return h("section", { class: "film", "aria-label": "CT viewer" }, screen, h("div", { class: "ctrl" }, h("label", {}, range), pos));
+  const note = tumour ? h("div", { class: "tumour" }, h("label", {}, h("input", { type: "checkbox", checked: true, onchange: e => { on = e.target.checked; draw(); } }), " Show the tumour"),
+    h("button", { type: "button", onclick: () => { k = tumour.at; draw(); } }, "Go to the largest slice"), h("p", {}, "The yellow line comes with the dataset. The model never saw it: it was given the whole lungs."))
+    : h("div", { class: "tumour" }, h("p", {}, "No usable tumour outline for this scan. The model was given the whole lungs."));
+  return h("section", { class: "film", "aria-label": "CT viewer" }, screen, h("div", { class: "ctrl" }, h("label", {}, range), pos), note);
 }
 const SIGNAL = [
   ["confidence", "Model probability", "Higher is more certain, but it is not proof", v => v, pct], ["disagreement", "Disagreement between the five models", "Lower is better", v => v / .5, v => v.toFixed(2)],

@@ -10,7 +10,7 @@
 |---|---|
 | [`index.json`](index.json) | the list of cases: 603 for cancer type and 172 for EGFR mutation; 169 people are in both |
 | `cases/` | one file per case: decision, recorded facts, claims with sources, diagnosis |
-| `scans/` | one picture per patient: 28 slices from top to bottom |
+| `scans/` | one picture per patient: 28 slices from top to bottom. `-tumour` files hold the slice where the tumour is largest |
 | [`study.json`](study.json) | group results |
 
 ## Where they come from
@@ -23,7 +23,9 @@
 
 The hospital shown on each case names its collection. The MIT licence of the code does not cover this folder.
 
-**What we changed:** scans were cropped to the lungs, resized, set to a lung window, reduced to 28 slices and saved as WebP. The codes of the collections were replaced by plain case numbers. Predictions, claims and decisions were added by this study.
+**Tumour outlines** are the ones published with Lung1 and Radiogenomics. Lung3 has none. They are shown for the reader only: the model never used them.
+
+**What we changed:** scans were cropped to the lungs, resized, set to a lung window, reduced to 28 slices and saved as WebP. Tumour outlines were resized with the scans and turned into lines. The codes of the collections were replaced by plain case numbers. Predictions, claims and decisions were added by this study.
 
 ## If you use these files
 

@@ -7,7 +7,7 @@
 
 **A lung cancer AI that shows its sources, checks its own claims, and is allowed to stay silent.**
 
-[Live demo](https://hash123shaikh.github.io/trustworthy-multimodal-ai/) · [Results](docs/study/RESULTS.md) · [Protocol](docs/study/PROTOCOL.md) · [Architecture](docs/architecture/system.md) · [Research brief](docs/study/RESEARCH_BRIEF.md) · Version 0.8.0
+[Live demo](https://hash123shaikh.github.io/trustworthy-multimodal-ai/) · [Results](docs/study/RESULTS.md) · [Protocol](docs/study/PROTOCOL.md) · [Architecture](docs/architecture/system.md) · [Research brief](docs/study/RESEARCH_BRIEF.md) · Version 0.9.0
 
 Most medical AI gives you an answer and a number. It rarely tells you why, and almost never says "I am not sure about this one."
 
@@ -77,9 +77,10 @@ We wrote down the main questions before training anything, and kept every answer
 
 <sub>For EGFR, clinical data alone did as well as everything together: 0.76 and 0.76.</sub>
 
-Three more things worth knowing:
+Four more things worth knowing:
 
 - **It does not recognise the unknown.** Shown a cancer type it was never taught, it stayed silent for 34% of patients, against 27% for ordinary patients from the same hospital.
+- **It was never told where the tumour is.** Two of the three datasets come with tumour outlines, so the app can show them, but the model was given the whole lungs. In a side test, a box around the tumour was no clear improvement (AUROC 0.58 against 0.49 at one hospital, 0.53 against 0.60 at the other).
 - **Heat maps can fool you.** For cancer type, those of a trained network touched the tumour no more often than those of an untrained one.
 - **Longer passages look like the best lead.** For cancer type, passages of five sentences pointed to the true diagnosis better than three (+0.109, 0.051 to 0.173). For EGFR they did not.
 
@@ -153,7 +154,7 @@ All of these are used as published ("frozen"): none was trained further here. Th
 
 | Data | Processing |
 |---|---|
-| CT | lung crop with a 10 mm margin; voxels of 3 x 1 x 1 mm; -1024 to 2048 HU scaled to 0 to 1; no tumour outline is used |
+| CT | lung crop with a 10 mm margin; voxels of 3 x 1 x 1 mm; -1024 to 2048 HU scaled to 0 to 1; no tumour outline is used, because the external test has none |
 | CT features | 512 CT-FM values, reduced to 32 by PCA |
 | Readings | 768 MedCPT values, reduced to 16 by PCA |
 | Genes | log2(x + 1), 2,000 most variable genes, z-score, reduced to 16 by PCA |
@@ -277,7 +278,7 @@ python3 -m http.server 8600 --directory web    # then open http://127.0.0.1:8600
 
 <p align="center"><a href="https://hash123shaikh.github.io/trustworthy-multimodal-ai/#/case/histology-315"><img src="docs/images/case.png" width="100%" alt="The case page in the demo: the decision with its reason, a CT scan, and an explanation whose sentences link to their sources"></a></p>
 
-Start with **Cases**. The coloured bar is the decision and its reason. Select `P4` or `L2` to see where a sentence comes from, look for claims the checker removed, and move the slider to go through the scan. On **Overview**, let the system answer more patients and watch the mistakes grow.
+Start with **Cases**. The coloured bar is the decision and its reason. Select `P4` or `L2` to see where a sentence comes from, look for claims the checker removed, and move the slider to go through the scan. The yellow line marks the tumour, where the dataset has an outline. On **Overview**, let the system answer more patients and watch the mistakes grow.
 
 Not every kept sentence is true. The checker asks only whether the source says something similar, and Case 315 shows how a doubtful claim can get through.
 
@@ -293,7 +294,7 @@ docker run --rm -p 127.0.0.1:8600:8600 tmai app    # the app
 ```
 
 ```bash
-python experiments/07_app/export_web.py            # after you have run the study
+python experiments/07_app/outlines.py && python experiments/07_app/export_web.py    # after you have run the study
 python3 -m http.server 8600 --directory web
 ```
 
@@ -336,7 +337,8 @@ python experiments/02_features/encode.py --config $C          # 2. encode them
 python experiments/03_prediction/fusion.py --config $C        # 3. predict and calibrate
 python experiments/04_evidence/evidence.py --config $C        # 4. retrieve, explain, check
 python experiments/05_abstention/selective.py --config $C     # 5. decide when not to answer
-python experiments/07_app/export_web.py                       # 7. write the files for the app
+python experiments/07_app/outlines.py                         # 7. tumour outlines, for display only
+python experiments/07_app/export_web.py                       #    write the files for the app
 ```
 
 Stage 6 is the external test. It ran once and stays closed: a second run would no longer be an untouched test.

@@ -12,9 +12,11 @@ One job: write what the app shows. It reads saved results only: nothing is train
 ## Inputs
 - `runs/<task>/` from stages 03 to 06
 - `cache/ct_*/`: the prepared scans from stage 01
+- Tumour outlines of Lung1 and Radiogenomics, for display only
 
 ## Run
 ```bash
+python experiments/07_app/outlines.py      # tumour outlines for the CT viewer, a few minutes
 python experiments/07_app/export_web.py    # about a minute
 ```
 

@@ -1,12 +1,17 @@
 """The web app: the public case files, the export rules and the page code."""
 import json
 import re
+import sys
 from collections import Counter
 
+import numpy as np
 import pytest
 
 from tmai.config import ROOT
 from tmai.reasoning.policy import decide
+
+sys.path.insert(0, str(ROOT / "experiments" / "07_app"))
+import outlines  # noqa: E402
 
 DATA = ROOT / "web" / "data"
 INDEX, STUDY = (json.loads((DATA / f).read_text()) for f in ("index.json", "study.json"))
@@ -43,12 +48,40 @@ def test_public_files_hold_no_patient_codes():
 
 def test_scans_match_the_cases():
     from PIL import Image
-    used = {c["ct"]["path"] for c in CASES.values() if c["ct"]}
-    assert used == {f"scans/{p.name}" for p in (DATA / "scans").iterdir()}
-    for path in used:
+    used = {c["ct"]["path"]: 28 for c in CASES.values() if c["ct"]} | {t["path"]: 1 for c in CASES.values() if c["ct"] and (t := c["ct"].get("tumour"))}
+    assert set(used) == {f"scans/{p.name}" for p in (DATA / "scans").iterdir()}
+    for path, slices in used.items():
         with Image.open(DATA / path) as x:
-            assert x.height % 28 == 0 and not x.getexif() and not {"exif", "xmp"} & set(x.info), path
+            assert x.height % slices == 0 and not x.getexif() and not {"exif", "xmp"} & set(x.info), path
     assert all((c["ct"] is not None) == ("image" in c["modalities"]) for c in CASES.values())
+
+
+def test_tumour_lines_lie_inside_the_scan():
+    from PIL import Image
+    seen = 0
+    for c in CASES.values():
+        t = c["ct"] and c["ct"].get("tumour")
+        if not t:
+            continue
+        assert c["hospital"] != "Lung3" and t["lines"][str(t["at"])], c["id"]
+        with Image.open(DATA / t["path"]) as x:
+            w, h = x.size
+        with Image.open(DATA / c["ct"]["path"]) as x:
+            assert x.size == (w, h * 28), c["id"]
+        for k, lines in t["lines"].items():
+            assert 0 <= int(k) < 28 and all(-0.5 <= v <= w + 0.5 for line in lines for v in line[::2]) and all(-0.5 <= v <= h + 0.5 for line in lines for v in line[1::2]), c["id"]
+        seen += 1
+    assert seen > 400
+
+
+def test_outline_and_largest_slice():
+    m = np.zeros((40, 50, 60))
+    m[11, 20:30, 5:25] = 1
+    z, at = outlines.shown(40, m.sum((1, 2)))
+    assert len(z) == 28 and z[at] == 11 and z == sorted(z, reverse=True) and outlines.shown(40)[1] is None
+    (line,) = outlines.lines(m[11])
+    assert (min(line[::2]), max(line[::2]), min(line[1::2]), max(line[1::2])) == (5, 25, 20, 30)
+    assert outlines.lines(m[12]) == []
 
 
 def test_credits_name_every_collection():

@@ -12,6 +12,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from outlines import SLICES, shown
 
 from tmai.config import ROOT, DataConfig, ImageConfig
 from tmai.data.cohort import LABEL_NAMES
@@ -24,7 +25,6 @@ SIGNALS = ("confidence", "disagreement", "case_agreement", "literature_margin", 
 HOSPITAL = {"lung1": "Lung1", "radiogenomics": "Radiogenomics", "lung3": "Lung3"}
 CORPUS = DataConfig(task="histology").external_dir / "pubmed.jsonl"
 COVERAGE = 0.8
-SLICES = 28
 
 
 def num(x, digits=4):
@@ -72,12 +72,13 @@ def build_case(*, id, n, group, task, hospital, modalities, pred, confidence, ri
 def slices(job) -> None:
     """One picture per patient: axial slices from top to bottom, stacked, in the usual radiology view (patient's right on the left), lung window."""
     from PIL import Image
-    src, dst = job
+    src, dst, largest = job
     x = np.load(src, mmap_mode="r")[0]
-    z = np.linspace(x.shape[0] - 1, 0, SLICES).round().astype(int)
-    hu = np.concatenate([x[i] for i in z]).astype(np.float32) * 3072 - 1024
     dst.parent.mkdir(parents=True, exist_ok=True)
-    Image.fromarray((((hu + 1000) / 1400).clip(0, 1) * 255).astype(np.uint8)).save(dst, quality=72, method=4)
+    for z, path in ((shown(x.shape[0])[0], dst), (largest, dst.with_name(f"{dst.stem}-tumour.webp"))):
+        if z:
+            hu = np.concatenate([x[i] for i in z]).astype(np.float32) * 3072 - 1024
+            Image.fromarray((((hu + 1000) / 1400).clip(0, 1) * 255).astype(np.uint8)).save(path, quality=72, method=4)
 
 
 def tables(task: str) -> list[tuple[str, pd.DataFrame, str]]:
@@ -94,6 +95,7 @@ def tables(task: str) -> list[tuple[str, pd.DataFrame, str]]:
 
 def export(out: Path) -> None:
     index, jobs, cases = {"tasks": {}}, {}, []
+    outlines = json.loads((ROOT / "cache" / "outlines.json").read_text())
     folder = ROOT / "cache" / f"ct_{ImageConfig().sha256()[:10]}"
     for task, names in LABEL_NAMES.items():
         groups = tables(task)
@@ -109,9 +111,13 @@ def export(out: Path) -> None:
                 back = {v: k for k, v in e["evidence_ids"].items()} if e else {}
                 ct = None
                 if "image" in mods and (folder / f"{key}.npy").exists():
+                    o = outlines.get(key)
                     if key not in jobs:
-                        jobs[key] = (folder / f"{key}.npy", out / "scans" / f"{task}-{n:03d}.webp")
-                    ct = {"slices": SLICES, "path": f"scans/{jobs[key][1].name}"}
+                        jobs[key] = (folder / f"{key}.npy", out / "scans" / f"{task}-{n:03d}.webp", [o["slices"][o["at"]]] if o else None)
+                    name = jobs[key][1].stem
+                    ct = {"slices": SLICES, "path": f"scans/{name}.webp"}
+                    if o:
+                        ct["tumour"] = {"path": f"scans/{name}-tumour.webp", "at": o["at"], "lines": o["lines"]}
                 c = build_case(id=f"{task}-{n:03d}", n=n, group=group, task=task, hospital=HOSPITAL[r.cohort], modalities=mods, pred=pred, confidence=r.confidence,
                                risk=r["risk:joint"], threshold=threshold, classes=[c for c in (0, 1) if r[f"set{c}"]], signals={s: num(r[s]) for s in SIGNALS},
                                truth=None if group == "untaught" else int(r.label), ct=ct,
