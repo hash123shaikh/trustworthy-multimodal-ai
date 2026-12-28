@@ -7,7 +7,10 @@ Shows the evidence for each generated claim, estimates its own risk of error, an
 
 Research software. Not for clinical use.
 
-**Version 0.1.0.** Research code, run from the command line. There is no hosted demo.
+**[Open the live demo](https://hash123shaikh.github.io/trustworthy-multimodal-ai/)** (made-up patients, real study results). Version 0.2.0.
+
+![Overview page: drag a slider to see how many patients are answered correctly, answered wrongly, or not answered](docs/images/overview.png)
+![Case page for a made-up patient: decision, synthetic CT drawing and explanation with citations](docs/images/case.png)
 
 **Answer so far: no measurable improvement.** Joint minus confidence-only AURC (negative = better):
 
@@ -22,54 +25,15 @@ All results and their limits: [docs/RESULTS.md](docs/RESULTS.md). Claim support 
 ## Architecture
 
 ```mermaid
-flowchart TD
-    subgraph P["1. Patient data (any type may be missing)"]
-        CT["CT scan"]
-        TXT["Radiologist readings"]
-        RNA["RNA expression"]
-        CLIN["Clinical data"]
-    end
-    subgraph M["2. Prediction"]
-        ENC["Encoders<br/>CT-FM, MedCPT, PCA"]
-        FUS["Masked attention fusion<br/>5 seeds"]
-        CAL["Calibration and<br/>conformal sets"]
-    end
-    subgraph R["3. Evidence"]
-        SIM["Similar patients<br/>training folds only"]
-        FACT["Patient facts<br/>with file and field"]
-        LIT["PubMed abstracts<br/>BM25 + MedCPT + FAISS"]
-    end
-    subgraph X["4. Explanation"]
-        VLM["Qwen3-VL-4B<br/>claims with citations"]
-        VER["Claim checker<br/>exact rules + entailment"]
-    end
-    SEL{"5. Selector:<br/>risk of error<br/>too high?"}
-    ANS["Answer, evidence<br/>and checked claims"]
-    ABS["Abstain, with reasons"]
-
-    CT --> ENC
-    TXT --> ENC
-    RNA --> ENC
-    CLIN --> ENC
-    ENC --> FUS --> CAL
-    ENC -->|CT features| SIM
-    TXT --> FACT
-    CLIN --> FACT
-    CAL -->|prediction| VLM
-    CT -->|key slices| VLM
-    FACT --> VLM
-    LIT --> VLM
-    VLM --> VER
-    CAL -->|confidence, disagreement| SEL
-    SIM -->|agreement| SEL
-    LIT -->|support margin| SEL
-    VER -->|share of claims supported| SEL
-    SEL -->|no| ANS
-    SEL -->|yes| ABS
+flowchart LR
+    A["<b>1. Patient data</b><br/>CT, clinical, reading, RNA"] --> B["<b>2. Prediction</b><br/>five models vote"]
+    B --> C["<b>3. Evidence</b><br/>patient facts, similar cases, PubMed"]
+    C --> D["<b>4. Checked explanation</b><br/>unsupported claims removed"]
+    D --> E["<b>5. Answer or abstain</b><br/>by estimated risk of error"]
 ```
 
 Retrieval and the language model never change the prediction. They explain it and help decide whether to abstain.
-Design details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Protocol and its dated changes: [docs/PROTOCOL.md](docs/PROTOCOL.md).
+Detailed diagram and design: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Protocol and its dated changes: [docs/PROTOCOL.md](docs/PROTOCOL.md).
 
 ## Folder structure
 
@@ -83,7 +47,8 @@ tmai/                 the library
   reasoning/          prompt, language model, claim checker, abstention policy
   explainability/     claim-to-source links, counterfactual evidence
   evaluation/         metrics, bootstrap intervals, reports
-  app/                Streamlit interface
+  app/                local web server, and a simple Streamlit audit view
+web/                  the case explorer; web/demo/ holds made-up patients and group totals
 experiments/          one script per stage; data/*.yaml holds the settings
 tests/                synthetic tests, plus tests that need the real data
 docs/                 design, protocol, results, literature
@@ -102,11 +67,20 @@ uv pip install --no-deps --require-hashes -r requirements.lock
 export PYTHONNOUSERSITE=1 PYTHONPATH=. HF_HOME=/path/to/model_cache
 ```
 
+## The app
+
+| Command | Shows |
+|---|---|
+| `python -m tmai.app.serve --demo` | the public demo; needs no data, GPU or packages beyond the setup |
+| `python experiments/export_web.py`, then `python -m tmai.app.serve` | your own finished runs, with CT slices |
+
+Open http://127.0.0.1:8600. The server only accepts connections from the same computer, because the real runs are patient-level.
+
 ## Testing
 
 | Command | Checks | Needs |
 |---|---|---|
-| `python -m pytest` | splits and leakage, metrics, fusion with missing data, claim checker, external-test logic | nothing: synthetic data |
+| `python -m pytest` | splits and leakage, metrics, demo files and web server, fusion with missing data, claim checker, external-test logic | nothing: synthetic data |
 | `python -m tmai.smoke` | GPU, model quantisation, search | GPU |
 | `python -m pytest -m realdata` | patient counts, saved runs, interface | datasets and finished runs |
 
@@ -132,7 +106,8 @@ Each reads the output of the one before. Replace `C` with `experiments/data/hist
 | `python experiments/counterfactual.py --config C` | do explanations follow their evidence? |
 | `python experiments/labelling.py --config C` | blinded sheets for human raters |
 | `python experiments/external.py --config C --i-understand-this-runs-once` | locked external test |
-| `streamlit run tmai/app/main.py --server.address 127.0.0.1 --client.toolbarMode minimal` | interface; needs the saved runs from the stages above |
+| `python experiments/export_web.py` | files for the case explorer |
+| `streamlit run tmai/app/main.py --server.address 127.0.0.1` | simple audit view of the saved runs |
 
 ## Licence
 

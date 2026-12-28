@@ -3,6 +3,57 @@
 Architecture, 2026-12-27. **Status: APPROVED by the user on 2026-12-27 (approach A, templated readings first, histology primary) and implemented in version 0.1.0.** This is the original design; `README.md` shows the system as built and `PROTOCOL.md` lists later changes.
 Counts were computed from the files on this server unless marked (web).
 
+## System as built
+
+```mermaid
+flowchart TD
+    subgraph P["1. Patient data (any type may be missing)"]
+        CT["CT scan"]
+        TXT["Radiologist readings"]
+        RNA["RNA expression"]
+        CLIN["Clinical data"]
+    end
+    subgraph M["2. Prediction"]
+        ENC["Encoders<br/>CT-FM, MedCPT, PCA"]
+        FUS["Masked attention fusion<br/>5 seeds"]
+        CAL["Calibration and<br/>conformal sets"]
+    end
+    subgraph R["3. Evidence"]
+        SIM["Similar patients<br/>training folds only"]
+        FACT["Patient facts<br/>with file and field"]
+        LIT["PubMed abstracts<br/>BM25 + MedCPT + FAISS"]
+    end
+    subgraph X["4. Explanation"]
+        VLM["Qwen3-VL-4B<br/>claims with citations"]
+        VER["Claim checker<br/>exact rules + entailment"]
+    end
+    SEL{"5. Selector:<br/>risk of error<br/>too high?"}
+    ANS["Answer, evidence<br/>and checked claims"]
+    ABS["Abstain, with reasons"]
+
+    CT --> ENC
+    TXT --> ENC
+    RNA --> ENC
+    CLIN --> ENC
+    ENC --> FUS --> CAL
+    ENC -->|CT features| SIM
+    TXT --> FACT
+    CLIN --> FACT
+    CAL -->|prediction| VLM
+    CT -->|key slices| VLM
+    FACT --> VLM
+    LIT --> VLM
+    VLM --> VER
+    CAL -->|confidence, disagreement| SEL
+    SIM -->|agreement| SEL
+    LIT -->|support margin| SEL
+    VER -->|share of claims supported| SEL
+    SEL -->|no| ANS
+    SEL -->|yes| ABS
+```
+
+Retrieval and the language model never change the prediction.
+
 ## 1. Aim
 
 Build a multimodal research framework (CT, text, genomics, clinical variables) that predicts,
