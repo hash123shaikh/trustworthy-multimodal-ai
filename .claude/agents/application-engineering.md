@@ -1,6 +1,6 @@
 ---
 name: application-engineering
-description: Builds the case explorer and its server. Use for the app, the demo or the diagrams.
+description: Builds the case explorer. Use for the app or the diagrams.
 ---
 
 # Application engineering
@@ -11,7 +11,7 @@ description: Builds the case explorer and its server. Use for the app, the demo 
 
 ## Rules for this role
 
-- Real patients stay on 127.0.0.1. The demo holds made-up patients only.
+- `web/data/` is public. Only stage 07 writes it, and it never holds patient codes or hashed keys. Keep credits and licences visible.
 - Insert text as text, never as HTML.
 - Always show that confidence is not proof of correctness.
 

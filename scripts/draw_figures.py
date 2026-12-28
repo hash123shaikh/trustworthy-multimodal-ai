@@ -22,7 +22,7 @@ ICONS = json.loads((ROOT / "web" / "diagrams.json").read_text())["icons"]
 
 
 def study() -> dict:
-    return json.loads((ROOT / "web" / "demo" / "study.json").read_text())
+    return json.loads((ROOT / "web" / "data" / "study.json").read_text())
 
 
 def rows(report: str) -> list[list[str]]:
@@ -274,10 +274,10 @@ def ladder() -> str:
 
 
 def case(phone: bool = False) -> str:
-    c = json.loads((ROOT / "web" / "demo" / "cases" / "demo-4.json").read_text())
-    a = Art(*((480, 560) if phone else (880, 310)), "Case 004, a made-up patient", f"The model says squamous cell carcinoma, {c['confidence']:.0%}. The papers lean the other way. The system answers with caution. Was it right?")
-    a.text(28, 42, "Case 004, a made-up patient", 24 if phone else 21, SOFT, 600)
-    cards = [("scan", DATA["CT"][1], "The model", f"{c['confidence']:.0%} sure", ["“Squamous cell", "carcinoma.”"]), ("book", DATA["Reading"][1], "The papers", "Not so sure", ["They lean towards", "the other diagnosis."]),
+    c = json.loads((ROOT / "web" / "data" / "cases" / "histology-315.json").read_text())
+    a = Art(*((480, 560) if phone else (880, 310)), "Case 315, a real patient", f"The model says adenocarcinoma, {c['confidence']:.0%}. The papers lean slightly the other way. The system answers with caution. Was it right?")
+    a.text(28, 42, "Case 315, a real patient", 24 if phone else 21, SOFT, 600)
+    cards = [("scan", DATA["CT"][1], "The model", f"{c['confidence']:.0%} sure", ["“Adenocarcinoma.”"]), ("book", DATA["Reading"][1], "The papers", "Not so sure", ["They lean slightly", "the other way."]),
              ("shield", RING, "The answer", "With caution", ["Shown with its sources.", "Was it right?"])]
     for i, (icon, colour, who, big, small) in enumerate(cards):
         x, y = (24, 64 + i * 162) if phone else (24 + i * 282, 62)
@@ -294,9 +294,9 @@ def case(phone: bool = False) -> str:
 
 
 def button() -> str:
-    a = Art(420, 64, "Can you outguess the AI? Open Case 004", "Opens the live demo")
+    a = Art(420, 64, "Would you trust the AI? Open Case 315", "Opens the live demo")
     a.add(f'<rect width="420" height="64" rx="18" fill="{RING}"/>')
-    a.text(200, 41, "Can you outguess the AI?", 25, BAND, 750, "middle")
+    a.text(200, 41, "Would you trust the AI?", 25, BAND, 750, "middle")
     a.add(f'<path d="M370 32h20m-8 -8l8 8l-8 8" fill="none" stroke="{BAND}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>')
     return a.svg()
 

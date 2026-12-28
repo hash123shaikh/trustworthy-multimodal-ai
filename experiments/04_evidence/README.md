@@ -6,10 +6,10 @@
 
 One job: find sources for each patient, write a cited explanation, and remove claims the sources do not support.
 
-> **A made-up patient, [Case 004](../../web/demo/cases/demo-4.json)**
+> **[Case 021](https://hash123shaikh.github.io/trustworthy-multimodal-ai/#/case/histology-021)**
 >
-> **Kept:** "The air bronchogram sign is seen in all histologic types of lung cancer."<br>
-> **Removed:** ~~"Air bronchogram predicts squamous cell carcinoma."~~ The source contradicts the claim.
+> **Kept:** "The nodule is located in the lingula."<br>
+> **Removed:** ~~"Adenocarcinoma is more likely to have smooth lobe margins compared to squamous cell carcinoma."~~ The source contradicts the claim.
 
 ## Inputs
 - `runs/<task>/fusion/primary.parquet` from stage 03

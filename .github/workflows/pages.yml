@@ -1,5 +1,5 @@
-# Publishes the demo: only the web/ folder, which holds made-up patients and group totals.
-name: Demo site
+# Publishes the app: only the web/ folder, with de-identified patients from public collections.
+name: App site
 on:
   push:
     branches: [master]

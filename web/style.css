@@ -29,6 +29,7 @@ main:focus { outline: none; }
 .skip:focus { left: 1rem; top: 1rem; z-index: 9; background: var(--panel); padding: .5rem 1rem; }
 
 .notice { background: #0b2a38; color: #dbeaf1; font-size: .875rem; padding: .45rem clamp(1rem, 4vw, 3rem); }
+.notice a { color: #9be0f5; }
 .top { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; padding: .8rem clamp(1rem, 4vw, 3rem); background: var(--panel); border-bottom: 1px solid var(--line); }
 .brand { display: flex; align-items: center; gap: .55rem; font-weight: 750; color: var(--ink); text-decoration: none; }
 .brand svg { width: 1.7rem; fill: none; stroke: var(--accent); stroke-width: 3; }
@@ -149,10 +150,10 @@ a.row:focus-visible { outline-offset: -3px; }
 .film { background: var(--film); color: #c9d8df; border-radius: 12px; overflow: hidden; }
 .film .screen { position: relative; aspect-ratio: 4 / 3; display: grid; place-items: center; overflow: hidden; }
 .film img, .film canvas { width: 100%; height: 100%; object-fit: contain; display: block; }
-.film .side, .film .tag { background: rgb(0 0 0 / .72); border-radius: 4px; padding: 0 .4rem; }
+.film .side { background: rgb(0 0 0 / .72); border-radius: 4px; padding: 0 .4rem; }
 .film .side { position: absolute; top: 50%; font-weight: 700; color: #ffd36b; }
 .film .side.r { left: .8rem; } .film .side.l { right: .8rem; }
-.film .tag { position: absolute; left: .8rem; bottom: .6rem; font-size: .875rem; font-weight: 650; color: #ffd36b; }
+
 .film .ctrl { display: flex; align-items: center; gap: 1rem; padding: .5rem 1rem .7rem; border-top: 1px solid #22323a; font-size: .875rem; }
 .film .ctrl label { flex: 1; }
 .film .ctrl input { accent-color: #62c4e4; }

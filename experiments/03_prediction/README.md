@@ -6,8 +6,8 @@
 
 One job: estimate the diagnosis and its probability, and compare with simple baselines.
 
-> **A made-up patient, [Case 001](../../web/demo/cases/demo-1.json)**, has all four kinds of data: adenocarcinoma, 94% sure.<br>
-> **[Case 003](../../web/demo/cases/demo-3.json)** has only a scan and clinical data: 57% sure, close to a coin toss.
+> **[Case 277](https://hash123shaikh.github.io/trustworthy-multimodal-ai/#/case/histology-277)** has all four kinds of data: adenocarcinoma, 94% sure.<br>
+> **[Case 087](https://hash123shaikh.github.io/trustworthy-multimodal-ai/#/case/histology-087)** has only a scan and clinical data: 58% sure, close to a coin toss.
 
 ## Inputs
 - `cache/image_*.parquet` and `cache/text.parquet` from stage 02

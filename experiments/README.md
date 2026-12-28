@@ -12,7 +12,7 @@
 | [04_evidence](04_evidence/README.md) | RAG: retrieve, explain, check | `runs/<task>/evidence/` |
 | [05_abstention](05_abstention/README.md) | decide when not to answer | `runs/<task>/selective/` |
 | [06_external_test](06_external_test/README.md) | locked test on a third hospital | `runs/histology/external/` |
-| [07_app](07_app/README.md) | write the files the app shows | `runs/web/`, `web/demo/` |
+| [07_app](07_app/README.md) | write the files the app shows | `web/data/` |
 
 Run from the repository root. `C` is `experiments/configs/histology.yaml` or `experiments/configs/egfr.yaml`.
 Each stage reads what the earlier ones wrote and stops with an error if it is missing.

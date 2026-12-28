@@ -6,7 +6,7 @@
 
 The language model writes claims from the evidence it is given. Separate code checks every claim, and a fixed rule turns the signals into answer, caution or abstain.
 
-> **A made-up patient, [Case 003](../../web/demo/cases/demo-3.json):** the writer said "a peripheral mass typical of adenocarcinoma" and cited a paper. A paper knows nothing about this patient, so the sentence was removed.
+> **[Case 119](https://hash123shaikh.github.io/trustworthy-multimodal-ai/#/case/histology-119):** the writer said "Airway abnormality and bronchiectasis are present in the lung parenchyma." That is more than the source says, so the sentence was removed.
 
 - **In:** a finished prediction and the retrieved evidence
 - **Out:** kept and removed claims, and a decision with its reasons

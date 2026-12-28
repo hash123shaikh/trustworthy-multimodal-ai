@@ -73,7 +73,7 @@
     {"n": "03", "icon": "text", "t": "Clinical text", "d": "Text preparation and encoders"}, {"n": "04", "icon": "gene", "t": "Genomics AI", "d": "Gene expression features"},
     {"n": "05", "icon": "merge", "t": "Multimodal learning", "d": "Fusion and missing data"}, {"n": "06", "icon": "search", "t": "RAG engineering", "d": "Indexing, search and ranking"},
     {"n": "07", "icon": "chart", "t": "Uncertainty", "d": "Calibration, ensembles, conformal sets"}, {"n": "08", "icon": "check", "t": "Trustworthiness", "d": "Grounding, claim checks, abstention"},
-    {"n": "09", "icon": "form", "t": "Evaluation", "d": "Metrics, statistics and ablations"}, {"n": "10", "icon": "screen", "t": "Application", "d": "The app and its server"}]},
+    {"n": "09", "icon": "form", "t": "Evaluation", "d": "Metrics, statistics and ablations"}, {"n": "10", "icon": "screen", "t": "Application", "d": "The app and its case files"}]},
    {"cards": [{"icon": "shield", "tone": "green", "t": "Independent scientific auditor", "d": "Reads only. Checks leakage, statistics, claims and reproducibility."}]}]},
  {"id": "roadmap", "title": "Roadmap and status", "lead": "Each phase ends with a gate. The next phase starts only when the gate is passed.",
   "list": [
@@ -85,7 +85,7 @@
    {"when": "Phase 6", "status": "done", "t": "Uncertainty", "d": "Calibration, conformal sets, unfamiliar patients, retrieval uncertainty."},
    {"when": "Phase 7", "status": "part", "t": "Trustworthiness", "d": "Claim checker and evidence tests done. People still need to judge a sample of claims."},
    {"when": "Phase 8", "status": "done", "t": "External test", "d": "Run once on a third hospital, after the code was frozen."},
-   {"when": "Phase 9", "status": "done", "t": "Application", "d": "Case explorer and public demo."},
+   {"when": "Phase 9", "status": "done", "t": "Application", "d": "Public case explorer."},
    {"when": "Phase 10", "status": "next", "t": "More patients and a paper", "d": "A larger cohort is needed before stronger claims."}]}
 ]
 }

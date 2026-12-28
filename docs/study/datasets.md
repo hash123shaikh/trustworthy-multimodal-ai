@@ -6,11 +6,13 @@ Counts come from the study code. No patient-level data are in this repository.
 
 | Dataset | Source | Used for | Licence and terms |
 |---|---|---|---|
-| NSCLC-Radiomics (Lung1) | The Cancer Imaging Archive | development; large-cell patients as the never-taught type | see the collection page |
-| NSCLC Radiogenomics | The Cancer Imaging Archive | development; the only one with readings, genes and EGFR | see the collection page |
-| NSCLC-Radiomics-Genomics (Lung3) | The Cancer Imaging Archive | external test, run once | see the collection page |
+| NSCLC-Radiomics (Lung1) | The Cancer Imaging Archive | development; large-cell patients as the never-taught type | [CC BY-NC 3.0](https://creativecommons.org/licenses/by-nc/3.0/) |
+| NSCLC Radiogenomics | The Cancer Imaging Archive | development; the only one with readings, genes and EGFR | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| NSCLC-Radiomics-Genomics (Lung3) | The Cancer Imaging Archive | external test, run once | [CC BY-NC 3.0](https://creativecommons.org/licenses/by-nc/3.0/) |
 | GSE103584 | Gene Expression Omnibus | RNA for NSCLC Radiogenomics | see the GEO record |
-| PubMed abstracts | NCBI | 2,034 abstracts, 21 left out | abstracts belong to their publishers and are not in this repository |
+| PubMed abstracts | NCBI | 2,034 abstracts, 21 left out | abstracts belong to their publishers; the app quotes short passages, each with a link |
+
+The app shows patients of the three collections. Credits, citations and terms: [web/data](../../web/data/README.md).
 
 ## Sources considered, not used
 

@@ -3,7 +3,7 @@
 *Each test guards against a way this study could quietly go wrong.*
 
 ```bash
-python -m pytest                # about a minute, synthetic data only
+python -m pytest                # about a minute, no private data
 python -m pytest -m realdata    # needs the cohorts and finished runs
 ```
 
@@ -14,7 +14,7 @@ python -m pytest -m realdata    # needs the cohorts and finished runs
 | `evidence/` | search, prompts, claim checker, citations |
 | `evaluation/` | metrics against known answers |
 | `pipeline/` | the stages together, and the lock on the external test |
-| `app/` | demo files, web server, no real patient in public files |
+| `app/` | public case files, saved decisions, no patient codes |
 | `test_docs.py` | links, folder guides, Docker and DVC files |
 | `test_core.py`, `test_env.py` | shared types, settings and environment |
 

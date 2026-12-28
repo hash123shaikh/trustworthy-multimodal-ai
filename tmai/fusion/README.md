@@ -6,7 +6,7 @@
 
 The prediction model of the study is `AttentionFusion`. Missing data types get exactly zero weight.
 
-> **A made-up patient, [Case 003](../../web/demo/cases/demo-3.json):** CT and clinical data are there, the reading and RNA are not. The model looks only at what is there and says adenocarcinoma, 57% sure.
+> **[Case 087](https://hash123shaikh.github.io/trustworthy-multimodal-ai/#/case/histology-087):** CT and clinical data are there, the reading and RNA are not. The model looks only at what is there and leans towards adenocarcinoma, 58% sure.
 
 - **In:** one feature vector for each available data type
 - **Out:** one prediction per patient and per ensemble member

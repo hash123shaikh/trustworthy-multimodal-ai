@@ -66,7 +66,7 @@ def test_links_to_sections_resolve(page):
         assert part in {slug(t) for t in re.findall(r"(?m)^#+ (.+)$", text)}, f"{target}#{part}"
 
 
-GUIDED = ["", "docs", "docs/architecture", "docs/study", "docs/results", "experiments", "experiments/configs", "web", "tests", "notebooks", "scripts",
+GUIDED = ["", "docs", "docs/architecture", "docs/study", "docs/results", "experiments", "experiments/configs", "web", "web/data", "tests", "notebooks", "scripts",
           "requirements", ".claude", "tmai", *(str(p.relative_to(ROOT)) for p in STAGES),
           *(str(p.parent.relative_to(ROOT)) for p in (ROOT / "tmai").glob("*/__init__.py"))]
 

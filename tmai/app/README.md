@@ -2,26 +2,24 @@
 
 <img src="../../docs/images/strip-7.svg" width="100%" alt="The patient's journey in seven stops. This folder: app.">
 
-*Your patients stay on your computer. This is the small server that makes sure of it.*
+*Sometimes you want a plain table, not a story.*
 
-Serves the case explorer on this computer only. It reads saved results and never trains or predicts.
+A second, plainer view of the development patients, for checking the main app against. It reads saved results and never trains or predicts.
 
-- **In:** files written by stage [07](../../experiments/07_app/README.md)
-- **Out:** the app at http://127.0.0.1:8600
-- **Used by:** [`web/`](../../web/README.md) holds the pages
+- **In:** `runs/<task>/` from stages 03 to 05
+- **Out:** a page at http://127.0.0.1:8501
+- **Used by:** people who have run the study. Everyone else can use the [main app](../../web/README.md)
 
 ## Files
 
 | File | What it does |
 |---|---|
-| [`main.py`](main.py) | Second, plainer interface (Streamlit). Reads saved runs only: it never trains, predicts or generates |
-| [`serve.py`](serve.py) | Serve the web app on this computer only: `python -m tmai.app.serve` (real patients) or `--demo` (made-up patients) |
+| [`main.py`](main.py) | The page, made with Streamlit |
 
 ## Run
 
 ```bash
-python -m tmai.app.serve --demo    # made-up patients
-python -m tmai.app.serve           # your own runs, after stage 07
+streamlit run tmai/app/main.py --server.address 127.0.0.1
 ```
 
 ---

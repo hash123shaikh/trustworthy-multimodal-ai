@@ -6,9 +6,9 @@ Predicts lung cancer type from CT, readings, RNA and clinical data, explains it 
 |---|---|
 | [`experiments/`](experiments/README.md) | the study, as numbered stages in the order they run |
 | `tmai/` | the library the stages call; one sub-package per topic |
-| `web/` | the case explorer; `web/demo/` is public and holds made-up patients only |
+| `web/` | the case explorer; `web/data/` is public: de-identified patients, without the codes of the collections |
 | [`docs/`](docs/README.md) | architecture, protocol, results |
-| `tests/` | same topics as the code; synthetic data unless marked `realdata` |
+| `tests/` | same topics as the code; synthetic data and the public case files, unless marked `realdata` |
 | `requirements/` | pinned packages |
 | `notebooks/` | a tour of the public results |
 | `scripts/` | download helper, diagram images |

@@ -1,5 +1,4 @@
 import { s, sized, curve, rows } from "./charts.js";
-import { drawSlice } from "./drawing.js";
 
 const main = document.getElementById("main");
 const pct = v => `${Math.round(v * 100)}%`;
@@ -46,7 +45,8 @@ const segment = (label, options, value, pick) => {
   return box;
 };
 
-let base, index, study, drawn;
+const base = "data";
+let index, study, drawn;
 const cache = new Map();
 async function json(path) {
   if (!cache.has(path)) {
@@ -85,7 +85,7 @@ function home() {
     h("div", { class: "hero" }, h("div", {}, h("h1", {}, "When should a medical AI say it doesn’t know?"),
       h("p", { class: "lead" }, "This system reads lung cancer data, shows the evidence behind each statement, and can decline to answer."),
       h("p", { class: "finding" }, h("b", {}, "What we found: "), "checking the evidence did not measurably improve its choice of when to decline. Switch between the two methods here and the picture barely changes."),
-      h("a", { class: "go", href: "#/cases/histology" }, index.demo ? "Explore the made-up patients" : "Explore the cases")), dial()),
+      h("a", { class: "go", href: "#/cases/histology" }, "Explore the patients")), dial()),
     h("section", { class: "block" }, h("h2", {}, "How a case moves through the system"), flow()),
     h("section", { class: "block" }, h("h2", {}, "The study in four numbers"), h("dl", { class: "facts" }, [
       [study.curves.histology.n, "patients from two hospitals used for development"], [study.main[1].n, "patients from a third hospital, tested only once"],
@@ -94,20 +94,22 @@ function home() {
 }
 
 /* ---------- list of cases ---------- */
-const filters = { q: "", action: "", hospital: "", mods: "" };
+const filters = { q: "", action: "", hospital: "", mods: "", group: "" };
+const GROUP = { development: "Development", external: "External test", untaught: "Cancer type never taught" };
 const mods = c => h("span", { class: "mods" }, Object.entries(MOD).map(([k, t]) => { const on = c.modalities.includes(k), i = icon(ICON[k], `${t}: ${on ? "available" : "missing"}`); if (!on) i.classList.add("off"); return i; }));
 const matches = (c, task) => {
   const q = filters.q.trim().toLowerCase(), name = `case ${String(c.n).padStart(3, "0")} ${c.hospital} ${index.tasks[task].classes[c.pred]}`.toLowerCase();
-  return (!q || name.includes(q)) && (!filters.action || c.action === filters.action) && (!filters.hospital || c.hospital === filters.hospital) && (!filters.mods || c.modalities.length === +filters.mods);
+  return (!q || name.includes(q)) && (!filters.action || c.action === filters.action) && (!filters.hospital || c.hospital === filters.hospital) && (!filters.mods || c.modalities.length === +filters.mods) && (!filters.group || c.group === filters.group);
 };
 function cases(task) {
   const t = index.tasks[task];
   if (!t) throw new Error("There is no such list of cases.");
   if (filters.hospital && !t.cases.some(c => c.hospital === filters.hospital)) filters.hospital = "";
+  if (filters.group && !t.cases.some(c => c.group === filters.group)) filters.group = "";
   const list = h("div", { class: "list" }), count = h("p", { class: "soft", "aria-live": "polite" });
   const draw = () => {
     const hits = t.cases.filter(c => matches(c, task));
-    count.textContent = `${hits.length} of ${t.cases.length} cases. The mark on each risk bar is the limit: above it, the system abstains.`;
+    count.textContent = `${hits.length} of ${t.cases.length} cases. The mark on each risk bar is the limit: above it, the system abstains.${filters.group && filters.group !== "development" ? " The app uses this one limit for everyone. The test itself used a separate limit for each of its five models, so the share of abstentions in Results is different." : ""}`;
     list.replaceChildren(h("div", { class: "row head", "aria-hidden": "true" }, ["Case", "Decision", "Model leans towards", "Estimated risk of error", "Data", "Hospital"].map(x => h("span", {}, x))),
       ...(hits.length ? hits.map(c => h("a", { class: "row", href: `#/case/${c.id}` }, h("b", { class: "num" }, `Case ${String(c.n).padStart(3, "0")}`), h("span", {}, badge(c.action)), h("span", {}, cap(t.classes[c.pred])),
         h("span", { class: "strip" }, gauge(c.risk, t.threshold), h("b", {}, pct(c.risk))), mods(c), h("span", { class: "soft" }, c.hospital)))
@@ -120,26 +122,30 @@ function cases(task) {
     segment("Question", [["histology", "Cancer type"], ["egfr", "EGFR mutation"]], task, v => { location.hash = `#/cases/${v}`; }),
     h("label", {}, "Search", h("input", { type: "search", value: filters.q, placeholder: "Case number or diagnosis", oninput: e => { filters.q = e.target.value; draw(); } })),
     pick("action", "Decision", [["", "All decisions"], ...Object.entries(DECISION).map(([k, v]) => [k, `${v} (${n(k)})`])]),
+    task === "histology" && pick("group", "Patients", [["", "All patients"], ...Object.entries(GROUP)]),
     pick("hospital", "Hospital", [["", "All hospitals"], ...[...new Set(t.cases.map(c => c.hospital))].sort().map(x => [x, x])]),
     pick("mods", "Data available", [["", "Any"], ...[4, 3, 2, 1].map(k => [String(k), k === 4 ? "All four types" : k === 1 ? "One type" : `${k} types`])])), count,
-    task === "egfr" && !index.demo && h("p", { class: "soft" }, "It abstains on most EGFR cases: with so few mutant patients to calibrate on, it can almost never rule a mutation out."), h("br"), list)];
+    task === "egfr" && h("p", { class: "soft" }, "It abstains on most EGFR cases: with so few mutant patients to calibrate on, it can almost never rule a mutation out."), h("br"), list)];
 }
 
 /* ---------- one case ---------- */
 function film(c) {
   if (!c.ct) return h("section", { class: "film" }, h("div", { class: "none" }, h("h2", {}, "No CT for this case"), h("p", {}, "The prediction used the other data types only.")));
-  const n = c.ct.slices, scan = c.ct.kind === "scan";
-  let k = scan ? Math.floor(n / 2) : Math.round(c.ct.nodule.level * (n - 1));
-  const src = i => `${base}/${c.ct.path}/${String(i).padStart(2, "0")}.jpg`, view = scan ? h("img", { alt: "", draggable: "false" }) : h("canvas"), pos = h("span", { class: "num" });
+  const n = c.ct.slices, view = h("canvas", { role: "img", "aria-label": "CT scan of this patient" }), pos = h("span", { class: "num" }), all = new Image();  // one picture holds all slices, stacked
+  let k = Math.floor(n / 2), turn = 0;
   const draw = () => {
-    if (scan) view.src = src(k); else drawSlice(view, c.ct, k / (n - 1));
     pos.textContent = `Slice ${k + 1} of ${n}`; range.value = k; range.setAttribute("aria-valuetext", pos.textContent);
+    if (!all.naturalWidth) return;
+    const w = all.naturalWidth, high = all.naturalHeight / n;
+    if (view.width !== w || view.height !== high) { view.width = w; view.height = high; }
+    view.getContext("2d").drawImage(all, 0, k * high, w, high, 0, 0, w, high);
   };
   const range = h("input", { type: "range", min: 0, max: n - 1, "aria-label": "Slice, from top to bottom of the chest", oninput: e => { k = +e.target.value; draw(); } });
-  const screen = h("div", { class: "screen" }, view, h("span", { class: "side r" }, "R"), h("span", { class: "side l" }, "L"), !scan && h("span", { class: "tag" }, "Synthetic drawing, not a scan"));
-  let turn = 0;
+  const screen = h("div", { class: "screen" }, view, h("span", { class: "side r" }, "R"), h("span", { class: "side l" }, "L"));
   screen.addEventListener("wheel", e => { e.preventDefault(); turn += e.deltaY; if (Math.abs(turn) > 30) { k = Math.max(0, Math.min(n - 1, k + Math.sign(turn))); turn = 0; draw(); } }, { passive: false });
-  if (scan) for (let i = 0; i < n; i++) new Image().src = src(i);
+  all.addEventListener("load", draw);
+  all.addEventListener("error", () => { pos.textContent = "The scan could not be loaded"; });
+  all.src = `${base}/${c.ct.path}`;
   draw();
   return h("section", { class: "film", "aria-label": "CT viewer" }, screen, h("div", { class: "ctrl" }, h("label", {}, range), pos));
 }
@@ -170,10 +176,10 @@ async function detail(id) {
     h("br"), h("h3", {}, "From the literature"), papers.length ? papers.map(e => mark(e.alias, h("a", { href: `https://pubmed.ncbi.nlm.nih.gov/${encodeURIComponent(e.pmid)}/`, target: "_blank", rel: "noopener noreferrer" }, e.title), h("span", { class: "soft small" }, ` ${e.year}`),
       h("blockquote", {}, e.content), !e.source_ok && h("p", { class: "warn small" }, "This quote does not match the stored abstract."))) : h("p", { class: "soft" }, "No papers were used."));
   const right = c.truth === c.pred, reveal = h("div", { class: "truth" }, h("button", { class: "plain", type: "button", onclick: () => {
-    reveal.replaceChildren(h("p", {}, h("b", {}, `${cap(t.classes[c.truth])}.`), ` The model’s ${c.action === "abstain" ? "leaning" : "answer"} was ${right ? "right" : "wrong"}.`)); } }, "Show the true diagnosis"));
+    reveal.replaceChildren(c.truth == null ? h("p", {}, h("b", {}, "Large cell carcinoma."), " The model was never taught this type, so neither of its two answers could be right.") : h("p", {}, h("b", {}, `${cap(t.classes[c.truth])}.`), ` The model’s ${c.action === "abstain" ? "leaning" : "answer"} was ${right ? "right" : "wrong"}.`)); } }, "Show the true diagnosis"));
   const step = (x, label) => x ? h("a", { class: "plain", href: `#/case/${x.id}` }, label) : null;
   return [title, "cases", h("div", {},
-    h("div", { class: "crumb" }, h("a", { href: `#/cases/${task}` }, "All cases"), h("h1", {}, title), index.demo && h("span", { class: "made" }, "Made-up patient"), h("span", { class: "soft" }, c.hospital), h("div", { class: "step" }, step(list[i - 1], "Previous"), step(list[i + 1], "Next"))),
+    h("div", { class: "crumb" }, h("a", { href: `#/cases/${task}` }, "All cases"), h("h1", {}, title), c.group !== "development" && h("span", { class: "made" }, GROUP[c.group]), h("span", { class: "soft" }, c.hospital), h("div", { class: "step" }, step(list[i - 1], "Previous"), step(list[i + 1], "Next"))),
     h("section", { class: `verdict ${c.action}` }, h("span", { class: "mark" }, icon(ICON[c.action])),
       h("div", {}, h("h2", {}, c.action === "answer" ? cap(name) : c.action === "partial" ? `${cap(name)}, with caution` : "The system does not answer"),
         h("div", { class: "why" }, c.action === "abstain" && h("p", {}, `It leaned towards ${name}, but:`), c.reasons.length ? h("ul", {}, c.reasons.map(r => h("li", {}, cap(r)))) : h("p", {}, "The estimated risk is below the limit and only one diagnosis stays plausible."))),
@@ -181,12 +187,12 @@ async function detail(id) {
         h("div", {}, h("dt", {}, "Estimated risk of error"), h("dd", { class: "num" }, pct(c.risk)), gauge(c.risk, c.threshold), h("small", {}, `Abstains above ${pct(c.threshold)}`)))),
     h("div", { class: "case" }, h("div", { class: "stack" }, film(c),
       h("section", { class: "panel" }, h("h2", {}, "Data for this patient"), h("br"), h("ul", { class: "modlist mods" }, Object.entries(MOD).map(([k, x]) => { const on = c.modalities.includes(k), g = icon(ICON[k]); if (!on) g.classList.add("off"); return h("li", {}, g, h("span", { class: on ? "" : "soft" }, on ? x : `${x}: missing`)); }))),
-      h("section", { class: "panel" }, h("h2", {}, "Signals behind the risk estimate"), h("p", { class: "soft" }, t.typical ? "The mark shows the typical (median) patient." : "Invented values, to show how a case looks."),
+      h("section", { class: "panel" }, h("h2", {}, "Signals behind the risk estimate"), h("p", { class: "soft" }, "The mark shows the typical (median) development patient."),
         h("ul", { class: "signals" }, SIGNAL.map(([k, x, hint, pos, fmt]) => { const v = k === "supported_fraction" && c.no_explanation ? null : c.signals[k]; return h("li", {}, h("div", { class: "line" }, h("span", {}, x), h("span", { class: "num" }, v == null ? "Not available" : fmt(v))), v != null && gauge(pos(v), t.typical?.[k] != null ? pos(t.typical[k]) : null), h("p", { class: "soft small" }, hint)); })))),
-      h("div", { class: "stack" }, h("section", { class: "panel" }, h("h2", {}, "Explanation"), h("p", { class: "soft" }, index.demo ? "Example text written for this demo, passed through the real claim checker. Select a citation to see its source." : "Written by a language model. The automatic check only asks whether the source says this. Select a citation to see its source."),
+      h("div", { class: "stack" }, h("section", { class: "panel" }, h("h2", {}, "Explanation"), h("p", { class: "soft" }, "Written by a language model. The automatic check only asks whether the source says this. Select a citation to see its source."),
         c.no_explanation ? h("p", {}, "No usable explanation was produced for this case. The decision above does not depend on the text.") : c.claims.length ? h("ul", { class: "claims" }, c.claims.map(x => h("li", {}, x.text, x.cites.map(cite)))) : h("p", {}, "No claim passed the source check."),
         c.removed.length > 0 && h("details", {}, h("summary", {}, `${c.removed.length} ${c.removed.length === 1 ? "claim" : "claims"} removed by the checker`), c.removed.map(x => h("div", { class: "cut" }, h("s", {}, x.text), h("p", { class: "soft small" }, cap(x.reason)))))),
-        sources, h("section", { class: "panel" }, h("h2", {}, "Was it right?"), h("p", { class: "soft" }, index.demo ? "The diagnosis is made up too." : "From the study records. The model was not trained on this patient."), reveal))))];
+        sources, h("section", { class: "panel" }, h("h2", {}, "Was it right?"), h("p", { class: "soft" }, "From the study records. The model was not trained on this patient."), reveal))))];
 }
 
 /* ---------- results ---------- */
@@ -207,7 +213,6 @@ function results() {
   plot("histology");
   const chart = o => sized(h("div"), w => rows(w, o));
   return ["Results", "results", h("div", {}, h("h1", {}, "We found no benefit from evidence checks"), h("p", { class: "lead" }, "We expected that checking the evidence would help the model choose when not to answer. For cancer type, neither the development data nor the external test showed a measurable benefit. For EGFR mutation, the checks made it worse."),
-    index.demo && h("p", { class: "soft" }, "These are the real study results. Only the patients in the Cases page are made up."),
     h("div", { class: "charts" },
       panel(true, "Error rate as the system answers more patients", "Lower is better. If evidence checks helped, the dashed line would sit clearly below the solid one.", segment("Question", [["histology", "Cancer type"], ["egfr", "EGFR mutation"]], "histology", plot),
         h("div", { class: "legend" }, [["s1", "Confidence only"], ["s2", "With evidence checks"]].map(([c, x]) => h("span", {}, s("svg", { viewBox: "0 0 28 10", class: "key-line" }, s("path", { class: c, d: "M0 5H28" })), x))), h("div", { class: "chart" }, slot)),
@@ -263,9 +268,7 @@ document.getElementById("theme").addEventListener("click", () => {
 });
 document.querySelector(".skip").addEventListener("click", e => { e.preventDefault(); main.focus(); });
 try {
-  ({ base } = await json("source.json"));
   [index, study, drawn] = await Promise.all([json(`${base}/index.json`), json(`${base}/study.json`), json("diagrams.json")]);
-  document.getElementById("notice-more").textContent = index.demo ? "All patients in this demo are made up." : "Real patient data: keep this on this computer.";
   addEventListener("hashchange", go);
   await go(true);
 } catch (e) { main.replaceChildren(h("p", { class: "loading" }, `The data could not be loaded. ${e.message}`)); }

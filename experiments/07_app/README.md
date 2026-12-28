@@ -4,27 +4,25 @@
 
 *Thousands of numbers are no use until somebody can look at one patient and ask "why?"*
 
-One job: write what the app shows. Real patients and made-up patients go to separate folders.
+One job: write what the app shows. It reads saved results only: nothing is trained, predicted or tested again.
 
 > **In:** finished predictions, claims and sources.<br>
-> **Out:** [the app](https://hash123shaikh.github.io/trustworthy-multimodal-ai/), with six made-up patients that anyone may open.
+> **Out:** [the app](https://hash123shaikh.github.io/trustworthy-multimodal-ai/), where anyone may open the 603 patients of the study.
 
 ## Inputs
 - `runs/<task>/` from stages 03 to 06
-- `experiments/07_app/demo_cases.py`: the made-up patients
+- `cache/ct_*/`: the prepared scans from stage 01
 
 ## Run
 ```bash
-python experiments/07_app/export_web.py          # real patients, private
-python experiments/07_app/export_web.py --demo   # made-up patients, public
+python experiments/07_app/export_web.py    # about a minute
 ```
 
 ## Outputs
-- `runs/web/`: private, ignored by git
-- `web/demo/`: public
+- [`web/data/`](../../web/data/README.md): public, with credits and licences
 
 ## Check
-`python -m pytest tests/app` passes. It fails if a real case code or a scan reaches `web/`.
+`python -m pytest tests/app` passes. It fails if a patient code of the collections reaches `web/`.
 
 ---
 

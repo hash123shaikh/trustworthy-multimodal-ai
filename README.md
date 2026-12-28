@@ -7,22 +7,22 @@
 
 **A lung cancer AI that shows its sources, checks its own claims, and is allowed to stay silent.**
 
-[Live demo](https://hash123shaikh.github.io/trustworthy-multimodal-ai/) · [Results](docs/study/RESULTS.md) · [Protocol](docs/study/PROTOCOL.md) · [Architecture](docs/architecture/system.md) · [Research brief](docs/study/RESEARCH_BRIEF.md) · Version 0.7.0
+[Live demo](https://hash123shaikh.github.io/trustworthy-multimodal-ai/) · [Results](docs/study/RESULTS.md) · [Protocol](docs/study/PROTOCOL.md) · [Architecture](docs/architecture/system.md) · [Research brief](docs/study/RESEARCH_BRIEF.md) · Version 0.8.0
 
 Most medical AI gives you an answer and a number. It rarely tells you why, and almost never says "I am not sure about this one."
 
-Meet Case 004. She is 63, with a nodule near the edge of her lung. We made her up, but her problem is real. The model looks at her data and says *squamous cell carcinoma*, 79% sure. It sounds convincing.
+Take Case 315: a real patient, 59 years old, with a round nodule near the edge of the right lung. The model looks at the data and says *adenocarcinoma*, 82% sure. It sounds convincing.
 
 Then the system does something unusual: it opens the medical literature and checks whether the evidence agrees.
 
-<p align="center"><a href="https://hash123shaikh.github.io/trustworthy-multimodal-ai/#/case/demo-4"><picture>
+<p align="center"><a href="https://hash123shaikh.github.io/trustworthy-multimodal-ai/#/case/histology-315"><picture>
   <source media="(max-width: 600px)" srcset="docs/images/case_phone.svg">
-  <img src="docs/images/case.svg" width="100%" alt="Case 004, a made-up patient. The model: 79% sure, squamous cell carcinoma. The papers: not so sure, they lean towards the other diagnosis. The answer: with caution, shown with its sources.">
+  <img src="docs/images/case.svg" width="100%" alt="Case 315, a real patient. The model: 82% sure, adenocarcinoma. The papers: not so sure, they lean slightly the other way. The answer: with caution, shown with its sources.">
 </picture></a></p>
 
-Would you trust the 79%, or the doubt? Read her evidence, make your guess, then reveal the diagnosis. It takes a minute, in your browser.
+Would you trust the 82%, or the doubt? Read the evidence, make up your mind, then reveal the diagnosis. It takes a minute, in your browser.
 
-<p align="center"><a href="https://hash123shaikh.github.io/trustworthy-multimodal-ai/#/case/demo-4"><img src="docs/images/button.svg" width="330" alt="Can you outguess the AI? Open Case 004 in the live demo"></a></p>
+<p align="center"><a href="https://hash123shaikh.github.io/trustworthy-multimodal-ai/#/case/histology-315"><img src="docs/images/button.svg" width="330" alt="Would you trust the AI? Open Case 315 in the live demo"></a></p>
 
 ## From a scan to an honest answer
 
@@ -30,7 +30,7 @@ How does a machine learn to hesitate? Real patients rarely arrive with every tes
 
 <p align="center"><img src="docs/images/patients.svg" width="640" alt="Only 117 of 410 patients have all four kinds of data. 67 have CT, reading and clinical data; 9 have CT, RNA and clinical data; 213 have only CT and clinical data; 4 have no CT."></p>
 
-A prediction comes first. Then the system searches 10,113 passages from PubMed, finds similar patients, and a language model writes a short explanation in which every sentence must name its source. A second model checks those sentences. When Case 004's explanation claimed "Air bronchogram predicts squamous cell carcinoma", the cited paper said otherwise, so the sentence was deleted.
+A prediction comes first. Then the system searches 10,113 passages from PubMed, finds similar patients, and a language model writes a short explanation in which every sentence must name its source. A second model checks those sentences. In [Case 021](https://hash123shaikh.github.io/trustworthy-multimodal-ai/#/case/histology-021), the explanation claimed that adenocarcinoma is more likely to have smooth margins. The cited paper said otherwise, so the sentence was deleted.
 
 Only then does the system decide: answer, answer with caution, or stay silent. **The language model never makes or changes the prediction. It only explains it.**
 
@@ -39,9 +39,9 @@ Only then does the system decide: answer, answer with caution, or stay silent. *
   <img width="100%" alt="The whole system: CT, reading, RNA and clinical data are encoded and combined into a prediction. Patient facts, similar patients and PubMed papers give evidence for a checked explanation. Five signals estimate the risk of error and lead to an answer, a cautious answer, or no answer." src="docs/images/system-light.svg">
 </picture>
 
-## Then we asked 410 real patients
+## Then we looked at 410 patients
 
-For Case 004, looking for evidence gave us a reason to pause. But she is one patient, and we invented her. Does checking the evidence help an AI notice its own mistakes in real people?
+For Case 315, looking for evidence gave a reason to pause. But that is one patient, and we picked the case. Does checking the evidence help an AI notice its own mistakes in general?
 
 We let the system decline one patient in five, first using only its own confidence, then using the evidence as well.
 
@@ -267,7 +267,7 @@ The full list: [datasets.md](docs/study/datasets.md#how-leakage-is-prevented). T
 
 ## Try it yourself
 
-The [live demo](https://hash123shaikh.github.io/trustworthy-multimodal-ai/) has six made-up patients and the real results of the study. To run it on your own computer you need Python and nothing else:
+The [live demo](https://hash123shaikh.github.io/trustworthy-multimodal-ai/) has the real patients of the study: 410 from development, 78 from the external test, and 115 with a cancer the model was never taught. To run it on your own computer you need Python and nothing else:
 
 ```bash
 git clone https://github.com/hash123shaikh/trustworthy-multimodal-ai.git
@@ -275,24 +275,26 @@ cd trustworthy-multimodal-ai
 python3 -m http.server 8600 --directory web    # then open http://127.0.0.1:8600
 ```
 
-<p align="center"><a href="https://hash123shaikh.github.io/trustworthy-multimodal-ai/#/case/demo-4"><img src="docs/images/case.png" width="100%" alt="The case page in the demo: the decision with its reason, a drawn CT image, and an explanation whose sentences link to their sources"></a></p>
+<p align="center"><a href="https://hash123shaikh.github.io/trustworthy-multimodal-ai/#/case/histology-315"><img src="docs/images/case.png" width="100%" alt="The case page in the demo: the decision with its reason, a CT scan, and an explanation whose sentences link to their sources"></a></p>
 
-Start with **Cases**. The coloured bar is the decision and its reason. Select `P7` or `L2` to see where a sentence comes from, open the removed claim to see what the checker rejected, and move the slider to go through the scan. On **Overview**, let the system answer more patients and watch the mistakes grow.
+Start with **Cases**. The coloured bar is the decision and its reason. Select `P4` or `L2` to see where a sentence comes from, look for claims the checker removed, and move the slider to go through the scan. On **Overview**, let the system answer more patients and watch the mistakes grow.
+
+Not every kept sentence is true. The checker asks only whether the source says something similar, and Case 315 shows how a doubtful claim can get through.
 
 The app shows finished cases. It cannot read a new patient's files.
 
 <details>
-<summary><b>Run the demo in Docker, or show your own results</b></summary>
+<summary><b>Run the app in Docker, or show your own results</b></summary>
 <br>
 
 ```bash
 docker build -t tmai .
-docker run --rm -p 127.0.0.1:8600:8600 tmai demo    # the demo
+docker run --rm -p 127.0.0.1:8600:8600 tmai app    # the app
 ```
 
 ```bash
-python experiments/07_app/export_web.py    # after you have run the study
-python -m tmai.app.serve
+python experiments/07_app/export_web.py            # after you have run the study
+python3 -m http.server 8600 --directory web
 ```
 
 </details>
@@ -301,7 +303,7 @@ python -m tmai.app.serve
 <summary><b>Repeat the whole study</b></summary>
 <br>
 
-Python 3.12 and a CUDA 11.8 GPU with 16 GB. The study ran on a Quadro RTX 5000 with 62 GB of memory. The tests and the demo need neither a GPU nor patient data.
+Python 3.12 and a CUDA 11.8 GPU with 16 GB. The study ran on a Quadro RTX 5000 with 62 GB of memory. The tests and the app need no GPU and no download.
 
 ### Install
 
@@ -345,7 +347,7 @@ Every script, input and output: [experiments](experiments/README.md). Docker and
 
 | Command | Checks | Needs |
 |---|---|---|
-| `python -m pytest` | splits, leakage, metrics, fusion, claim checker, app, documentation | nothing: synthetic data |
+| `python -m pytest` | splits, leakage, metrics, fusion, claim checker, app, documentation | nothing |
 | `docker run --rm tmai` | the same tests in a clean environment | Docker |
 | `python -m tmai.smoke` | GPU, language model, search | GPU |
 | `python -m pytest -m realdata` | patient counts and saved runs | the data and finished runs |
@@ -365,7 +367,7 @@ The study follows one patient through seven folders. Every folder has its own gu
 | &nbsp;&nbsp;&nbsp;[`04_evidence`](experiments/04_evidence/README.md) → [`05_abstention`](experiments/05_abstention/README.md) | from evidence to the decision to answer |
 | &nbsp;&nbsp;&nbsp;[`06_external_test`](experiments/06_external_test/README.md) → [`07_app`](experiments/07_app/README.md) | the closed test, and the files for the app |
 | [`tmai/`](tmai/README.md) | the Python library the stages use: data, models, fusion, uncertainty, retrieval, reasoning, explainability, evaluation, app |
-| [`web/`](web/README.md) | the app and its made-up demo patients |
+| [`web/`](web/README.md) | the app and the patients it shows |
 | [`docs/`](docs/README.md) | [architecture](docs/architecture/README.md), [study documents](docs/study/README.md), [result reports](docs/results/README.md) |
 | [`notebooks/`](notebooks/README.md) | a tour of the public results |
 | [`tests/`](tests/README.md) | automatic checks |
@@ -382,4 +384,4 @@ Email: [hasanshaikh3198@gmail.com](mailto:hasanshaikh3198@gmail.com) | GitHub: [
 
 If you have an idea for teaching machines better doubt, please write.
 
-To cite this work, use [CITATION.cff](CITATION.cff) or "Cite this repository" on GitHub. The code is under the [MIT licence](LICENSE). The datasets and pretrained models have their own licences and terms.
+To cite this work, use [CITATION.cff](CITATION.cff) or "Cite this repository" on GitHub. The code is under the [MIT licence](LICENSE). The patient data in the app come from The Cancer Imaging Archive and keep [their own licences](web/data/README.md): two of the three collections allow non-commercial use only. Pretrained models have their own terms.

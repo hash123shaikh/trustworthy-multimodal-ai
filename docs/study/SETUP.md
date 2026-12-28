@@ -16,7 +16,7 @@ The blueprint suggests one folder per kind of file. This repository has one fold
 | `checkpoints/` | not kept: the models are small and are trained again from the seed in minutes |
 | `retrieval_index/` | `cache/passage_vectors.npy`; the FAISS index is built from it in seconds |
 | `reports/` | `docs/results/` |
-| `app/` | `web/` (app), `tmai/app/` (server) |
+| `app/` | `web/` (app), `tmai/app/` (second view) |
 | `notebooks/` | [`notebooks/`](../../notebooks/results_tour.ipynb): one tour of the public results |
 | `experiments/`, `tests/`, `scripts/`, `docs/` | the same |
 
@@ -44,12 +44,12 @@ The blueprint suggests one folder per kind of file. This repository has one fold
 
 Not used: Qdrant (10,000 passages fit in memory, and FAISS searches them exactly), LangChain (the blueprint advises against it), FastAPI (the app only reads files), MAPIE (the conformal sets need one threshold per diagnosis and are a few lines of code), MLflow (each run writes its own manifest).
 
-## Run the tests or the demo in Docker
+## Run the tests or the app in Docker
 
 ```bash
 docker build -t tmai .
-docker run --rm tmai                                # tests, without a GPU or patient data
-docker run --rm -p 127.0.0.1:8600:8600 tmai demo    # demo app at http://127.0.0.1:8600
+docker run --rm tmai                                # tests, without a GPU
+docker run --rm -p 127.0.0.1:8600:8600 tmai app    # the app at http://127.0.0.1:8600
 ```
 
 ## Check which results are out of date

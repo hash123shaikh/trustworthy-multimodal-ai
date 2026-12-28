@@ -6,7 +6,7 @@
 
 One job: compare abstaining on confidence alone with abstaining on confidence plus evidence. This is the main result.
 
-> **A made-up patient, [Case 003](../../web/demo/cases/demo-3.json):** the estimated risk of error is 44% and the limit is 30%, so the system stays silent. Its guess would have been wrong.
+> **[Case 087](https://hash123shaikh.github.io/trustworthy-multimodal-ai/#/case/histology-087):** the estimated risk of error is 38% and the limit is 33%, so the system stays silent. Its guess would have been wrong.
 
 ## Inputs
 - `runs/<task>/evidence/signals.parquet` from stage 04

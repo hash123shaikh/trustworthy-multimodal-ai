@@ -6,7 +6,7 @@
 
 Calibrates probabilities, builds conformal sets and estimates the risk that a prediction is wrong.
 
-> **A made-up patient, [Case 003](../../web/demo/cases/demo-3.json):** both diagnoses stay plausible, so the system does not choose between them.
+> **[Case 087](https://hash123shaikh.github.io/trustworthy-multimodal-ai/#/case/histology-087):** both diagnoses stay plausible, so the system does not choose between them.
 
 - **In:** predictions of the five models, evidence signals
 - **Out:** calibrated probability, set of plausible diagnoses, risk of error
