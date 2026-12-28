@@ -37,6 +37,9 @@ Their agreement is a signal for the risk of error; they are not put in the promp
 |---|---|
 | Do explanations follow their sources? | Yes, in 60 tested patients. Without literature, no literature claim was kept. With swapped literature, no original claim came back. |
 | Does RAG improve the decision to abstain? | **No measurable benefit.** See [RESULTS.md](../study/RESULTS.md). |
-| Does retrieval find the best papers? | **Not yet known.** This needs people to judge the results. The blinded sheets are ready but not filled in. |
+| Can the search find a known article? | Usually. Asked with its title, the right article comes first in 77% of 400 cases. Whole abstracts with a reranker reach 88% ([report](../results/known_item.md)). |
+| Can it tell when a search failed? | Partly: AUROC 0.74 (0.72 to 0.76). |
+| Does the claim checker catch false claims? | On 480 false or uncheckable claims with known answers, it let 4 through ([report](../results/claims.md)). |
+| Are the papers right for each patient? | **Not yet known.** This needs people to judge the results. The blinded sheets are ready but not filled in. |
 
 "Supported" means the source says it. It does not mean the source, or the prediction, is right.

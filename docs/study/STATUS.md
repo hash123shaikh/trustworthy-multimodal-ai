@@ -11,4 +11,5 @@ Left for people to do:
 1. Fill in `labelling/retrieval.csv` and `labelling/claims.csv` (guide: `labelling/README.md`), then
    `python experiments/04_evidence/labelling.py --config experiments/configs/histology.yaml --score`.
 2. Decide whether to extend with TCGA (more patients with CT, pathology text and genes) before writing a paper.
-3. Decide whether to test the method on a second cohort with a time-based outcome ([rules for the outcome](datasets.md#outcome)).
+3. Say whether the existing two-year-failure CNN and its patients may be used (points 13, 28 and 46 of [the blueprint](BLUEPRINT.md)).
+4. Decide whether to test the method on a second cohort with a time-based outcome ([rules for the outcome](datasets.md#outcome)).

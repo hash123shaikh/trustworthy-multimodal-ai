@@ -14,6 +14,7 @@ from tmai.pipeline import features_file, load_study, reading_texts
 
 def images(study, cfg, wait):
     import time
+
     from lighter_zoo import SegResEncoder
     model = SegResEncoder.from_pretrained("project-lighter/ct_fm_feature_extractor").cuda().eval()
     out, part = features_file(cfg, "image"), cfg.cache_dir / "image_parts"

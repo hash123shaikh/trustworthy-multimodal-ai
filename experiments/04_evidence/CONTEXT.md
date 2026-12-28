@@ -12,12 +12,16 @@ One job: find sources for each patient, write a cited explanation, and remove cl
 python experiments/04_evidence/evidence.py --config C
 python experiments/04_evidence/counterfactual.py --config C   # do explanations follow their sources?
 python experiments/04_evidence/retrieval_check.py --config C  # exploratory: search methods and their stability
+python experiments/04_evidence/known_item.py                 # exploratory: does the search find a known article?
+python experiments/04_evidence/passages.py --config C        # exploratory: passage length, number, reranker (after known_item.py)
+python experiments/04_evidence/claim_benchmark.py            # exploratory: is the claim checker right?
 python experiments/04_evidence/labelling.py --config C        # blinded sheets for people to check
 ```
 
 ## Outputs
 - `runs/<task>/evidence/`: explanations, removed claims, evidence signals
-- `docs/results/<task>/counterfactual.md`
+- `docs/results/<task>/counterfactual.md`, `retrieval.md`, `passages.md`
+- `docs/results/known_item.md`, `docs/results/claims.md`
 - `labelling/`: sheets for human raters
 
 ## Check

@@ -9,12 +9,13 @@ One job: compare abstaining on confidence alone with abstaining on confidence pl
 ## Run
 ```bash
 python experiments/05_abstention/selective.py --config C
-python experiments/05_abstention/uncertainty.py --config C   # exploratory; needs compare_fusion.py and retrieval_check.py first
+python experiments/05_abstention/uncertainty.py --config C   # exploratory; needs compare_fusion.py, retrieval_check.py and passages.py first
+python experiments/05_abstention/ladder.py --config C        # exploratory: baselines B1 to B8; needs cnn.py and compare_fusion.py first
 ```
 
 ## Outputs
 - `runs/<task>/selective/`
-- `docs/results/<task>/selective.md`
+- `docs/results/<task>/selective.md`, `uncertainty.md`, `ladder.md`
 
 ## Check
 The report states whether the main hypothesis was met, with its interval.

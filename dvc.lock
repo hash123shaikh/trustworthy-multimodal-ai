@@ -1,0 +1,704 @@
+schema: '2.0'
+stages:
+  fusion@histology:
+    cmd: python experiments/03_prediction/fusion.py --config 
+      experiments/configs/histology.yaml
+    deps:
+    - path: cache/image_467c12bdc2.parquet
+      hash: md5
+      md5: 07fce5fdcec61503ae31cf2b8003796b
+      size: 1896078
+    - path: cache/text.parquet
+      hash: md5
+      md5: 1b6fe7c05a1ef08735988c71ae95ba13
+      size: 1126894
+    - path: experiments/03_prediction/fusion.py
+      hash: md5
+      md5: c776685055224104f7e040a03f4ba6f9
+      size: 4605
+    - path: experiments/configs/histology.yaml
+      hash: md5
+      md5: 875ce29f2ad5f8ec58a50b636451d278
+      size: 16
+    - path: tmai/fusion/attention.py
+      hash: md5
+      md5: 3760326c73f55675b883eee68a8b63c4
+      size: 3715
+    outs:
+    - path: docs/results/histology/fusion.md
+      hash: md5
+      md5: 438716577b78747a63d81d73bf9b858f
+      size: 5035
+    - path: runs/histology/fusion/primary.parquet
+      hash: md5
+      md5: 9a396348f35ef716702b478a500cc970
+      size: 191885
+  fusion@egfr:
+    cmd: python experiments/03_prediction/fusion.py --config 
+      experiments/configs/egfr.yaml
+    deps:
+    - path: cache/image_467c12bdc2.parquet
+      hash: md5
+      md5: 07fce5fdcec61503ae31cf2b8003796b
+      size: 1896078
+    - path: cache/text.parquet
+      hash: md5
+      md5: 1b6fe7c05a1ef08735988c71ae95ba13
+      size: 1126894
+    - path: experiments/03_prediction/fusion.py
+      hash: md5
+      md5: c776685055224104f7e040a03f4ba6f9
+      size: 4605
+    - path: experiments/configs/egfr.yaml
+      hash: md5
+      md5: 3af7e900e009f66f89d5d7d2c40b90d4
+      size: 11
+    - path: tmai/fusion/attention.py
+      hash: md5
+      md5: 3760326c73f55675b883eee68a8b63c4
+      size: 3715
+    outs:
+    - path: docs/results/egfr/fusion.md
+      hash: md5
+      md5: 1690e9f42ad0e2cd6f964caf266c7715
+      size: 4131
+    - path: runs/egfr/fusion/primary.parquet
+      hash: md5
+      md5: 37c0c4510e8de0e1de291abd26f63596
+      size: 87201
+  encode_others:
+    cmd: python experiments/02_features/encode_others.py
+    deps:
+    - path: experiments/02_features/encode_others.py
+      hash: md5
+      md5: 9eca25b435b838231dbb9d28934e227e
+      size: 2003
+    - path: tmai/models/encoders.py
+      hash: md5
+      md5: 91e740d89ad2b75daeab652347783361
+      size: 3832
+    outs:
+    - path: cache/image_densenet121_467c12bdc2.parquet
+      hash: md5
+      md5: 891dc6261d9bdb278b8e7cdef2cb4dbe
+      size: 2673591
+    - path: cache/image_efficientnet_b0_467c12bdc2.parquet
+      hash: md5
+      md5: 51015ea3063ccd913bfc9b4ab401aa81
+      size: 3355814
+    - path: cache/image_r3d_18_467c12bdc2.parquet
+      hash: md5
+      md5: b8ec1ddfd91ffe2046d628dbf7b32975
+      size: 1274346
+    - path: cache/image_resnet50_467c12bdc2.parquet
+      hash: md5
+      md5: 907c045f4246dba2dfd262614be22f2f
+      size: 5307561
+    - path: cache/image_swin_t_467c12bdc2.parquet
+      hash: md5
+      md5: 56d5e34d84c34d9aa01d47ea9f43b6e4
+      size: 2017016
+    - path: cache/image_vit_b_16_467c12bdc2.parquet
+      hash: md5
+      md5: ef48c199456886a372c5cc407b7bb02d
+      size: 2017012
+    - path: cache/text_bert.parquet
+      hash: md5
+      md5: 553b6e42554ba7bdb00b44da45a95ea5
+      size: 1126868
+    - path: cache/text_bioclinicalbert.parquet
+      hash: md5
+      md5: d94685c63f72f863622800a02259f8af
+      size: 1126864
+    - path: cache/text_pubmedbert.parquet
+      hash: md5
+      md5: 297456e13d3da1a87cfb0634b994e0c9
+      size: 1126872
+  compare_encoders@histology:
+    cmd: python experiments/03_prediction/compare_encoders.py --config 
+      experiments/configs/histology.yaml
+    deps:
+    - path: cache/image_resnet50_467c12bdc2.parquet
+      hash: md5
+      md5: 907c045f4246dba2dfd262614be22f2f
+      size: 5307561
+    - path: cache/text_bert.parquet
+      hash: md5
+      md5: 553b6e42554ba7bdb00b44da45a95ea5
+      size: 1126868
+    - path: experiments/03_prediction/compare_encoders.py
+      hash: md5
+      md5: 8002c444b833c5687212f7744884b24c
+      size: 6377
+    - path: runs/histology/fusion/primary.parquet
+      hash: md5
+      md5: 9a396348f35ef716702b478a500cc970
+      size: 191885
+    outs:
+    - path: docs/results/histology/encoders.md
+      hash: md5
+      md5: cb0c88b72c7ee71ce2490539b7a4cf4b
+      size: 3889
+    - path: runs/histology/encoders/metrics.json
+      hash: md5
+      md5: 5fc8d62ca932f62a2b4b2c9ca6df9681
+      size: 9913
+  compare_encoders@egfr:
+    cmd: python experiments/03_prediction/compare_encoders.py --config 
+      experiments/configs/egfr.yaml
+    deps:
+    - path: cache/image_resnet50_467c12bdc2.parquet
+      hash: md5
+      md5: 907c045f4246dba2dfd262614be22f2f
+      size: 5307561
+    - path: cache/text_bert.parquet
+      hash: md5
+      md5: 553b6e42554ba7bdb00b44da45a95ea5
+      size: 1126868
+    - path: experiments/03_prediction/compare_encoders.py
+      hash: md5
+      md5: 8002c444b833c5687212f7744884b24c
+      size: 6377
+    - path: runs/egfr/fusion/primary.parquet
+      hash: md5
+      md5: 37c0c4510e8de0e1de291abd26f63596
+      size: 87201
+    outs:
+    - path: docs/results/egfr/encoders.md
+      hash: md5
+      md5: c86dbc849766b80534e4c0394906f6ac
+      size: 2704
+    - path: runs/egfr/encoders/metrics.json
+      hash: md5
+      md5: 56e7795543a329e97de853df2fb408ad
+      size: 6735
+  compare_fusion@histology:
+    cmd: python experiments/03_prediction/compare_fusion.py --config 
+      experiments/configs/histology.yaml
+    deps:
+    - path: runs/histology/fusion/primary.parquet
+      hash: md5
+      md5: 9a396348f35ef716702b478a500cc970
+      size: 191885
+    - path: tmai/fusion/variants.py
+      hash: md5
+      md5: 97abb28cec2e95f7c39bdd8dc278de9f
+      size: 4297
+    outs:
+    - path: docs/results/histology/fusion_methods.md
+      hash: md5
+      md5: a72edf432bd9c9b0a50c4ef611e0ec22
+      size: 2280
+    - path: runs/histology/comparison/patients.parquet
+      hash: md5
+      md5: e098e56089ccdff339dfbd22c8c0ab49
+      size: 481078
+  compare_fusion@egfr:
+    cmd: python experiments/03_prediction/compare_fusion.py --config 
+      experiments/configs/egfr.yaml
+    deps:
+    - path: runs/egfr/fusion/primary.parquet
+      hash: md5
+      md5: 37c0c4510e8de0e1de291abd26f63596
+      size: 87201
+    - path: tmai/fusion/variants.py
+      hash: md5
+      md5: 97abb28cec2e95f7c39bdd8dc278de9f
+      size: 4297
+    outs:
+    - path: docs/results/egfr/fusion_methods.md
+      hash: md5
+      md5: 49f34e10adc4f38c86cb6f3d109dc48d
+      size: 2069
+    - path: runs/egfr/comparison/patients.parquet
+      hash: md5
+      md5: 2ebb59efba8d340d3ca892e74cd0eec2
+      size: 210639
+  cnn@histology:
+    cmd: python experiments/03_prediction/cnn.py --config 
+      experiments/configs/histology.yaml
+    deps:
+    - path: experiments/03_prediction/cnn.py
+      hash: md5
+      md5: 390b805dd7d0456bceeb7d8ee9530765
+      size: 7796
+    - path: runs/histology/fusion/primary.parquet
+      hash: md5
+      md5: 9a396348f35ef716702b478a500cc970
+      size: 191885
+    - path: tmai/models/cnn.py
+      hash: md5
+      md5: 8be02f2f0adaac70509a85356fbb056f
+      size: 4048
+    outs:
+    - path: docs/results/histology/cnn.md
+      hash: md5
+      md5: 1e5a448dfb06a659e2a6d9eb52fa3737
+      size: 1523
+    - path: runs/histology/cnn/patients.parquet
+      hash: md5
+      md5: 4648212b3197003f6091f6eb97424898
+      size: 28120
+  cnn@egfr:
+    cmd: python experiments/03_prediction/cnn.py --config 
+      experiments/configs/egfr.yaml
+    deps:
+    - path: experiments/03_prediction/cnn.py
+      hash: md5
+      md5: 390b805dd7d0456bceeb7d8ee9530765
+      size: 7796
+    - path: runs/egfr/fusion/primary.parquet
+      hash: md5
+      md5: 37c0c4510e8de0e1de291abd26f63596
+      size: 87201
+    - path: tmai/models/cnn.py
+      hash: md5
+      md5: 8be02f2f0adaac70509a85356fbb056f
+      size: 4048
+    outs:
+    - path: docs/results/egfr/cnn.md
+      hash: md5
+      md5: a2e459c30b1bf32a9eeebb2ed7901e5e
+      size: 1468
+    - path: runs/egfr/cnn/patients.parquet
+      hash: md5
+      md5: c47e51b8b23301defc6e413f7044bbf9
+      size: 15034
+  attribution@histology:
+    cmd: python experiments/03_prediction/attribution.py --config 
+      experiments/configs/histology.yaml
+    deps:
+    - path: experiments/03_prediction/attribution.py
+      hash: md5
+      md5: 4c4425b253fe2a18626cf0aa0c512e44
+      size: 8357
+    - path: runs/histology/fusion/primary.parquet
+      hash: md5
+      md5: 9a396348f35ef716702b478a500cc970
+      size: 191885
+    - path: tmai/explainability/attribution.py
+      hash: md5
+      md5: 0fcd605b4b2acc393151710ed4375e91
+      size: 2006
+    outs:
+    - path: docs/results/histology/attribution.md
+      hash: md5
+      md5: 77d95e5e0bd06254e1e56f7dce2cb920
+      size: 1606
+    - path: runs/histology/attribution/data_types.parquet
+      hash: md5
+      md5: c2254ad9207d6a551172db0584836f36
+      size: 26105
+  attribution@egfr:
+    cmd: python experiments/03_prediction/attribution.py --config 
+      experiments/configs/egfr.yaml
+    deps:
+    - path: experiments/03_prediction/attribution.py
+      hash: md5
+      md5: 4c4425b253fe2a18626cf0aa0c512e44
+      size: 8357
+    - path: runs/egfr/fusion/primary.parquet
+      hash: md5
+      md5: 37c0c4510e8de0e1de291abd26f63596
+      size: 87201
+    - path: tmai/explainability/attribution.py
+      hash: md5
+      md5: 0fcd605b4b2acc393151710ed4375e91
+      size: 2006
+    outs:
+    - path: docs/results/egfr/attribution.md
+      hash: md5
+      md5: e4a984d55e8b6a95140e9e3f17052ace
+      size: 1485
+    - path: runs/egfr/attribution/data_types.parquet
+      hash: md5
+      md5: 395ca31e5f305f00601eaa243f1ff6d4
+      size: 15566
+  evidence@histology:
+    cmd: python experiments/04_evidence/evidence.py --config 
+      experiments/configs/histology.yaml
+    deps:
+    - path: experiments/04_evidence/evidence.py
+      hash: md5
+      md5: f1e4bade564c420259508d267c3b741c
+      size: 6225
+    - path: external/pubmed.jsonl
+      hash: md5
+      md5: 6e760596e5a236062973d10cebc42a2e
+      size: 4244875
+    - path: runs/histology/fusion/primary.parquet
+      hash: md5
+      md5: 9a396348f35ef716702b478a500cc970
+      size: 191885
+    - path: tmai/reasoning/verifier.py
+      hash: md5
+      md5: 0709873fc51ed4c7f66b4f3919be3d1a
+      size: 7663
+    outs:
+    - path: runs/histology/evidence/explanations.jsonl
+      hash: md5
+      md5: 488936a327cde87888b2bcf7fdc69b0a
+      size: 4772275
+    - path: runs/histology/evidence/signals.parquet
+      hash: md5
+      md5: f4c99da47a1c5090388e6486e5688a12
+      size: 58388
+  evidence@egfr:
+    cmd: python experiments/04_evidence/evidence.py --config 
+      experiments/configs/egfr.yaml
+    deps:
+    - path: experiments/04_evidence/evidence.py
+      hash: md5
+      md5: f1e4bade564c420259508d267c3b741c
+      size: 6225
+    - path: external/pubmed.jsonl
+      hash: md5
+      md5: 6e760596e5a236062973d10cebc42a2e
+      size: 4244875
+    - path: runs/egfr/fusion/primary.parquet
+      hash: md5
+      md5: 37c0c4510e8de0e1de291abd26f63596
+      size: 87201
+    - path: tmai/reasoning/verifier.py
+      hash: md5
+      md5: 0709873fc51ed4c7f66b4f3919be3d1a
+      size: 7663
+    outs:
+    - path: runs/egfr/evidence/explanations.jsonl
+      hash: md5
+      md5: dbd94f8f48aed0a048bffc883665c029
+      size: 2179032
+    - path: runs/egfr/evidence/signals.parquet
+      hash: md5
+      md5: 6d7dbe44b743f88cbef94924dac48ac4
+      size: 33352
+  retrieval_check@histology:
+    cmd: python experiments/04_evidence/retrieval_check.py --config 
+      experiments/configs/histology.yaml
+    deps:
+    - path: experiments/04_evidence/retrieval_check.py
+      hash: md5
+      md5: 38fafe8fc3bb909c80c428f37ed5b014
+      size: 4767
+    - path: external/pubmed.jsonl
+      hash: md5
+      md5: 6e760596e5a236062973d10cebc42a2e
+      size: 4244875
+    outs:
+    - path: docs/results/histology/retrieval.md
+      hash: md5
+      md5: 32ba84a3acf7d0b3a40d0a3b10501efb
+      size: 1249
+    - path: runs/histology/retrieval/patients.parquet
+      hash: md5
+      md5: c0cbb8db15aee7f4314040c7f3d787bb
+      size: 17776
+  retrieval_check@egfr:
+    cmd: python experiments/04_evidence/retrieval_check.py --config 
+      experiments/configs/egfr.yaml
+    deps:
+    - path: experiments/04_evidence/retrieval_check.py
+      hash: md5
+      md5: 38fafe8fc3bb909c80c428f37ed5b014
+      size: 4767
+    - path: external/pubmed.jsonl
+      hash: md5
+      md5: 6e760596e5a236062973d10cebc42a2e
+      size: 4244875
+    outs:
+    - path: docs/results/egfr/retrieval.md
+      hash: md5
+      md5: adcbb34710dc6620cf5a3a7bcb8e4da4
+      size: 1244
+    - path: runs/egfr/retrieval/patients.parquet
+      hash: md5
+      md5: e86b5231e878680cc972792bb499584c
+      size: 12371
+  known_item:
+    cmd: python experiments/04_evidence/known_item.py
+    deps:
+    - path: experiments/04_evidence/known_item.py
+      hash: md5
+      md5: c10699e94de3098d7e545802e0351bc0
+      size: 5863
+    - path: external/pubmed.jsonl
+      hash: md5
+      md5: 6e760596e5a236062973d10cebc42a2e
+      size: 4244875
+    - path: tmai/retrieval/corpus.py
+      hash: md5
+      md5: 358dcae4b8f8c511a746655fe69d3cba
+      size: 6340
+    - path: tmai/retrieval/reliability.py
+      hash: md5
+      md5: 5268bc209c91c0df26a12ef4550c39dc
+      size: 2469
+    - path: tmai/retrieval/rerank.py
+      hash: md5
+      md5: b42c0aa24c4eb34926e3f1cd063f8a96
+      size: 1804
+    outs:
+    - path: docs/results/known_item.md
+      hash: md5
+      md5: 087d387f8337d14ebc44071b5fbac795
+      size: 1951
+    - path: runs/known_item/reliability.joblib
+      hash: md5
+      md5: 41a387304bc4f2d9d7c743d6cd5fc4eb
+      size: 1980
+  passages@histology:
+    cmd: python experiments/04_evidence/passages.py --config 
+      experiments/configs/histology.yaml
+    deps:
+    - path: experiments/04_evidence/passages.py
+      hash: md5
+      md5: 15e5504568351d507b9acd8f1da27054
+      size: 6268
+    - path: external/pubmed.jsonl
+      hash: md5
+      md5: 6e760596e5a236062973d10cebc42a2e
+      size: 4244875
+    - path: runs/histology/evidence/signals.parquet
+      hash: md5
+      md5: f4c99da47a1c5090388e6486e5688a12
+      size: 58388
+    - path: runs/known_item/reliability.joblib
+      hash: md5
+      md5: 41a387304bc4f2d9d7c743d6cd5fc4eb
+      size: 1980
+    outs:
+    - path: docs/results/histology/passages.md
+      hash: md5
+      md5: 5380e780d853bdfe85bcce97d5cfd0c6
+      size: 2020
+    - path: runs/histology/passages/patients.parquet
+      hash: md5
+      md5: beebe047fedff5532e56a7ef349827c2
+      size: 16907
+  passages@egfr:
+    cmd: python experiments/04_evidence/passages.py --config 
+      experiments/configs/egfr.yaml
+    deps:
+    - path: experiments/04_evidence/passages.py
+      hash: md5
+      md5: 15e5504568351d507b9acd8f1da27054
+      size: 6268
+    - path: external/pubmed.jsonl
+      hash: md5
+      md5: 6e760596e5a236062973d10cebc42a2e
+      size: 4244875
+    - path: runs/egfr/evidence/signals.parquet
+      hash: md5
+      md5: 6d7dbe44b743f88cbef94924dac48ac4
+      size: 33352
+    - path: runs/known_item/reliability.joblib
+      hash: md5
+      md5: 41a387304bc4f2d9d7c743d6cd5fc4eb
+      size: 1980
+    outs:
+    - path: docs/results/egfr/passages.md
+      hash: md5
+      md5: 0d528a11605cb01a1dba9dc1d0c4f4db
+      size: 2023
+    - path: runs/egfr/passages/patients.parquet
+      hash: md5
+      md5: eedd50d823c507fc230ef7cd8d1c29bc
+      size: 10960
+  claim_benchmark:
+    cmd: python experiments/04_evidence/claim_benchmark.py
+    deps:
+    - path: experiments/04_evidence/claim_benchmark.py
+      hash: md5
+      md5: 72620095563da33072a6c8274a15029c
+      size: 5696
+    - path: external/pubmed.jsonl
+      hash: md5
+      md5: 6e760596e5a236062973d10cebc42a2e
+      size: 4244875
+    - path: runs/egfr/evidence/explanations.jsonl
+      hash: md5
+      md5: dbd94f8f48aed0a048bffc883665c029
+      size: 2179032
+    - path: runs/histology/evidence/explanations.jsonl
+      hash: md5
+      md5: 488936a327cde87888b2bcf7fdc69b0a
+      size: 4772275
+    - path: tmai/explainability/benchmark.py
+      hash: md5
+      md5: 4d76bb8325ab93d961210ad304279d23
+      size: 2522
+    outs:
+    - path: docs/results/claims.md
+      hash: md5
+      md5: 8921d4428bca4af10f9dd3b410dd493f
+      size: 3255
+    - path: runs/claim_benchmark/metrics.json
+      hash: md5
+      md5: f3bb2a62333fff97ee2c00d5ce28cec7
+      size: 4175
+  selective@histology:
+    cmd: python experiments/05_abstention/selective.py --config 
+      experiments/configs/histology.yaml
+    deps:
+    - path: experiments/05_abstention/selective.py
+      hash: md5
+      md5: 1ee46e9ba4f8821c0a07e4fc58b18442
+      size: 6074
+    - path: runs/histology/evidence/signals.parquet
+      hash: md5
+      md5: f4c99da47a1c5090388e6486e5688a12
+      size: 58388
+    outs:
+    - path: docs/results/histology/selective.md
+      hash: md5
+      md5: 4d46a62b5922d9bed0e3b01fd4b29d4b
+      size: 3522
+    - path: runs/histology/selective/scores.parquet
+      hash: md5
+      md5: a35d05811bfee8c093afb080c063f954
+      size: 92688
+  selective@egfr:
+    cmd: python experiments/05_abstention/selective.py --config 
+      experiments/configs/egfr.yaml
+    deps:
+    - path: experiments/05_abstention/selective.py
+      hash: md5
+      md5: 1ee46e9ba4f8821c0a07e4fc58b18442
+      size: 6074
+    - path: runs/egfr/evidence/signals.parquet
+      hash: md5
+      md5: 6d7dbe44b743f88cbef94924dac48ac4
+      size: 33352
+    outs:
+    - path: docs/results/egfr/selective.md
+      hash: md5
+      md5: a8c7914e9397925d0c4145e415bd5cd5
+      size: 3282
+    - path: runs/egfr/selective/scores.parquet
+      hash: md5
+      md5: b5064924cf466b7e5b77c84da939f113
+      size: 52492
+  uncertainty@histology:
+    cmd: python experiments/05_abstention/uncertainty.py --config 
+      experiments/configs/histology.yaml
+    deps:
+    - path: experiments/05_abstention/uncertainty.py
+      hash: md5
+      md5: f5bd9eb05e9f6e802e60ca4831123f4c
+      size: 5193
+    - path: runs/histology/comparison/patients.parquet
+      hash: md5
+      md5: e098e56089ccdff339dfbd22c8c0ab49
+      size: 481078
+    - path: runs/histology/evidence/signals.parquet
+      hash: md5
+      md5: f4c99da47a1c5090388e6486e5688a12
+      size: 58388
+    - path: runs/histology/passages/patients.parquet
+      hash: md5
+      md5: beebe047fedff5532e56a7ef349827c2
+      size: 16907
+    - path: runs/histology/retrieval/patients.parquet
+      hash: md5
+      md5: c0cbb8db15aee7f4314040c7f3d787bb
+      size: 17776
+    outs:
+    - path: docs/results/histology/uncertainty.md
+      hash: md5
+      md5: ae134f916422918416841b4fd650a537
+      size: 6160
+    - path: runs/histology/uncertainty/metrics.json
+      hash: md5
+      md5: 05def9768adc5ef5cb989f2224f9d47c
+      size: 16723
+  uncertainty@egfr:
+    cmd: python experiments/05_abstention/uncertainty.py --config 
+      experiments/configs/egfr.yaml
+    deps:
+    - path: experiments/05_abstention/uncertainty.py
+      hash: md5
+      md5: f5bd9eb05e9f6e802e60ca4831123f4c
+      size: 5193
+    - path: runs/egfr/comparison/patients.parquet
+      hash: md5
+      md5: 2ebb59efba8d340d3ca892e74cd0eec2
+      size: 210639
+    - path: runs/egfr/evidence/signals.parquet
+      hash: md5
+      md5: 6d7dbe44b743f88cbef94924dac48ac4
+      size: 33352
+    - path: runs/egfr/passages/patients.parquet
+      hash: md5
+      md5: eedd50d823c507fc230ef7cd8d1c29bc
+      size: 10960
+    - path: runs/egfr/retrieval/patients.parquet
+      hash: md5
+      md5: e86b5231e878680cc972792bb499584c
+      size: 12371
+    outs:
+    - path: docs/results/egfr/uncertainty.md
+      hash: md5
+      md5: 2ea1014b3ba374b06aaa5c15d7cddac7
+      size: 5618
+    - path: runs/egfr/uncertainty/metrics.json
+      hash: md5
+      md5: 4b6dd3f2eec15f9982088c8c82ebcbee
+      size: 14785
+  ladder@histology:
+    cmd: python experiments/05_abstention/ladder.py --config 
+      experiments/configs/histology.yaml
+    deps:
+    - path: experiments/05_abstention/ladder.py
+      hash: md5
+      md5: ae830be912fb1b7e8ccd026a30c170fb
+      size: 7180
+    - path: runs/histology/cnn/patients.parquet
+      hash: md5
+      md5: 4648212b3197003f6091f6eb97424898
+      size: 28120
+    - path: runs/histology/comparison/patients.parquet
+      hash: md5
+      md5: e098e56089ccdff339dfbd22c8c0ab49
+      size: 481078
+    - path: runs/histology/evidence/signals.parquet
+      hash: md5
+      md5: f4c99da47a1c5090388e6486e5688a12
+      size: 58388
+    outs:
+    - path: docs/results/histology/ladder.md
+      hash: md5
+      md5: 59470a7842fb2380fe678e38ab87e112
+      size: 2013
+    - path: runs/histology/ladder/metrics.json
+      hash: md5
+      md5: f6b0cca1b731fc1c3a90485f4ac7033d
+      size: 5000
+  ladder@egfr:
+    cmd: python experiments/05_abstention/ladder.py --config 
+      experiments/configs/egfr.yaml
+    deps:
+    - path: experiments/05_abstention/ladder.py
+      hash: md5
+      md5: ae830be912fb1b7e8ccd026a30c170fb
+      size: 7180
+    - path: runs/egfr/cnn/patients.parquet
+      hash: md5
+      md5: c47e51b8b23301defc6e413f7044bbf9
+      size: 15034
+    - path: runs/egfr/comparison/patients.parquet
+      hash: md5
+      md5: 2ebb59efba8d340d3ca892e74cd0eec2
+      size: 210639
+    - path: runs/egfr/evidence/signals.parquet
+      hash: md5
+      md5: 6d7dbe44b743f88cbef94924dac48ac4
+      size: 33352
+    outs:
+    - path: docs/results/egfr/ladder.md
+      hash: md5
+      md5: 836034556c4f9a159ced53af652daee6
+      size: 2008
+    - path: runs/egfr/ladder/metrics.json
+      hash: md5
+      md5: fb22169ef4d9ffce3e49f4d3bcda2ae7
+      size: 5001

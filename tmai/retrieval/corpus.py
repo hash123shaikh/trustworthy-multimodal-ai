@@ -91,7 +91,21 @@ def split_passages(text: str, sentences: int = 3, stride: int = 2) -> list[tuple
     return keep
 
 
-def load_passages(path: Path) -> list[Evidence]:
+_LABEL = re.compile(r"(?:^|(?<=\s))[A-Z][A-Z/&,\- ]{3,40}: ")
+
+
+def split_sections(text: str) -> list[tuple[int, int]]:
+    """One span per labelled part of the abstract (METHODS: ..., RESULTS: ...); the whole abstract if it has no labels."""
+    starts = sorted({0, *(m.start() for m in _LABEL.finditer(text))})
+    spans = [(a, len(text[:b].rstrip())) for a, b in zip(starts, [*starts[1:], len(text)])]
+    return [s for s in spans if s[1] > s[0]]
+
+
+SPLITS = {"1 sentence": lambda t: split_passages(t, 1, 1), "3 sentences": split_passages, "5 sentences": lambda t: split_passages(t, 5, 3),
+          "sections": split_sections, "whole abstract": lambda t: [(0, len(t))]}
+
+
+def load_passages(path: Path, split=split_passages) -> list[Evidence]:
     out = []
     for line in Path(path).read_text().splitlines():
         a = json.loads(line)
@@ -99,7 +113,7 @@ def load_passages(path: Path) -> list[Evidence]:
             raise ValueError(f"abstract {a['pmid']} changed after download")
         if a["same_patients"]:
             continue
-        for s, e in split_passages(a["abstract"]):
+        for s, e in split(a["abstract"]):
             out.append(Evidence(EvidenceKind.LITERATURE, a["abstract"][s:e],
                                 SourceRef(f"PMID:{a['pmid']}", f"abstract:{s}-{e}", a["sha256"]),
                                 {"title": a["title"], "journal": a["journal"], "year": a["year"]}))

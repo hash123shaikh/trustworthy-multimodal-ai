@@ -6,7 +6,6 @@ import threading
 import urllib.error
 import urllib.request
 from http.server import ThreadingHTTPServer
-from pathlib import Path
 
 import numpy as np
 import pytest
@@ -150,6 +149,7 @@ def test_same_as_the_streamlit_view():
 def test_diagram_images_match_the_shared_file():
     """GitHub images and the app draw the same file. Run scripts/draw_diagrams.py after a change."""
     import sys
+
     from tmai.config import ROOT
     sys.path.insert(0, str(ROOT / "scripts"))
     import draw_diagrams as d

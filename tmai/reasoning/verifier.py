@@ -115,3 +115,19 @@ class Verifier:
         if ent >= self.threshold:
             return Verdict("supported", "entailed by the source (automatic check)", ent)
         return Verdict("insufficient", "the source does not clearly say this", ent)
+
+
+LEVELS = ("supported", "partially supported", "contradicted", "unsupported", "not verifiable")
+_PARTS = re.compile(r"(?<=[a-z0-9)%])[.;]\s+|,?\s+(?:whereas|while|in addition)\s*,?\s+", re.I)
+
+
+def grade(nli: Nli, text: str, cited: Sequence[Evidence], threshold: float = 0.5) -> str:
+    """Five-level label for a literature claim. Every part of the claim is checked on its own, so one true half cannot carry a false one."""
+    if not cited or any(e.kind is not EvidenceKind.LITERATURE for e in cited) or re.search(r"\b(this|the) patient\b", text, re.I):
+        return "not verifiable"
+    parts = [p.strip(" .,;") for p in _PARTS.split(text) if len(p.split()) >= 3] or [text]
+    p = np.asarray(nli([(e.content, c) for c in parts for e in cited])).reshape(len(parts), len(cited), 3).max(1)
+    yes = p[:, 0] >= threshold
+    if ((p[:, 2] >= threshold) & (p[:, 2] > p[:, 0])).any():
+        return "contradicted"
+    return "supported" if yes.all() else "partially supported" if yes.any() else "unsupported"

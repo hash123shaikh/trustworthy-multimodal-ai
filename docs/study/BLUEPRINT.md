@@ -6,10 +6,10 @@ The blueprint is a research plan the project owner shared. This page shows what 
 |---|---|
 | Done | 15 |
 | Added in 0.4.0 | 19 |
-| Partly | 11 |
-| Needs a decision or people | 2 |
+| Added in 0.5.0 | 8 |
+| Needs a decision or people | 5 |
 
-Everything marked "Added in 0.4.0" that is an experiment was run **after** the main results were known. It is exploratory and does not change them.
+Everything marked "Added" that is an experiment was run **after** the main results were known. It is exploratory and does not change them.
 
 ## Research design
 
@@ -28,9 +28,9 @@ Everything marked "Added in 0.4.0" that is an experiment was run **after** the m
 | 6 | Dataset sources | Added in 0.4.0 | [Inventory](datasets.md), with sources used and not used. |
 | 7 | Which datasets go together | Added in 0.4.0 | [Who has which data](datasets.md). |
 | 8 | Data architecture | Added in 0.4.0 | [Five-step diagram](../architecture/system.md#data). |
-| 9 | Folder structure | Partly | Same parts, arranged by study stage instead: [AGENTS.md](../../AGENTS.md). No `notebooks/`: every result comes from a script. |
+| 9 | Folder structure | Added in 0.5.0 | One folder per study stage instead of one per file type. [Which blueprint folder is where](SETUP.md), and a [notebook](../../notebooks/results_tour.ipynb). |
 | 10 | Image preparation | Done | [Image audit](../results/histology/audit_images.md). No pathology slides in this study. |
-| 11 | Clinical text preparation | Partly | Readings are coded fields turned into sentences, so negation and dates are fixed by rule. No free clinical notes. |
+| 11 | Clinical text preparation | Added in 0.5.0 | [`notes.py`](../../tmai/data/notes.py): sections, masked identifiers, dates, negation, doubt and history, duplicates, places kept. Tested on invented notes only, because no cohort has free notes. The study itself uses coded readings. |
 | 12 | Genomic preparation | Done | Genes chosen and scaled on training patients only. Tested. |
 | 13 | Outcome and follow-up | Needs a decision or people | Diagnosis needs no follow-up. Your two-year failure cohort would: see [the rules](datasets.md#outcome). |
 | 14 | Governance and leakage | Added in 0.4.0 | [Leakage table](datasets.md#how-leakage-is-prevented) and [rules](../../.claude/rules/data-governance.md). |
@@ -39,7 +39,7 @@ Everything marked "Added in 0.4.0" that is an experiment was run **after** the m
 
 | # | Point | Status | Where, or why not |
 |---|---|---|---|
-| 15 | Encoders | Partly | CT-FM (3D), MedCPT and PCA, all frozen. ResNet, DenseNet, ViT, Swin and ClinicalBERT were not compared: with about 260 training patients, fine-tuning them would overfit. |
+| 15 | Encoders | Added in 0.5.0 | Six image and three text encoders against CT-FM and MedCPT, alone, inside the fusion and across hospitals: [histology](../results/histology/encoders.md), [EGFR](../results/egfr/encoders.md). A 3D CNN from scratch and a fine-tuned ResNet-18: [histology](../results/histology/cnn.md), [EGFR](../results/egfr/cnn.md). Genes use PCA; no gene Transformer, as the blueprint advises for a small cohort. |
 | 16 | Fusion methods | Added in 0.4.0 | Early, gated, cross-attention and contrastive: [histology](../results/histology/fusion_methods.md), [EGFR](../results/egfr/fusion_methods.md). Late: [fusion report](../results/histology/fusion.md). |
 
 ## Retrieval (RAG)
@@ -48,7 +48,7 @@ Everything marked "Added in 0.4.0" that is an experiment was run **after** the m
 |---|---|---|---|
 | 17 | Why RAG | Done | [RAG architecture](../architecture/rag.md). |
 | 18 | Two retrieval systems | Done | Papers, and similar patients. Kept separate. |
-| 19 | RAG in eight steps | Partly | All eight steps, [drawn and explained](../architecture/rag.md). Passages are three sentences, not 300 to 500 tokens, because the sources are abstracts. The entailment model does the ranking, instead of a separate reranker. |
+| 19 | RAG in eight steps | Added in 0.5.0 | All eight steps, [drawn and explained](../architecture/rag.md). Sentences, sections and whole abstracts (about 300 to 500 tokens) and a cross-encoder reranker: [finding a known article](../results/known_item.md). Abstracts only, no full text. |
 
 ## Uncertainty
 
@@ -56,7 +56,7 @@ Everything marked "Added in 0.4.0" that is an experiment was run **after** the m
 |---|---|---|---|
 | 20 | Four types of uncertainty | Added in 0.4.0 | Predictive, retrieval, unfamiliar patient, missing data. [Diagram](../architecture/system.md#uncertainty). |
 | 21 | Uncertainty techniques | Added in 0.4.0 | Ensembles, Monte Carlo dropout, entropy, temperature, isotonic, conformal sets and Mahalanobis distance. |
-| 22 | Retrieval uncertainty | Partly | Similarity, gap, contradiction, stability after rewording: [report](../results/histology/retrieval.md). Journal variety is described, not used. Paper age is not scored. |
+| 22 | Retrieval uncertainty | Added in 0.5.0 | All eight features except the check that a paper is older than the prediction: scan dates are not real in public data, so paper age is used. A [learned reliability score](../results/known_item.md) is added to [the uncertainty models](../results/histology/uncertainty.md) (M6, M7). |
 | 23 | Joint framework | Added in 0.4.0 | Model M5 in [the uncertainty report](../results/histology/uncertainty.md). |
 
 ## Trust
@@ -64,18 +64,18 @@ Everything marked "Added in 0.4.0" that is an experiment was run **after** the m
 | # | Point | Status | Where, or why not |
 |---|---|---|---|
 | 24 | Six trust dimensions | Added in 0.4.0 | [Table below](#trust-measured). |
-| 25 | Hallucination detection | Partly | Claims are kept or removed, with the reason. The five-level human benchmark waits for people to fill in the blinded sheets. |
+| 25 | Hallucination detection | Needs a decision or people | Five-level grading and a [600-claim benchmark with known answers](../results/claims.md) are done, with citation and prediction checks. **People still have to rate the blinded sheets.** |
 | 26 | Abstention | Done | Answer, cautious answer or abstain, always with reasons. |
-| 27 | Explainability | Partly | Sources per claim, evidence removal tests, attention weights and single-type models. No Grad-CAM or SHAP: the CT signal is too weak for a heat map to mean much. |
+| 27 | Explainability | Added in 0.5.0 | Grad-CAM checked against tumour outlines ([CNN report](../results/histology/cnn.md)), exact Shapley values per data type and variable ([histology](../results/histology/attribution.md), [EGFR](../results/egfr/attribution.md)), source per claim, evidence removal. |
 
 ## Evaluation
 
 | # | Point | Status | Where, or why not |
 |---|---|---|---|
-| 28 | Baselines B1 to B8 | Partly | Logistic regression, boosted trees, single types, fusion, genes, retrieval, uncertainty. Your existing CNN is not included: it uses other patients and another outcome. |
+| 28 | Baselines B1 to B8 | Needs a decision or people | All eight steps on the same patients: [histology](../results/histology/ladder.md), [EGFR](../results/egfr/ladder.md). B4 is a CNN trained for this study. **Your own CNN is not included:** it needs your code and patients. |
 | 29 | Metrics | Added in 0.4.0 | Sensitivity, specificity, PPV, NPV, F1, calibration slope and intercept, error-detection AUROC and AUPRC, risk at coverage. Precision@k and MRR are coded, but need human labels. |
 | 30 | Rare cases | Done | Rare and common patients reported separately, with patient counts. |
-| 31 | Ablations A1 to A10 | Partly | Data types, fusion, retrieval, search method, uncertainty, claim checks, hospital weighting and abstention. Passage length and number were not varied. |
+| 31 | Ablations A1 to A10 | Added in 0.5.0 | [Table below](#ablations). |
 | 32 | Statistical tests | Added in 0.4.0 | Paired bootstrap and McNemar. DeLong and decision curves are coded and tested but not reported; a decision curve needs a treatment decision. |
 | 33 | External validation | Done | Lung3, run once. [TRIPOD+AI items](REPORTING.md). |
 
@@ -89,7 +89,7 @@ Everything marked "Added in 0.4.0" that is an experiment was run **after** the m
 | 37 | Claude Code configuration | Added in 0.4.0 | Agents, five rule files and `.claude/settings.json`, which blocks the closed external test. |
 | 38 | Milestones | Added in 0.4.0 | [Roadmap and status](STATUS.md). |
 | 39 | Phase gates | Added in 0.4.0 | [Roadmap and status](STATUS.md). |
-| 40 | Compute and software | Partly | PyTorch, FAISS, Transformers, scikit-learn and MLflow on one 16 GB GPU. No Docker or DVC: checksums are stored in each run. |
+| 40 | Compute and software | Added in 0.5.0 | [Computer and software](SETUP.md). Docker image tested without a GPU or patient data; DVC tracks the order of steps with checksums only. |
 
 ## Papers and the key experiment
 
@@ -105,8 +105,24 @@ Everything marked "Added in 0.4.0" that is an experiment was run **after** the m
 | # | Point | Status | Where, or why not |
 |---|---|---|---|
 | 45 | Five things not to compromise | Done | The language model never predicts. Test patients are never in the search. Explanation is not trust. More than AUROC is reported. Follow-up rules wait for your cohort. |
-| 46 | Order of work | Partly | Followed, except the first step: reproducing your existing CNN on your own cohort. |
+| 46 | Order of work | Needs a decision or people | Followed, except the first step: reproducing your existing CNN on your own cohort. |
 | 47 | Reference resources | Done | [Related work](literature.md). |
+
+## Ablations
+
+| | Comparison | Where |
+|---|---|---|
+| A1 | image only or multimodal | [ladder](../results/histology/ladder.md), [fusion](../results/histology/fusion.md) |
+| A2 | early, late or gated fusion | [fusion methods](../results/histology/fusion_methods.md) |
+| A3 | without or with retrieval | ladder, B7 against B6 |
+| A4 | meaning, keyword or hybrid search | [known articles](../results/known_item.md) |
+| A5 | without or with a reranker | [known articles](../results/known_item.md), [passages](../results/histology/passages.md) |
+| A6 | without or with uncertainty | [uncertainty](../results/histology/uncertainty.md), M1 to M7 |
+| A7 | prediction uncertainty or joint | uncertainty, M4 against M2 |
+| A8 | without or with citation checks | [claims](../results/claims.md) |
+| A9 | without or with balancing weights | [fusion](../results/histology/fusion.md) |
+| A10 | without or with abstention | ladder, error by share answered |
+| | number of passages, passage length, abstention limit | passages, ladder |
 
 ## Trust, measured
 

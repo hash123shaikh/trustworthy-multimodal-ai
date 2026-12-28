@@ -12,8 +12,11 @@
 | [study/RESULTS.md](study/RESULTS.md) | all results and their limits |
 | [study/literature.md](study/literature.md) | related work |
 | [study/STATUS.md](study/STATUS.md) | roadmap, and what is left to do |
+| [study/SETUP.md](study/SETUP.md) | folders, computer, Docker, DVC, clinical notes |
 | [study/REPORTING.md](study/REPORTING.md) | reporting checklist (TRIPOD+AI topics) |
 | [study/HANDOVER.md](study/HANDOVER.md) | report to fill in after a task |
 | [study/COMMIT_IDS.md](study/COMMIT_IDS.md) | old and new commit ids |
+| [results/known_item.md](results/known_item.md) | can the search find a known article? |
+| [results/claims.md](results/claims.md) | is the claim checker right? |
 | `results/<task>/` | reports written by the experiment stages |
 | `archive/` | finished plans |

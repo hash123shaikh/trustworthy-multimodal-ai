@@ -9,7 +9,7 @@ import torch
 
 from tmai.config import load_config
 from tmai.data.images import cached_ct
-from tmai.pipeline import class_name, features_file, load_study
+from tmai.pipeline import class_name, load_study
 from tmai.reasoning.explain import explain, verify_all
 from tmai.reasoning.models import Entailment, VisionLanguage, ct_montage
 from tmai.reasoning.prompt import ParseError, build_prompt, parse_claims

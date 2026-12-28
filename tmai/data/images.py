@@ -114,8 +114,14 @@ def preprocess_ct(path: Path, cfg: ImageConfig, info: dict | None = None) -> tor
     crop = tuple(slice(max(0, b.start * k - p), min(n, b.stop * k + p))
                  for b, k, p, n in zip(box, scale, pad, x.shape[1:]))
     if info is not None:
-        info.update(crop=used, shape=[c.stop - c.start for c in crop])
+        info.update(crop=used, shape=[c.stop - c.start for c in crop], box=crop)
     return ((x[(slice(None), *crop)] - cfg.hu_min) / (cfg.hu_max - cfg.hu_min)).clamp(0, 1).contiguous()
+
+
+def crop_mask(mask: Path, box: tuple[slice, ...], cfg: ImageConfig) -> torch.Tensor:
+    """A tumour outline on the grid of the prepared CT; `box` comes from preprocess_ct. Values are tumour shares in [0, 1]."""
+    raw, spacing = _load(Path(mask))
+    return _resample((raw > 0.5).float(), spacing, cfg.spacing_mm)[(slice(None), *box)].contiguous()
 
 
 def cache_path(key: str, cfg: ImageConfig, cache: Path) -> Path:

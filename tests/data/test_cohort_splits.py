@@ -2,7 +2,6 @@ import numpy as np
 import pandas as pd
 import pytest
 import torch
-from conftest import make_clinical
 
 from tmai.config import DataConfig
 from tmai.data.audit import FORBIDDEN, audit, find_near_duplicates, thumbnail

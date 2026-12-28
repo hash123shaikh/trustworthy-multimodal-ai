@@ -230,3 +230,4 @@ thead th { color: var(--soft); border: 0; }
   .crumb .step { margin-left: 0; width: 100%; } .crumb .step > * { flex: 1; text-align: center; }
 }
 @media (prefers-reduced-motion: no-preference) { .dots circle, .dots path { transition: opacity .2s; } .lit { transition: background .25s; } }
+.gap { margin: 2rem 0 .4rem; } .steps h4 { margin: 1.2rem 0 .3rem; font-size: 1rem; }

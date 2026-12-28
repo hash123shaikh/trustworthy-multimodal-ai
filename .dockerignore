@@ -1,0 +1,20 @@
+# Only what is listed after "!" can enter the image. Patient data, results and model files stay outside.
+*
+!tmai
+!experiments
+!scripts
+!tests
+!web
+!docs
+!notebooks
+!pyproject.toml
+!README.md
+!AGENTS.md
+!CLAUDE.md
+!LICENSE
+!Dockerfile
+!.dockerignore
+!dvc.yaml
+!.claude
+!requirements
+**/__pycache__

@@ -137,3 +137,9 @@ def precision_at_k(ranked: Sequence[str], relevant: set[str], k: int) -> float:
 
 def reciprocal_rank(ranked: Sequence[str], relevant: set[str]) -> float:
     return next((1 / i for i, d in enumerate(ranked, 1) if d in relevant), 0.0)
+
+
+def auroc_within(y, p, group) -> float:
+    """Mean of the AUROCs inside each hospital, so knowing the hospital does not help."""
+    y, p, group = map(np.asarray, (y, p, group))
+    return float(np.mean([auroc(y[group == g], p[group == g]) for g in np.unique(group)])) if len(y) else NAN

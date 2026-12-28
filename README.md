@@ -7,7 +7,7 @@ Shows the evidence for each generated claim, estimates its own risk of error, an
 
 Research software. Not for clinical use.
 
-**[Open the live demo](https://hash123shaikh.github.io/trustworthy-multimodal-ai/)** (made-up patients, real study results). Version 0.4.0.
+**[Open the live demo](https://hash123shaikh.github.io/trustworthy-multimodal-ai/)** (made-up patients, real study results). Version 0.5.0.
 
 ![Overview page: drag a slider to see how many patients are answered correctly, answered wrongly, or not answered](docs/images/overview.png)
 ![Case page for a made-up patient: decision, synthetic CT drawing and explanation with citations](docs/images/case.png)
@@ -21,6 +21,8 @@ Research software. Not for clinical use.
 | EGFR, exploratory | 172 | +0.075 (worse) | 0.023 to 0.129 |
 
 Later, exploratory comparisons agree: adding retrieval uncertainty to model uncertainty did not clearly help to spot wrong predictions, and no other fusion method was clearly better.
+A third set compares encoders, trained CNNs, passage lengths, a reranker and heat maps. The full system beats simple models for cancer type, but not for EGFR, where clinical data alone do as well.
+Longer passages and reranking look promising for cancer type and need a test on new patients.
 Errors on the rarer diagnosis are the weak point: model confidence does not reveal them.
 
 All results and their limits: [docs/study/RESULTS.md](docs/study/RESULTS.md). Claim support is an automatic check, not yet human-validated.
@@ -63,8 +65,10 @@ tmai/                   the library: data, models, fusion, uncertainty, retrieva
                         reasoning, explainability, evaluation, app
 web/                    the case explorer, with made-up demo patients
 docs/                   architecture/, study/, results/
+notebooks/              a tour of the public results
 tests/                  data, prediction, evidence, evaluation, pipeline, app
 requirements/           pinned packages
+Dockerfile, dvc.yaml    same environment elsewhere; order of the steps
 .claude/                agent roles and rules for continuing the work
 ```
 
@@ -96,6 +100,7 @@ Open http://127.0.0.1:8600. The server only accepts connections from the same co
 | Command | Checks | Needs |
 |---|---|---|
 | `python -m pytest` | splits and leakage, metrics, demo files and web server, fusion with missing data, claim checker, external-test logic | nothing: synthetic data |
+| `docker build -t tmai . && docker run --rm tmai` | the same tests in a clean environment | Docker |
 | `python -m tmai.smoke` | GPU, model quantisation, search | GPU |
 | `python -m pytest -m realdata` | patient counts, saved runs, interface | datasets and finished runs |
 
@@ -108,6 +113,7 @@ The code expects the scans already converted to NIfTI with one clinical table; t
 ## Run the study
 
 Follow the seven stages in [experiments/CONTEXT.md](experiments/CONTEXT.md). Stage 06 is a locked test that has already been run once.
+`dvc status` shows which results are out of date ([how](docs/study/SETUP.md)).
 `streamlit run tmai/app/main.py --server.address 127.0.0.1` opens a simple audit view of saved runs.
 
 ## Licence

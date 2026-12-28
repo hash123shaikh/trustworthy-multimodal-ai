@@ -10,6 +10,7 @@ Predicts lung cancer type from CT, readings, RNA and clinical data, explains it 
 | [`docs/`](docs/README.md) | architecture, protocol, results |
 | `tests/` | same topics as the code; synthetic data unless marked `realdata` |
 | `requirements/` | pinned packages |
+| `notebooks/` | a tour of the public results |
 | `scripts/` | download helper, diagram images |
 | [`.claude/`](docs/architecture/agents.md) | agent roles and rules |
 
@@ -20,6 +21,7 @@ Predicts lung cancer type from CT, readings, RNA and clinical data, explains it 
 | run or change a stage | [`experiments/CONTEXT.md`](experiments/CONTEXT.md), then that stage's `CONTEXT.md` |
 | understand retrieval (RAG) | [`docs/architecture/rag.md`](docs/architecture/rag.md) |
 | understand the whole system | [`docs/architecture/system.md`](docs/architecture/system.md) |
+| set up Docker or DVC | [`docs/study/SETUP.md`](docs/study/SETUP.md) |
 | quote a result | [`docs/study/RESULTS.md`](docs/study/RESULTS.md) |
 | change the app | `web/app.js`, then run `tests/app/` |
 | change a diagram | `web/diagrams.json`, then run `python scripts/draw_diagrams.py` |

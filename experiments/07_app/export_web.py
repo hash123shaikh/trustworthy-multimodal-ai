@@ -11,8 +11,8 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-
 from demo_cases import CASES, LIT, THRESHOLD
+
 from tmai.config import ROOT, DataConfig, ImageConfig
 from tmai.data.cohort import LABEL_NAMES
 from tmai.evaluation.metrics import risk_coverage
@@ -123,7 +123,7 @@ def export_real(out: Path) -> None:
 # ---------- group totals: safe to publish ----------
 def study() -> dict:
     """Group totals only. Curves are given at 5% steps, never per patient."""
-    out = {"curves": {}, "main": [], "auroc": [], "abstention": [], "conformal": [], "fusion": [], "uncertainty": []}
+    out = {"curves": {}, "main": [], "auroc": [], "abstention": [], "conformal": [], "fusion": [], "uncertainty": [], "encoders": [], "passages": [], "steps": []}
     for task, label in (("histology", "Cancer type, development"), ("egfr", "EGFR mutation, exploratory")):
         base = ROOT / "runs" / task
         df, m = pd.read_parquet(base / "selective" / "scores.parquet"), json.loads((base / "selective" / "metrics.json").read_text())
@@ -136,13 +136,22 @@ def study() -> dict:
             points.append(row)
         out["curves"][task] = {"n": len(df), "points": points}
         out["main"].append({"label": label, **{k: num(v) for k, v in m["primary"]["AURC"].items()}})
-        later = {n: json.loads((base / n / "metrics.json").read_text()) for n in ("comparison", "uncertainty")}  # exploratory
+        later = {n: json.loads((base / n / "metrics.json").read_text()) for n in ("comparison", "uncertainty", "encoders", "passages", "ladder")}  # exploratory
         for r in later["comparison"]["fusion"]:
             if r["model"] in ("early", "gated", "cross-attention", "contrastive"):
                 out["fusion"].append({"task": task, "method": r["model"], "n": len(df), "estimate": num(r["difference"]), "low": num(r["diff low"]), "high": num(r["diff high"])})
         for r in later["uncertainty"]["differences"]:
             if r["comparison"] == "M4 minus M2" and r["measure"].startswith("error AUROC"):
                 out["uncertainty"].append({"task": task, "group": r["group"], **{k: num(r[k]) for k in ("n", "estimate", "low", "high")}})
+        for r in later["encoders"]["image_fusion"] + later["encoders"]["text_fusion"]:
+            if "registered" not in r["encoder"]:
+                out["encoders"].append({"task": task, "method": r["encoder"], "n": r["patients"], "estimate": num(r["difference"]), "low": num(r["diff low"]), "high": num(r["diff high"])})
+        for r in later["passages"]["settings"][1:]:
+            name = f"{r['passages']}, best {r['number']}" + (", reranked" if r["reranker"] == "yes" else "")
+            out["passages"].append({"task": task, "method": name, "n": len(df), "estimate": num(r["difference"]), "low": num(r["diff low"]), "high": num(r["diff high"])})
+        for r in later["ladder"]["steps"]:
+            if "comparator" not in r["step"]:
+                out["steps"].append({"task": task, "step": r["step"], "auroc": num(r["AUROC within hospitals"]), "low": num(r["low"]), "high": num(r["high"]), "error": num(r["error, 80% answered"])})
         f = json.loads((base / "fusion" / "metrics.json").read_text())["attention fusion"]
         for r in f:
             if r["group"].startswith("cohort="):

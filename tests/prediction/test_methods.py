@@ -107,7 +107,7 @@ def test_uncertainty_models_find_errors_only_from_their_own_signals():
     sys.path.insert(0, str(ROOT / "experiments" / "05_abstention"))
     import uncertainty as U
     rng, n = np.random.default_rng(0), 600
-    d = pd.DataFrame({c: rng.normal(size=n) for c in U.MODELS["M5 all + shift + missing data"]})
+    d = pd.DataFrame({c: rng.normal(size=n) for c in {x for v in U.MODELS.values() for x in v}})
     d = d.assign(key=[f"{i:04d}" for i in range(n)], fold=np.arange(n) % 2, set=np.where(np.arange(n) % 4 < 2, "calib", "test"))
     d["error"] = (d.case_similarity + rng.normal(size=n) * .5 < -0.7).astype(float)
     t = U.score(d)

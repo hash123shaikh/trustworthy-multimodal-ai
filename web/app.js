@@ -191,10 +191,13 @@ async function detail(id) {
 
 /* ---------- results ---------- */
 const sign = v => v.toFixed(3).replace("-", "−");
-const table = (head, body) => h("details", { class: "small" }, h("summary", {}, "Show the numbers"), h("div", { class: "scroll" }, h("table", {}, h("thead", {}, h("tr", {}, head.map(x => h("th", { scope: "col" }, x)))), h("tbody", {}, body.map(r => h("tr", {}, r.map(x => h("td", {}, x))))))));
+const grid = (head, body) => h("div", { class: "scroll" }, h("table", {}, h("thead", {}, h("tr", {}, head.map(x => h("th", { scope: "col" }, x)))), h("tbody", {}, body.map(r => h("tr", {}, r.map(x => h("td", {}, x)))))));
+const table = (head, body) => h("details", { class: "small" }, h("summary", {}, "Show the numbers"), grid(head, body));
 const panel = (wide, title, note, ...kids) => h("section", { class: `panel ${wide ? "wide" : ""}` }, h("h2", {}, title), h("p", { class: "soft" }, note), ...kids);
+const QUESTION = { histology: "Cancer type", egfr: "EGFR mutation" };
 function later(title, note, data, name, span, ticks) {
-  const label = m => `${m.task === "egfr" ? "EGFR" : "Cancer type"}, ${name(m).toLowerCase()}`;
+  const one = data.every(m => m.task === data[0].task);  // the title already names the question
+  const label = m => one ? name(m) : `${m.task === "egfr" ? "EGFR" : "Cancer type"}, ${name(m)}`;
   return panel(false, title, note, sized(h("div"), w => rows(w, { label: `${title} Differences with 95% intervals`, min: -span, max: span, ref: 0, ticks, format: v => Math.abs(v) < .005 ? "0" : v.toFixed(2).replace("-", "−"), note: "Worse  |  Better",
     items: data.map(m => ({ name: label(m), ...m, tip: `${label(m)}, ${m.n} patients\n${sign(m.estimate)} (${sign(m.low)} to ${sign(m.high)})` })) })), table(["Comparison", "Patients", "Change", "95% interval"], data.map(m => [label(m), m.n, sign(m.estimate), `${sign(m.low)} to ${sign(m.high)}`])));
 }
@@ -218,8 +221,12 @@ function results() {
         items: study.conformal.map(m => ({ name: `${m.hospital}, ${m.class}`, estimate: m.coverage, tip: `${m.hospital}, ${m.class}\n${pct(m.coverage)}, target 90%` })) }), table(["Hospital", "Diagnosis", "Coverage"], study.conformal.map(m => [m.hospital, m.class, pct(m.coverage)])))),
     h("section", { class: "block" }, h("h2", {}, "Checked later, after the main result was known"), h("p", { class: "lead" }, "These comparisons are exploratory. They can suggest what to test next on new patients, but they cannot prove anything."),
       h("div", { class: "charts" },
-        later("Can evidence help spot wrong predictions?", "Change in how well wrong predictions are spotted (error AUROC) when retrieval signals are added to model uncertainty. Right of zero means it helped. For rare EGFR patients it rose only from below chance to chance level.", study.uncertainty, m => cap(m.group), .35, [-.3, 0, .3]),
-        later("Do other ways of combining data predict better?", "Change in AUROC within hospitals, compared with the attention model used in the study. Right of zero means better.", study.fusion, m => cap(m.method), .06, [-.05, 0, .05]))),
+        later("Can evidence help spot wrong predictions?", "Change in how well wrong predictions are spotted (error AUROC) when retrieval signals are added to model uncertainty. Right of zero means it helped. For rare EGFR patients it rose only from below chance to chance level.", study.uncertainty, m => m.group, .35, [-.3, 0, .3]),
+        later("Do other ways of combining data predict better?", "Change in AUROC within hospitals, compared with the attention model used in the study. Right of zero means better.", study.fusion, m => m.method, .06, [-.05, 0, .05]),
+        ["histology", "egfr"].map(t => later(`Would another encoder do better? ${QUESTION[t]}`, "Change in AUROC within hospitals when CT-FM or MedCPT is exchanged inside the same model. Right of zero means better.", study.encoders.filter(m => m.task === t), m => m.method, .16, [-.1, 0, .1])),
+        ["histology", "egfr"].map(t => later(`Do longer passages or a second ranking help? ${QUESTION[t]}`, "Change in how well the retrieved papers point to the true diagnosis (AUROC), compared with 3 sentences and the best 8 passages. Right of zero means better.", study.passages.filter(m => m.task === t), m => m.method, .16, [-.1, 0, .1]))),
+      h("h3", { class: "gap" }, "From the simplest model to the full system"), h("p", { class: "soft" }, "The same patients at every step. AUROC within hospitals: 0.5 is guessing. Error: wrong answers when the system answers the 80% it is surest about."),
+      ...["histology", "egfr"].map(t => h("div", { class: "steps" }, h("h4", {}, QUESTION[t]), grid(["Step", "AUROC (95% interval)", "Error at 80% answered"], study.steps.filter(m => m.task === t).map(m => [m.step, `${m.auroc.toFixed(2)} (${m.low.toFixed(2)} to ${m.high.toFixed(2)})`, pct(m.error)]))))),
     h("section", { class: "block" }, h("h2", {}, "What these results cannot tell you"), h("ul", { class: "limits" }, [
       "The claim checker is automatic. People have not yet verified its decisions.", "“Supported” means the source says it. The source can still be wrong, and so can the prediction.",
       "Each abstention method was tuned on about 66 patients, so a small benefit could have been missed.", "The external hospital has 78 patients and no RNA, radiologist readings or age.", "Intervals treat the trained models as fixed, so they are somewhat too narrow."].map(x => h("li", {}, x)))))];

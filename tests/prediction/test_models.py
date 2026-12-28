@@ -13,7 +13,7 @@ from tmai.fusion.attention import AttentionFusion, ensemble_logits, train_fusion
 from tmai.fusion.late import late_fusion
 from tmai.models.baselines import design_hospital, design_modality, out_of_fold, patient_mean
 from tmai.models.tabular import FoldFeatures, RawFeatures, balance_weights
-from tmai.types import MODALITIES, Modality
+from tmai.types import Modality
 from tmai.uncertainty.calibration import ClassConditionalConformal, Temperature, sigmoid
 from tmai.uncertainty.selectors import SELECTORS, Selector
 

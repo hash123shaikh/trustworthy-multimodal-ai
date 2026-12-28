@@ -1,7 +1,8 @@
-import tmai  # noqa: F401  (sets thread limits before torch loads)
 import numpy as np
 import pandas as pd
 import pytest
+
+import tmai  # noqa: F401  (sets thread limits before torch loads)
 
 COLS = ["patient_id", "dataset", "site", "age", "sex", "histology", "t_stage", "n_stage", "stage_type", "treatment",
         "egfr", "kras", "smoking_status", "pack_years", "has_ct", "ct_path", "os_days", "recurrence"]

@@ -17,7 +17,7 @@ from tmai.fusion.attention import dropout_logits, ensemble_logits, train_fusion
 from tmai.fusion.variants import FUSIONS
 from tmai.models.baselines import fit_logistic
 from tmai.models.tabular import FoldFeatures, balance_weights
-from tmai.pipeline import SEEDS, _batch, add_audit, load_study
+from tmai.pipeline import SEEDS, _batch, load_study
 from tmai.retrieval.cases import CaseIndex
 from tmai.runs import start_run
 from tmai.types import Modality
@@ -62,11 +62,6 @@ def job(args):
     return fold_scores(s, s.folds[i])
 
 
-def within(y, p, cohort) -> float:
-    """Mean of the AUROCs inside each hospital, so knowing the hospital does not help."""
-    return float(np.mean([M.auroc(y[cohort == c], p[cohort == c]) for c in np.unique(cohort)]))
-
-
 if __name__ == "__main__":
     a = argparse.ArgumentParser()
     a.add_argument("--config", type=Path, required=True)
@@ -88,8 +83,8 @@ if __name__ == "__main__":
     ref, rows = te["p:attention"].to_numpy(), []
     for c in (x for x in names if x.startswith("p:")):
         p = te[c].to_numpy()
-        own = bootstrap_ci(lambda i: within(y[i], p[i], co[i]), len(y), 1000)
-        diff = bootstrap_ci(lambda i: within(y[i], p[i], co[i]) - within(y[i], ref[i], co[i]), len(y), 1000)
+        own = bootstrap_ci(lambda i: M.auroc_within(y[i], p[i], co[i]), len(y), 1000)
+        diff = bootstrap_ci(lambda i: M.auroc_within(y[i], p[i], co[i]) - M.auroc_within(y[i], ref[i], co[i]), len(y), 1000)
         rows.append({"model": c[2:] + (" (registered)" if c == "p:attention" else ""), "AUROC within hospitals": own["estimate"], "low": own["low"], "high": own["high"],
                      "difference": diff["estimate"], "diff low": diff["low"], "diff high": diff["high"], "brier": M.brier(y, p),
                      **M.at_threshold(y, p), "McNemar p": mcnemar((p >= 0.5) != y, (ref >= 0.5) != y)["p"]})

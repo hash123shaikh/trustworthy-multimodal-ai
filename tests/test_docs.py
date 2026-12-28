@@ -41,3 +41,15 @@ def test_imports_between_stages_are_declared():
             text = p.read_text()
             for name in re.findall(r"^\s*(?:from|import) (\w+)", text, re.M):
                 assert home.get(name, s.name) == s.name or f'"{home[name]}"' in text, f"{p.name} imports {name}"
+
+
+def test_pipeline_file_names_real_scripts_and_never_the_external_test():
+    text = (ROOT / "dvc.yaml").read_text()
+    named = set(re.findall(r"experiments/[\w/]+\.py", text))
+    assert named and all((ROOT / n).exists() for n in named) and "06_external" not in text.replace("(stage 06)", "") and "external.py" not in text
+    assert text.count("cache: false\n") == text.count("persist: true") == len(re.findall(r"(?m)^ +- \S+:$", text))  # nothing is copied or deleted
+
+
+def test_docker_image_cannot_take_patient_data():
+    lines = (ROOT / ".dockerignore").read_text().split("\n")
+    assert lines[1] == "*" and not {"!cache", "!runs", "!external", "!labelling"} & set(lines)

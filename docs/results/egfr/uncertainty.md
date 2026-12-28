@@ -12,16 +12,24 @@ Error AUROC: how well the estimated risk separates wrong from right predictions 
 | all | M4 minus M2 | AURC (lower is better) | 0.033 | 0.006 | 0.066 | 172 |
 | all | M5 minus M2 | error AUROC (higher is better) | -0.044 | -0.112 | 0.023 | 172 |
 | all | M5 minus M2 | AURC (lower is better) | 0.018 | -0.014 | 0.051 | 172 |
+| all | M7 minus M2 | error AUROC (higher is better) | -0.076 | -0.143 | -0.014 | 172 |
+| all | M7 minus M2 | AURC (lower is better) | 0.036 | 0.009 | 0.071 | 172 |
 | common patients | M4 minus M2 | error AUROC (higher is better) | -0.146 | -0.230 | -0.074 | 129 |
 | common patients | M4 minus M2 | AURC (lower is better) | 0.012 | 0.004 | 0.025 | 129 |
 | common patients | M5 minus M2 | error AUROC (higher is better) | -0.123 | -0.199 | -0.064 | 129 |
 | common patients | M5 minus M2 | AURC (lower is better) | 0.010 | 0.003 | 0.020 | 129 |
+| common patients | M7 minus M2 | error AUROC (higher is better) | -0.181 | -0.305 | -0.085 | 129 |
+| common patients | M7 minus M2 | AURC (lower is better) | 0.016 | 0.004 | 0.034 | 129 |
 | rare patients | M4 minus M2 | error AUROC (higher is better) | 0.134 | 0.013 | 0.253 | 43 |
 | rare patients | M4 minus M2 | AURC (lower is better) | -0.063 | -0.192 | 0.051 | 43 |
 | rare patients | M5 minus M2 | error AUROC (higher is better) | 0.176 | 0.050 | 0.310 | 43 |
 | rare patients | M5 minus M2 | AURC (lower is better) | -0.105 | -0.242 | 0.018 | 43 |
+| rare patients | M7 minus M2 | error AUROC (higher is better) | 0.132 | 0.015 | 0.255 | 43 |
+| rare patients | M7 minus M2 | AURC (lower is better) | -0.057 | -0.164 | 0.041 | 43 |
 
 ## All models
+
+M6 and M7 were added in 0.5.0: search reliability learned from known articles, journal variety, paper age, and coverage of the patient's facts ([how](passages.md)).
 
 | group | patients | errors | model | error AUROC | error AUPRC | AURC | risk at 80% |
 |---|---|---|---|---|---|---|---|
@@ -30,21 +38,29 @@ Error AUROC: how well the estimated risk separates wrong from right predictions 
 | all | 172 | 36 | M3 retrieval | 0.571 | 0.274 | 0.181 | 0.188 |
 | all | 172 | 36 | M4 predictive + retrieval | 0.655 | 0.349 | 0.136 | 0.159 |
 | all | 172 | 36 | M5 all + shift + missing data | 0.687 | 0.358 | 0.121 | 0.159 |
+| all | 172 | 36 | M6 retrieval, extended | 0.571 | 0.286 | 0.166 | 0.181 |
+| all | 172 | 36 | M7 predictive + extended retrieval | 0.655 | 0.354 | 0.139 | 0.159 |
 | common patients | 129 | 9 | M1 none | 0.500 | 0.070 | 0.070 | 0.070 |
 | common patients | 129 | 9 | M2 predictive | 0.942 | 0.495 | 0.007 | 0.010 |
 | common patients | 129 | 9 | M3 retrieval | 0.594 | 0.098 | 0.044 | 0.058 |
 | common patients | 129 | 9 | M4 predictive + retrieval | 0.795 | 0.167 | 0.019 | 0.049 |
 | common patients | 129 | 9 | M5 all + shift + missing data | 0.819 | 0.183 | 0.017 | 0.049 |
+| common patients | 129 | 9 | M6 retrieval, extended | 0.563 | 0.092 | 0.048 | 0.058 |
+| common patients | 129 | 9 | M7 predictive + extended retrieval | 0.760 | 0.149 | 0.023 | 0.058 |
 | rare patients | 43 | 27 | M1 none | 0.500 | 0.628 | 0.628 | 0.628 |
 | rare patients | 43 | 27 | M2 predictive | 0.384 | 0.566 | 0.707 | 0.647 |
 | rare patients | 43 | 27 | M3 retrieval | 0.560 | 0.743 | 0.632 | 0.588 |
 | rare patients | 43 | 27 | M4 predictive + retrieval | 0.519 | 0.682 | 0.644 | 0.618 |
 | rare patients | 43 | 27 | M5 all + shift + missing data | 0.560 | 0.716 | 0.602 | 0.618 |
+| rare patients | 43 | 27 | M6 retrieval, extended | 0.576 | 0.735 | 0.601 | 0.618 |
+| rare patients | 43 | 27 | M7 predictive + extended retrieval | 0.516 | 0.685 | 0.650 | 0.588 |
 | radiogenomics | 172 | 36 | M1 none | 0.500 | 0.209 | 0.209 | 0.209 |
 | radiogenomics | 172 | 36 | M2 predictive | 0.731 | 0.387 | 0.103 | 0.145 |
 | radiogenomics | 172 | 36 | M3 retrieval | 0.571 | 0.274 | 0.181 | 0.188 |
 | radiogenomics | 172 | 36 | M4 predictive + retrieval | 0.655 | 0.349 | 0.136 | 0.159 |
 | radiogenomics | 172 | 36 | M5 all + shift + missing data | 0.687 | 0.358 | 0.121 | 0.159 |
+| radiogenomics | 172 | 36 | M6 retrieval, extended | 0.571 | 0.286 | 0.166 | 0.181 |
+| radiogenomics | 172 | 36 | M7 predictive + extended retrieval | 0.655 | 0.354 | 0.139 | 0.159 |
 
 ## Each signal alone
 
@@ -66,3 +82,7 @@ Direction chosen after seeing the data, so these values are slightly optimistic.
 | supported_fraction | 0.582 | fewer errors |
 | shift | 0.579 | fewer errors |
 | missing_types | 0.550 | more errors |
+| lit_reliability | 0.565 | fewer errors |
+| lit_variety | 0.664 | more errors |
+| lit_age | 0.567 | fewer errors |
+| lit_coverage | 0.581 | more errors |

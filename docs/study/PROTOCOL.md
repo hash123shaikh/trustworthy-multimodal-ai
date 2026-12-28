@@ -105,3 +105,21 @@ so it tests transfer with missing modalities, not the full system. No tuning aft
     overall and for rare and common patients.
   - Search: keyword, meaning and hybrid search compared by overlap, stability and decisiveness. These are not relevance scores; relevance needs people.
   - No correction for multiple comparisons. A single interval that excludes 0 is a lead to test on new data, not a finding.
+- 2026-12-28, AFTER all results were known: a third set of **exploratory** comparisons, to finish the points marked "partly" in [the blueprint](BLUEPRINT.md).
+  Written down before any of it was computed. Development patients only; Lung3 is not used, not even to compute features. H1 and H2 cannot change.
+  - Image encoders, frozen: CT-FM (registered) against ResNet-50, DenseNet-121, EfficientNet-B0, ViT-B/16, Swin-T (ImageNet; 16 axial slices, lung window, mean of slices)
+    and 3D ResNet-18 (Kinetics video). Text encoders, frozen: MedCPT (registered) against BioClinicalBERT, PubMedBERT and general BERT.
+    Each is tested alone (PCA, logistic regression, same 25 folds) and inside the registered fusion (repeat 0, 5 seeds). Also: train on one hospital, test on the other.
+  - Trained CNNs, repeat 0: a small 3D CNN from scratch, the same with clinical data, and an ImageNet ResNet-18 fine-tuned on slices. Settings fixed in code before the first run, one seed, no tuning.
+  - Ladder B1 to B8 on the same patients and folds. B7 adds the similar-patient vote and the literature margin to the fusion output by logistic regression on calibration patients.
+    Main measure: AUROC within hospitals, B7 minus the fusion output alone. Abstention threshold: risk at 60% to 100% coverage.
+  - Passages: 1, 3 (registered) or 5 sentences, abstract sections, whole abstracts (about 300 to 500 tokens); 4, 8 (registered) or 16 passages; with and without the MedCPT reranker on 50 candidates.
+    Measures: (a) known-item search: 400 article titles as questions, titles hidden from the index, is the own article found (hit@1, hit@8, MRR);
+    (b) does the literature margin point to the true diagnosis (AUROC within hospitals). Neither replaces human relevance labels.
+  - Retrieval reliability: a logistic model learns from known-item questions whether the first passage is the right article, using similarity, gap, journal variety, paper age, keyword/meaning agreement
+    and stability. Its estimate, journal variety, paper age and coverage of the patient's facts are added to M3 and M4. Main measure: error-detection AUROC, extended M4 minus M2.
+  - Claims: a five-level benchmark (supported, partially supported, contradicted, unsupported, not verifiable) built from real abstracts with errors added on purpose, so the right answer is known.
+  - Explanations: Grad-CAM of the fine-tuned ResNet-18 and class activation maps of CT-FM, compared with tumour outlines and with maps from an untrained classifier; exact Shapley values per data type for the fusion model
+    and per variable for the clinical model.
+  - No correction for multiple comparisons.
+  - Set before the claim benchmark gave any result: 120 claims per level, and sentences about any lung tumour, because too few sentences named one of the two diagnoses.

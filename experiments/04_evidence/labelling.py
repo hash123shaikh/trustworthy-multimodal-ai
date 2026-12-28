@@ -5,6 +5,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from sklearn.metrics import cohen_kappa_score
 
 from tmai.config import ROOT, load_config
 from tmai.evaluation import metrics as M
@@ -16,13 +17,19 @@ Work without looking at model scores. Save finished sheets as `retrieval_filled.
 `python experiments/04_evidence/labelling.py --config experiments/configs/histology.yaml --score`.
 
 - **retrieval.csv**, column `relevance`: 2 = states how this finding relates to adenocarcinoma or squamous cell carcinoma; 1 = related, but gives no such statement; 0 = not relevant.
-- **claims.csv**, column `support`: supported / contradicted / insufficient. Judge only whether the quoted source says it, not whether it is true.
+- **claims.csv**, column `support`. Judge only whether the quoted source says it, not whether it is true:
+  - supported: the source says all of it
+  - partially supported: the source says one part, and is silent about another
+  - contradicted: the source says the opposite
+  - unsupported: the source does not say it
+  - not verifiable: it cannot be checked with this source, for example a statement about one patient
 - Ideally two people label independently.
 """
 
 
 def sheets(cfg):
     from evidence import build
+
     from tmai.retrieval.facts import QUERY
     s, sup, _ = build(cfg)
     rng = np.random.default_rng(cfg.seed)
@@ -53,8 +60,19 @@ def sheets(cfg):
     print("LABELLING", len(r), "query-passage pairs,", len(d), "claims")
 
 
+def agreement(c: pd.DataFrame) -> str:
+    """People use five levels and the study's check uses three, so both are reduced to: does the source say all of it?"""
+    from tmai.reasoning.verifier import LEVELS
+    person = c.support.str.strip().str.lower()
+    if bad := sorted(set(person.dropna()) - set(LEVELS)):
+        raise ValueError(f"unknown levels {bad}; use {', '.join(LEVELS)}")
+    c = c.assign(support=person).dropna(subset="support")
+    a, b = c.support == "supported", c.auto == "supported"
+    return (f"{pd.crosstab(c.support, c.auto)}\n{len(c)} claims rated. Agreement {(a == b).mean():.3f}, kappa {cohen_kappa_score(a, b):.3f}. "
+            f"Shown to users although not fully supported: {(b & ~a).sum()} of {b.sum()}")
+
+
 def scores():
-    from sklearn.metrics import cohen_kappa_score
     if (f := OUT / "retrieval_filled.csv").exists():
         r = pd.read_csv(f)
         runs = json.loads((OUT / "retrieval_runs.json").read_text())
@@ -62,8 +80,7 @@ def scores():
             v = [M.ndcg_at_k(runs[f"{q}|{mode}"][:3], dict(zip(g.passage_id, g.relevance.astype(float))), 3) for q, g in r.groupby("query")]
             print(mode, "nDCG@3", round(float(np.nanmean(v)), 3))
     if (f := OUT / "claims_filled.csv").exists():
-        c = pd.read_csv(f).merge(pd.read_csv(OUT / "claims_auto_do_not_open.csv"), on="claim_id")
-        print(pd.crosstab(c.support, c.auto), "\nagreement", (c.support == c.auto).mean(), "kappa", cohen_kappa_score(c.support, c.auto))
+        print(agreement(pd.read_csv(f).merge(pd.read_csv(OUT / "claims_auto_do_not_open.csv"), on="claim_id")))
 
 
 if __name__ == "__main__":

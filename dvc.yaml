@@ -1,0 +1,239 @@
+# The order of the study and what each step reads and writes. `dvc status` shows which results are out of date.
+# Nothing is copied into DVC (`cache: false`): patient data stay where they are, and dvc.lock holds checksums only.
+# The external test (stage 06) is left out on purpose: it was run once and must not run again.
+vars:
+  - image: cache/image_467c12bdc2.parquet
+stages:
+  fusion:
+    foreach: [histology, egfr]
+    do:
+      cmd: python experiments/03_prediction/fusion.py --config experiments/configs/${item}.yaml
+      deps:
+        - experiments/03_prediction/fusion.py
+        - tmai/fusion/attention.py
+        - experiments/configs/${item}.yaml
+        - ${image}
+        - cache/text.parquet
+      outs:
+        - runs/${item}/fusion/primary.parquet:
+            cache: false
+            persist: true
+        - docs/results/${item}/fusion.md:
+            cache: false
+            persist: true
+  encode_others:
+    cmd: python experiments/02_features/encode_others.py
+    deps:
+      - experiments/02_features/encode_others.py
+      - tmai/models/encoders.py
+    outs:
+      - cache/image_resnet50_467c12bdc2.parquet:
+          cache: false
+          persist: true
+      - cache/image_densenet121_467c12bdc2.parquet:
+          cache: false
+          persist: true
+      - cache/image_efficientnet_b0_467c12bdc2.parquet:
+          cache: false
+          persist: true
+      - cache/image_vit_b_16_467c12bdc2.parquet:
+          cache: false
+          persist: true
+      - cache/image_swin_t_467c12bdc2.parquet:
+          cache: false
+          persist: true
+      - cache/image_r3d_18_467c12bdc2.parquet:
+          cache: false
+          persist: true
+      - cache/text_bioclinicalbert.parquet:
+          cache: false
+          persist: true
+      - cache/text_pubmedbert.parquet:
+          cache: false
+          persist: true
+      - cache/text_bert.parquet:
+          cache: false
+          persist: true
+  compare_encoders:
+    foreach: [histology, egfr]
+    do:
+      cmd: python experiments/03_prediction/compare_encoders.py --config experiments/configs/${item}.yaml
+      deps:
+        - experiments/03_prediction/compare_encoders.py
+        - runs/${item}/fusion/primary.parquet
+        - cache/image_resnet50_467c12bdc2.parquet
+        - cache/text_bert.parquet
+      outs:
+        - runs/${item}/encoders/metrics.json:
+            cache: false
+            persist: true
+        - docs/results/${item}/encoders.md:
+            cache: false
+            persist: true
+  compare_fusion:
+    foreach: [histology, egfr]
+    do:
+      cmd: python experiments/03_prediction/compare_fusion.py --config experiments/configs/${item}.yaml
+      deps:
+        - tmai/fusion/variants.py
+        - runs/${item}/fusion/primary.parquet
+      outs:
+        - runs/${item}/comparison/patients.parquet:
+            cache: false
+            persist: true
+        - docs/results/${item}/fusion_methods.md:
+            cache: false
+            persist: true
+  cnn:
+    foreach: [histology, egfr]
+    do:
+      cmd: python experiments/03_prediction/cnn.py --config experiments/configs/${item}.yaml
+      deps:
+        - experiments/03_prediction/cnn.py
+        - tmai/models/cnn.py
+        - runs/${item}/fusion/primary.parquet
+      outs:
+        - runs/${item}/cnn/patients.parquet:
+            cache: false
+            persist: true
+        - docs/results/${item}/cnn.md:
+            cache: false
+            persist: true
+  attribution:
+    foreach: [histology, egfr]
+    do:
+      cmd: python experiments/03_prediction/attribution.py --config experiments/configs/${item}.yaml
+      deps:
+        - experiments/03_prediction/attribution.py
+        - tmai/explainability/attribution.py
+        - runs/${item}/fusion/primary.parquet
+      outs:
+        - runs/${item}/attribution/data_types.parquet:
+            cache: false
+            persist: true
+        - docs/results/${item}/attribution.md:
+            cache: false
+            persist: true
+  evidence:
+    foreach: [histology, egfr]
+    do:
+      cmd: python experiments/04_evidence/evidence.py --config experiments/configs/${item}.yaml
+      deps:
+        - experiments/04_evidence/evidence.py
+        - tmai/reasoning/verifier.py
+        - external/pubmed.jsonl
+        - runs/${item}/fusion/primary.parquet
+      outs:
+        - runs/${item}/evidence/signals.parquet:
+            cache: false
+            persist: true
+        - runs/${item}/evidence/explanations.jsonl:
+            cache: false
+            persist: true
+  retrieval_check:
+    foreach: [histology, egfr]
+    do:
+      cmd: python experiments/04_evidence/retrieval_check.py --config experiments/configs/${item}.yaml
+      deps:
+        - experiments/04_evidence/retrieval_check.py
+        - external/pubmed.jsonl
+      outs:
+        - runs/${item}/retrieval/patients.parquet:
+            cache: false
+            persist: true
+        - docs/results/${item}/retrieval.md:
+            cache: false
+            persist: true
+  known_item:
+    cmd: python experiments/04_evidence/known_item.py
+    deps:
+      - experiments/04_evidence/known_item.py
+      - tmai/retrieval/reliability.py
+      - tmai/retrieval/rerank.py
+      - tmai/retrieval/corpus.py
+      - external/pubmed.jsonl
+    outs:
+      - runs/known_item/reliability.joblib:
+          cache: false
+          persist: true
+      - docs/results/known_item.md:
+          cache: false
+          persist: true
+  passages:
+    foreach: [histology, egfr]
+    do:
+      cmd: python experiments/04_evidence/passages.py --config experiments/configs/${item}.yaml
+      deps:
+        - experiments/04_evidence/passages.py
+        - runs/known_item/reliability.joblib
+        - external/pubmed.jsonl
+        - runs/${item}/evidence/signals.parquet
+      outs:
+        - runs/${item}/passages/patients.parquet:
+            cache: false
+            persist: true
+        - docs/results/${item}/passages.md:
+            cache: false
+            persist: true
+  claim_benchmark:
+    cmd: python experiments/04_evidence/claim_benchmark.py
+    deps:
+      - experiments/04_evidence/claim_benchmark.py
+      - tmai/explainability/benchmark.py
+      - external/pubmed.jsonl
+      - runs/histology/evidence/explanations.jsonl
+      - runs/egfr/evidence/explanations.jsonl
+    outs:
+      - runs/claim_benchmark/metrics.json:
+          cache: false
+          persist: true
+      - docs/results/claims.md:
+          cache: false
+          persist: true
+  selective:
+    foreach: [histology, egfr]
+    do:
+      cmd: python experiments/05_abstention/selective.py --config experiments/configs/${item}.yaml
+      deps:
+        - experiments/05_abstention/selective.py
+        - runs/${item}/evidence/signals.parquet
+      outs:
+        - runs/${item}/selective/scores.parquet:
+            cache: false
+            persist: true
+        - docs/results/${item}/selective.md:
+            cache: false
+            persist: true
+  uncertainty:
+    foreach: [histology, egfr]
+    do:
+      cmd: python experiments/05_abstention/uncertainty.py --config experiments/configs/${item}.yaml
+      deps:
+        - experiments/05_abstention/uncertainty.py
+        - runs/${item}/evidence/signals.parquet
+        - runs/${item}/comparison/patients.parquet
+        - runs/${item}/retrieval/patients.parquet
+        - runs/${item}/passages/patients.parquet
+      outs:
+        - runs/${item}/uncertainty/metrics.json:
+            cache: false
+            persist: true
+        - docs/results/${item}/uncertainty.md:
+            cache: false
+            persist: true
+  ladder:
+    foreach: [histology, egfr]
+    do:
+      cmd: python experiments/05_abstention/ladder.py --config experiments/configs/${item}.yaml
+      deps:
+        - experiments/05_abstention/ladder.py
+        - runs/${item}/evidence/signals.parquet
+        - runs/${item}/comparison/patients.parquet
+        - runs/${item}/cnn/patients.parquet
+      outs:
+        - runs/${item}/ladder/metrics.json:
+            cache: false
+            persist: true
+        - docs/results/${item}/ladder.md:
+            cache: false
+            persist: true

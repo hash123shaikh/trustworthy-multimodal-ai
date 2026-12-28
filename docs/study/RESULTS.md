@@ -72,6 +72,60 @@ Without human relevance labels we cannot say which search is better.
 
 Reports: `docs/results/<task>/fusion_methods.md`, `retrieval.md` and `uncertainty.md`.
 
+## Third set of checks (exploratory, 0.5.0)
+
+Also planned and committed before being computed, on development patients only. They do not change the answers above. No correction for many comparisons.
+
+**From the simplest model to the full system** (AUROC within hospitals, same patients):
+
+| Step | Histology, 406 patients | EGFR, 170 patients |
+|---|---|---|
+| B1 clinical data, logistic regression | 0.62 | 0.76 |
+| B2 clinical data, boosted trees | 0.64 | 0.66 |
+| B3 CT, fine-tuned ResNet-18 | 0.62 | 0.62 |
+| B4 CT and clinical, CNN trained here | 0.59 | 0.64 |
+| B5 CT and clinical, gated fusion | 0.58 | 0.63 |
+| B6 all data types, the study's model | 0.73 | 0.76 |
+| B7 with retrieval votes | 0.73 | 0.76 |
+
+- The full model beats clinical data alone in histology: +0.109 (0.030 to 0.186).
+- Retrieval votes do not improve the prediction: -0.006 (-0.029 to 0.019) and -0.001 (-0.037 to 0.036).
+- Joint uncertainty (B8) does not improve the decision to abstain: AURC +0.006 (-0.022 to 0.033) in histology, and +0.081 (0.028 to 0.134, worse) in EGFR.
+- **For EGFR, clinical data alone do as well as the full system.** Difference +0.003 (-0.083 to 0.085). Smoking history carries most of it.
+
+**Other encoders.** Inside the study's model, none of six image encoders is clearly better than CT-FM. The largest gain is ViT-B/16 in histology: +0.043 (-0.004 to 0.101).
+Used alone, EfficientNet-B0 is better in both tasks (+0.085 and +0.110) and Swin-T in EGFR (+0.115).
+Trained in one development hospital and tested in the other, no image encoder is clearly better than chance.
+
+**What the model uses.** In Radiogenomics, genes point to the true diagnosis in 92% of patients, readings in 76%, clinical data in 67% and CT in 58%. In Lung1, CT is 59% of the total influence but right in only 58% of patients.
+
+**Does the image model look at the tumour? No.** CT-FM maps lie on the tumour no more than chance. The fine-tuned ResNet touches it slightly more often than chance (5.0% and 1.7% in histology), but in histology a classifier with random weights does the same (5.2%).
+The outlines were checked to line up with the scans. Heat maps should not be shown as explanations here.
+
+**Passages and reranking: the best lead for a next study.**
+
+| | Finds a known article first (400 questions) | Papers point to the true cancer type (AUROC) | Papers point to the true EGFR status (AUROC) |
+|---|---|---|---|
+| 3 sentences, best 8 (used in the study) | 77% | 0.56 | 0.77 |
+| the same with a reranker | 82% | 0.64 (+0.078, 0.009 to 0.150) | 0.77 |
+| 3 sentences, best 16 | - | 0.62 (+0.059, 0.003 to 0.119) | 0.77 |
+| 5 sentences | 77% | 0.67 (+0.109, 0.051 to 0.173) | 0.78 |
+| abstract sections | 78% | 0.65 (+0.085, 0.036 to 0.133) | 0.79 |
+| whole abstract with a reranker | 88% | 0.63 (+0.065, -0.006 to 0.136) | 0.67 (-0.097, -0.169 to -0.031) |
+
+- For cancer type, the study's setting was one of the weakest. This may be one reason why the literature signal did not help. It was chosen before the results were known and has not been changed.
+- EGFR does not show the same gain, and what finds articles best is worst there. So no setting can be recommended yet; it needs new patients.
+- The papers alone, with no training on patients, point to EGFR status (0.77) about as well as the trained model (0.76).
+
+**A learned reliability score for the search** recognises failed searches with AUROC 0.74 (0.72 to 0.76). Added with journal variety, paper age and coverage, it does not help to spot wrong predictions:
++0.001 (-0.063 to 0.066) in histology and -0.076 (-0.143 to -0.014, worse) in EGFR.
+
+**Is the claim checker right?** On 600 claims with known answers it kept every supported claim and let through 4 of 480 others. The true claims were copied word for word, so real claims are harder.
+In the study's own histology explanations, one sentence shown to 94 patients passed with a score of 0.501, where the limit is 0.5. Without its full stop it fails. Passes near the limit should not be trusted.
+An explanation with every claim supported still came with a wrong prediction in 24% (histology) and 18% (EGFR) of patients.
+
+Reports: `docs/results/<task>/ladder.md`, `encoders.md`, `cnn.md`, `attribution.md`, `passages.md`; `docs/results/known_item.md` and `claims.md`.
+
 ## Limits
 
 - Claim support and retrieval quality are automatic scores, **not human-validated**. Blinded sheets are in `labelling/`.

@@ -5,7 +5,7 @@ from pydantic import ValidationError
 
 from tmai.config import DataConfig, load_config
 from tmai.runs import start_run
-from tmai.types import (AuditInfo, Decision, Evidence, EvidenceKind, PatientSample, SourceRef, sample_key)
+from tmai.types import AuditInfo, Decision, Evidence, EvidenceKind, PatientSample, SourceRef, sample_key
 
 
 def test_config_rejects_unknown_field(tmp_path):

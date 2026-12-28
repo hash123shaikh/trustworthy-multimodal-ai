@@ -12,8 +12,8 @@ from tmai.config import DataConfig  # noqa: E402
 from tmai.data.cohort import build_cohort  # noqa: E402
 from tmai.data.splits import make_splits  # noqa: E402
 from tmai.models.tabular import RawFeatures  # noqa: E402
-from tmai.uncertainty.selectors import SELECTORS, Selector  # noqa: E402
 from tmai.pipeline import Study, add_audit, run_fold  # noqa: E402
+from tmai.uncertainty.selectors import SELECTORS, Selector  # noqa: E402
 
 
 def fake(useful, n=400, seed=0):

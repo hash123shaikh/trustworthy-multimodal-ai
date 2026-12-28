@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tmai"
-version = "0.4.0"
+version = "0.5.0"
 description = "Trustworthy multimodal AI for evidence-grounded scientific reasoning"
 requires-python = ">=3.12"
 
@@ -15,3 +15,11 @@ include = ["tmai*"]
 testpaths = ["tests"]
 markers = ["realdata: needs the local NSCLC cohorts", "gpu: needs a GPU"]
 addopts = "-m 'not realdata and not gpu' -q"
+
+[tool.ruff]
+line-length = 160
+extend-exclude = ["notebooks"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "I"]
+ignore = ["E501", "B008", "B023", "B905", "E402", "E701", "E731", "E741"]  # long table rows, short names and one-line lambdas are used on purpose
