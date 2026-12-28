@@ -267,7 +267,7 @@ The full list: [datasets.md](docs/study/datasets.md#how-leakage-is-prevented). T
 
 ## Try it yourself
 
-The [live demo](https://hash123shaikh.github.io/trustworthy-multimodal-ai/) has the real patients of the study: 410 from development, 78 from the external test, and 115 with a cancer the model was never taught. To run it on your own computer you need Python and nothing else:
+The [live demo](https://hash123shaikh.github.io/trustworthy-multimodal-ai/) has the real patients of the study: 410 from development, 78 from the external test, and 115 with a cancer the model was never taught. Three more appear only under the EGFR question. To run it on your own computer you need Python and nothing else:
 
 ```bash
 git clone https://github.com/hash123shaikh/trustworthy-multimodal-ai.git

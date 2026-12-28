@@ -4,11 +4,11 @@
 
 *Every patient here is real. They cannot be asked, so we thank them here, and ask you to respect their privacy.*
 
-603 people with lung cancer, from three public collections that were de-identified before release. The files show finished results of the study; nothing here was predicted again.
+606 people with lung cancer, from three public collections that were de-identified before release. The files show finished results of the study; nothing here was predicted again.
 
 | File | What it holds |
 |---|---|
-| [`index.json`](index.json) | the list of cases: 603 for cancer type, and 172 of the same people for EGFR mutation |
+| [`index.json`](index.json) | the list of cases: 603 for cancer type and 172 for EGFR mutation; 169 people are in both |
 | `cases/` | one file per case: decision, recorded facts, claims with sources, diagnosis |
 | `scans/` | one picture per patient: 28 slices from top to bottom |
 | [`study.json`](study.json) | group results |

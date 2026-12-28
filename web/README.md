@@ -2,7 +2,7 @@
 
 <img src="../docs/images/strip-7.svg" width="100%" alt="The patient's journey in seven stops. This folder: app.">
 
-*603 real patients. Open one, read the evidence, and decide whether you would trust the answer.*
+*606 real patients. Open one, read the evidence, and decide whether you would trust the answer.*
 
 A case explorer in plain HTML, CSS and JavaScript, with no build step. [Open the live demo](https://hash123shaikh.github.io/trustworthy-multimodal-ai/).
 

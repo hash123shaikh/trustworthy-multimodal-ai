@@ -7,7 +7,7 @@
 One job: write what the app shows. It reads saved results only: nothing is trained, predicted or tested again.
 
 > **In:** finished predictions, claims and sources.<br>
-> **Out:** [the app](https://hash123shaikh.github.io/trustworthy-multimodal-ai/), where anyone may open the 603 patients of the study.
+> **Out:** [the app](https://hash123shaikh.github.io/trustworthy-multimodal-ai/), where anyone may open the 606 patients of the study.
 
 ## Inputs
 - `runs/<task>/` from stages 03 to 06
