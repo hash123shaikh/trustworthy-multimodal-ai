@@ -1,8 +1,10 @@
 """Draw the README pictures from the study's own files: `python scripts/draw_figures.py`.
 
 One mark is one patient: a dot is a right answer, a diamond a wrong one, an open ring a patient the system declined to answer.
-Every picture has its own dark background, like a lightbox for scans, so it looks the same in light and dark mode.
+Every picture has its own dark background, like a lightbox for scans, so it looks the same in light and dark mode. Only the
+opening has a light and a dark version; its free drawings are credited in docs/images/drawings/README.md.
 """
+import base64
 import json
 import random
 import re
@@ -314,9 +316,95 @@ def strip(active: list[int]) -> str:
     return a.svg()
 
 
+THEMES = {"light": dict(bg="#ffffff", line="#c9ced4", ink="#1f2328", soft="#57606a", key="#0b7285", right="#1c86a8", wrong="#c9501c", ring="#8a6a00", on="#ffffff"),
+          "dark": dict(bg="#0d1117", line="#3d444d", ink="#e6edf3", soft="#a5adb7", key="#45bfe3", right="#45bfe3", wrong="#ff8143", ring="#ffd86b", on="#0d1117")}
+
+
+def opening(theme: str) -> str:
+    """The whole project in six steps: one patient, then all of them."""
+    t = THEMES[theme]
+    ink, soft = t["ink"], t["soft"]
+    c = json.loads((ROOT / "web" / "data" / "cases" / "histology-315.json").read_text())
+    assert c["action"] == "partial" and c["signals"]["literature_margin"] < 0 and len(c["modalities"]) == 4
+    passages = next(int(r[2]) for r in rows("known_item.md") if r[0] == "3 sentences")
+    alone, joint = counts("confidence"), counts("joint")
+    a = Art(880, 690, "From one patient to the question of this study",
+            f"1, a patient has lung cancer. 2, the system gathers a CT scan, a radiologist's reading, RNA and clinical data. 3, a model predicts the type, {c['confidence']:.0%} sure. "
+            f"4, {passages:,} passages from PubMed are searched. 5, the system answers, answers with caution or stays silent. 6, in {sum(joint)} patients the evidence checks made almost no difference.")
+
+    def image(x, y, w, h, path):
+        kind, data = {"svg": "svg+xml"}.get(path.suffix[1:], path.suffix[1:]), path.read_bytes()
+        if path.stem == "patient":  # visible on both backgrounds
+            data = re.sub(rb"stop-color(=\"|:)#?[0-9a-fA-F]+", lambda m: b"stop-color" + m[1] + t["key"].encode(), data)
+        a.add(f'<image x="{x}" y="{y}" width="{w}" height="{h}" href="data:image/{kind};base64,{base64.b64encode(data).decode()}"/>')
+
+    def drawing(x, y, w, h, name):
+        image(x, y, w, h, OUT / "drawings" / f"{name}.svg")
+
+    heads = [("A patient has lung cancer", "Case 315, a real patient"), ("The data are gathered", "whatever is there: here, all four"), ("A model predicts", "which type of lung cancer?"),
+             ("The papers are searched", f"{passages:,} passages from PubMed"), ("The system decides", "it is allowed to stay silent"), ("Did the evidence help?", f"{sum(joint)} patients, one in five declined")]
+    for i, (head, sub) in enumerate(heads):
+        x, y = 12 + 300 * (i % 3), 350 * (i // 3)
+        a.text(x, y + 30, str(i + 1), 22, t["key"], 700)
+        a.text(x + 22, y + 30, head, 18, ink, 700)
+        a.text(x + 22, y + 53, sub, 15, soft)
+    for y in (180, 520):
+        for x in (276, 582):
+            a.line(x, y, x + 14, y, soft)
+            a.add(f'<path d="M{x + 13} {y - 6}l11 6l-11 6z" fill="{soft}"/>')
+    a.line(12, 341, 868, 341, t["line"])
+
+    drawing(30, 82, 225, 194, "lung-cancer")
+    a.text(142, 304, "drawing: one lung with cancer, one healthy", 14, soft, anchor="middle")
+
+    slice_ = ROOT / "web" / "data" / c["ct"]["tumour"]["path"]
+    k = 210 / 350  # the slice is 350 pixels wide
+    image(336, 70, 210, 132.6, slice_)
+    xy = c["ct"]["tumour"]["lines"][str(c["ct"]["tumour"]["at"])][0]
+    a.add(f'<circle cx="{336 + k * (min(xy[::2]) + max(xy[::2])) / 2:.1f}" cy="{70 + k * (min(xy[1::2]) + max(xy[1::2])) / 2:.1f}" r="10" fill="none" stroke="{RING}" stroke-width="2.5"/>')
+    a.text(441, 221, "CT scan, nodule circled for you", 14, soft, anchor="middle")
+    for x, name, word in ((366, "report", "Reading"), (441, "rna", "RNA"), (516, "patient", "Clinical")):
+        drawing(x - 28, 235, 56, 62, name)
+        a.text(x, 318, word, 15, ink, 600, "middle")
+
+    drawing(652, 68, 176, 176, "network")
+    a.text(740, 262, f"{c['confidence']:.0%} sure", 26, ink, 700, "middle")
+    a.text(740, 288, "“Adenocarcinoma.”", 17, ink, anchor="middle")
+    a.text(740, 314, "Can we trust it?", 15, soft, anchor="middle")
+
+    drawing(66, 424, 112, 154, "paper")
+    drawing(128, 490, 104, 86, "magnifier")
+    a.text(142, 612, "For Case 315 they lean slightly", 15, ink, anchor="middle")
+    a.text(142, 632, "the other way.", 15, ink, anchor="middle")
+    a.text(142, 658, "They never change the prediction.", 14, soft, anchor="middle")
+
+    for y, kind, word, why in ((450, 0, "Answer", "low risk of error"), (522, 1, "Answer with caution", "a warning sign: Case 315"), (594, 2, "Stay silent", "too likely to be wrong")):
+        colour = t["ring"] if kind else t["right"]
+        a.add(f'<circle cx="346" cy="{y}" r="15" fill="{"none" if kind else colour}" stroke="{colour}" stroke-width="3"/>')
+        if kind == 1:
+            a.add(f'<path d="M346 {y - 15}a15 15 0 0 0 0 30z" fill="{colour}"/>')
+        a.text(376, y - 2, word, 18, ink, 700)
+        a.text(376, y + 19, why, 15, soft)
+
+    left, wide = 624, 232
+    for y, name, n in ((446, "Its own confidence only", alone), (538, "With evidence checks", joint)):
+        a.text(left, y - 9, name, 15, ink, 600)
+        x = left
+        for v, colour, word in zip(n, (t["right"], t["wrong"], "none"), ("right", "wrong", "declined")):
+            w = wide * v / sum(n)
+            a.add(f'<rect x="{x + 1:.1f}" y="{y}" width="{w - 2:.1f}" height="30" fill="{colour}" stroke="{t["ring"] if colour == "none" else colour}" stroke-width="2"/>')
+            a.text(x + w / 2, y + 21, str(v), 16, ink if colour == "none" else t["on"], 700, "middle")
+            at, anchor = {"right": (x + w / 2, "middle"), "wrong": (x + w - 5, "end"), "declined": (x + 3, "start")}[word]
+            a.text(at, y + 49, word, 14, soft, anchor=anchor)
+            x += w
+    a.text(740, 630, "Almost no difference.", 18, t["wrong"], 700, "middle")
+    a.text(740, 654, "So we asked why.", 15, soft, anchor="middle")
+    return a.svg().replace(f'rx="18" fill="{BAND}"', f'fill="{t["bg"]}"', 1)
+
+
 def draw() -> dict[str, str]:
     made = {f.__name__: f() for f in (hero, hero_phone, mistakes, result, reason, patients, ladder, case, button)}
-    return {f"{k}.svg": v for k, v in {**made, "case_phone": case(True), **{f"strip-{k}": strip(v) for k, v in STRIPS.items()}}.items()}
+    return {f"{k}.svg": v for k, v in {**made, "case_phone": case(True), **{f"opening-{m}": opening(m) for m in THEMES}, **{f"strip-{k}": strip(v) for k, v in STRIPS.items()}}.items()}
 
 
 if __name__ == "__main__":

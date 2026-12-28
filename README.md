@@ -26,6 +26,13 @@ Would you trust the 82%, or the doubt? Read the evidence, make up your mind, the
 
 ## From a scan to an honest answer
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/opening-dark.svg">
+  <img width="100%" alt="Six steps. 1, a patient has lung cancer: Case 315. 2, the data are gathered: a real CT slice, a radiologist's reading, RNA and clinical data. 3, a model predicts adenocarcinoma, 82% sure. 4, 10,113 passages from PubMed are searched; for this case they lean slightly the other way. 5, the system answers, answers with caution, or stays silent. 6, in 410 patients: confidence only gave 264 right, 64 wrong, 82 declined; with evidence checks 263, 65 and 82. Almost no difference." src="docs/images/opening-light.svg">
+</picture>
+
+<sub>Drawings: [Servier Medical Art](https://smart.servier.com) (CC BY 3.0) and others, via [Bioicons](https://bioicons.com): [credits and changes](docs/images/drawings/README.md). CT slice: Case 315, [NSCLC Radiogenomics](web/data/README.md) (CC BY 3.0). The model was not told where the nodule is.</sub>
+
 How does a machine learn to hesitate? Real patients rarely arrive with every test done. Of our 410, only 117 have a CT scan, a radiologist's reading, gene activity (RNA) *and* clinical data. So the model works with whatever is there.
 
 <p align="center"><img src="docs/images/patients.svg" width="640" alt="Only 117 of 410 patients have all four kinds of data. 67 have CT, reading and clinical data; 9 have CT, RNA and clinical data; 213 have only CT and clinical data; 4 have no CT."></p>

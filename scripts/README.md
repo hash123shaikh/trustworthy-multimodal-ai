@@ -6,7 +6,7 @@
 |---|---|
 | [`fetch.py`](fetch.py) | downloads one large file over several connections and checks it: `python scripts/fetch.py URL OUT SHA256` |
 | [`draw_diagrams.py`](draw_diagrams.py) | draws `web/diagrams.json` as light and dark images in `docs/images/`: `python scripts/draw_diagrams.py` |
-| [`draw_figures.py`](draw_figures.py) | draws the banner, charts and folder maps from the study's own files: `python scripts/draw_figures.py` |
+| [`draw_figures.py`](draw_figures.py) | draws the banner, opening picture, charts and folder maps from the study's own files: `python scripts/draw_figures.py` |
 
 ---
 
