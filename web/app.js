@@ -88,7 +88,7 @@ function home() {
       h("a", { class: "go", href: "#/cases/histology" }, "Explore the patients")), dial()),
     h("section", { class: "block" }, h("h2", {}, "How a case moves through the system"), flow()),
     h("section", { class: "block" }, h("h2", {}, "The study in four numbers"), h("dl", { class: "facts" }, [
-      [study.curves.histology.n, "patients from two hospitals used for development"], [study.main[1].n, "patients from a third hospital, tested only once"],
+      [study.curves.histology.n, "patients from two hospitals used for development"], [study.main[1].n, "patients from a separate dataset, tested only once"],
       ["4", "types of data, any of which may be missing"], [m.estimate.toFixed(3), `change in the main error score, 95% interval ${m.low.toFixed(3)} to ${m.high.toFixed(3)}. Below zero would be better`],
     ].map(([a, b]) => h("div", {}, h("dt", { class: "num" }, String(a).replace("-", "−")), h("dd", {}, b.replaceAll(" -", " −")))))))];
 }
@@ -247,7 +247,7 @@ function results() {
       ...["histology", "egfr"].map(t => h("div", { class: "steps" }, h("h4", {}, QUESTION[t]), grid(["Step", "AUROC (95% interval)", "Error at 80% answered"], study.steps.filter(m => m.task === t).map(m => [m.step, `${m.auroc.toFixed(2)} (${m.low.toFixed(2)} to ${m.high.toFixed(2)})`, pct(m.error)]))))),
     h("section", { class: "block" }, h("h2", {}, "What these results cannot tell you"), h("ul", { class: "limits" }, [
       "The claim checker is automatic. People have not yet verified its decisions.", "“Supported” means the source says it. The source can still be wrong, and so can the prediction.",
-      "Each abstention method was tuned on about 66 patients, so a small benefit could have been missed.", "The external hospital has 78 patients and no RNA, radiologist readings or age.", "Intervals treat the trained models as fixed, so they are somewhat too narrow."].map(x => h("li", {}, x)))))];
+      "Each abstention method was tuned on about 66 patients, so a small benefit could have been missed.", "The external dataset has 78 patients, comes from the same centre as Lung1, and has no RNA, radiologist readings or age.", "Intervals treat the trained models as fixed, so they are somewhat too narrow."].map(x => h("li", {}, x)))))];
 }
 // The same file draws the images on GitHub (scripts/draw_diagrams.py).
 const STATUS = { done: ["answer", "Done"], part: ["partial", "Partly done"], next: ["later", "Next"] };

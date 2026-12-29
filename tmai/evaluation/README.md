@@ -1,6 +1,6 @@
 # Evaluation: metrics and intervals
 
-<img src="../../docs/images/strip-3-6.svg" width="100%" alt="The patient's journey in seven stops. This folder: prediction to new hospital.">
+<img src="../../docs/images/strip-3-6.svg" width="100%" alt="The patient's journey in seven stops. This folder: prediction to new dataset.">
 
 *A single score can hide a hospital where the model fails. These numbers are not allowed to hide anything.*
 

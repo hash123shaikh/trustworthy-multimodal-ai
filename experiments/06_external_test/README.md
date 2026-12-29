@@ -1,10 +1,10 @@
 # 06_external_test: the locked test
 
-<img src="../../docs/images/strip-6.svg" width="100%" alt="The patient's journey in seven stops. This folder: new hospital.">
+<img src="../../docs/images/strip-6.svg" width="100%" alt="The patient's journey in seven stops. This folder: new dataset.">
 
-*One new hospital. One attempt. No second try.*
+*One new dataset. One attempt. No second try.*
 
-One job: test once on a hospital that was never used for development (Lung3).
+One job: test once on a dataset that was never used for development (Lung3). It comes from the same centre as Lung1 (MAASTRO), so it tests new patients, not a new hospital.
 
 > **What happened:** in 78 new patients, checking the evidence made no clear difference: -0.020 (-0.087 to 0.041). [Read the report](../../docs/results/histology/external.md)
 

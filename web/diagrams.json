@@ -84,7 +84,7 @@
    {"when": "Phase 5", "status": "done", "t": "RAG", "d": "Literature and similar patients. Gate: no test patient can be retrieved."},
    {"when": "Phase 6", "status": "done", "t": "Uncertainty", "d": "Calibration, conformal sets, unfamiliar patients, retrieval uncertainty."},
    {"when": "Phase 7", "status": "part", "t": "Trustworthiness", "d": "Claim checker and evidence tests done. People still need to judge a sample of claims."},
-   {"when": "Phase 8", "status": "done", "t": "External test", "d": "Run once on a third hospital, after the code was frozen."},
+   {"when": "Phase 8", "status": "done", "t": "External test", "d": "Run once on a separate dataset, after the code was frozen."},
    {"when": "Phase 9", "status": "done", "t": "Application", "d": "Public case explorer."},
    {"when": "Phase 10", "status": "next", "t": "More patients and a paper", "d": "A larger cohort is needed before stronger claims."}]}
 ]

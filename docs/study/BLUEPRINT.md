@@ -131,6 +131,6 @@ Everything marked "Added" that is an experiment was run **after** the main resul
 | Reliable | AUROC within hospital | 0.58 to 0.91, depending on the hospital |
 | Calibrated | slope, intercept, ECE | slope 0.93 pooled, but 0.18 in Lung1 ([report](../results/histology/fusion_methods.md)) |
 | Grounded | claims kept after their source is removed or swapped | 0% when removed; 0% and 2% when swapped or contradicted (60 patients) |
-| Robust | another hospital, a never-taught cancer | AUROC 0.63 on Lung3; abstains on only 34% of large-cell patients |
+| Robust | a separate dataset, a never-taught cancer | AUROC 0.63 on Lung3; abstains on only 34% of large-cell patients |
 | Fair to rare cases | error gap between rare and common patients | grew by 0.059 (0.006 to 0.118) with evidence checks |
 | Knows its limits | error score as more patients are answered | no measurable gain from evidence checks |

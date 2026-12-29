@@ -17,7 +17,7 @@ FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Noto Sans',Helvetica
 BAND, CARD, LINE, INK, SOFT = "#0b2a38", "#123a4c", "#2f5a6d", "#f1f8fb", "#b4ccd7"
 RIGHT, WRONG, RING = "#45bfe3", "#ff8143", "#ffd86b"
 DATA = {"CT": ("scan", "#5aa9f5"), "Reading": ("text", "#c3a2ff"), "RNA": ("gene", "#f472ae"), "Clinical": ("form", "#c5d44e")}
-STOPS = [("Scan", "scan"), ("Features", "gear"), ("Prediction", "merge"), ("Evidence", "book"), ("Answer or not", "shield"), ("New hospital", "people"), ("App", "screen")]
+STOPS = [("Scan", "scan"), ("Features", "gear"), ("Prediction", "merge"), ("Evidence", "book"), ("Answer or not", "shield"), ("New dataset", "people"), ("App", "screen")]
 STRIPS = {"1": [1], "2": [2], "3": [3], "4": [4], "5": [5], "6": [6], "7": [7], "1-2": [1, 2], "2-3": [2, 3], "3-4": [3, 4], "3-5": [3, 5], "4-5": [4, 5], "3-6": [3, 4, 5, 6],
           "all": [1, 2, 3, 4, 5, 6, 7]}
 ICONS = json.loads((ROOT / "web" / "diagrams.json").read_text())["icons"]
@@ -170,7 +170,7 @@ def mistakes() -> str:
 
 def result() -> str:
     main = study()["main"]
-    names = ["Cancer type", "Cancer type, new hospital", "EGFR mutation, exploratory"]
+    names = ["Cancer type", "Cancer type, separate dataset", "EGFR mutation, exploratory"]
     a = Art(640, 400, "Checking the evidence did not measurably help",
             " ".join(f"{t}, {m['n']:.0f} patients: {m['estimate']:+.3f}, 95% interval {m['low']:.3f} to {m['high']:.3f}." for t, m in zip(names, main)))
     a.text(28, 44, "Did checking the evidence help? Not measurably.", 25, weight=700)

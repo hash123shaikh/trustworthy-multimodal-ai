@@ -54,9 +54,9 @@ We let the system decline one patient in five, first using only its own confiden
 
 <p align="center"><img src="docs/images/mistakes.svg" width="640" alt="Of the same 410 patients, confidence alone gave 264 right, 64 wrong and 82 declined. With evidence checks: 263 right, 65 wrong and 82 declined."></p>
 
-**The answer was no.** All that reading did not measurably help. We then tested it on 78 patients from a hospital the system had never seen, once, with no second try. No clear difference there either. For a second task, predicting an EGFR mutation, it made things worse.
+**The answer was no.** All that reading did not measurably help. We then tested it on 78 patients from a separate dataset the system had never seen (Lung3, from the same centre as Lung1), once, with no second try. No clear difference there either. For a second task, predicting an EGFR mutation, it made things worse.
 
-<p align="center"><img src="docs/images/result.svg" width="640" alt="Change in error score with evidence checks. Cancer type, 410 patients: -0.005, interval -0.027 to 0.020. New hospital, 78 patients: -0.020, interval -0.087 to 0.041. EGFR, 172 patients, exploratory: +0.075, interval 0.023 to 0.129."></p>
+<p align="center"><img src="docs/images/result.svg" width="640" alt="Change in error score with evidence checks. Cancer type, 410 patients: -0.005, interval -0.027 to 0.020. Separate dataset, 78 patients: -0.020, interval -0.087 to 0.041. EGFR, 172 patients, exploratory: +0.075, interval 0.023 to 0.129."></p>
 
 <sub>AURC measures how many mistakes remain as the system answers more patients; lower is better. An interval that crosses the middle line means no clear difference. A small benefit cannot be ruled out.</sub>
 
@@ -98,7 +98,7 @@ And what to hold against us: the external test is small and has no readings or R
 Open what interests you.
 
 <details>
-<summary><b>The data: three hospital collections, gene activity and PubMed</b></summary>
+<summary><b>The data: three patient collections, gene activity and PubMed</b></summary>
 <br>
 
 All patient data are public and de-identified. No patient data are stored in this repository.
@@ -365,7 +365,7 @@ Every script, input and output: [experiments](experiments/README.md). Docker and
 
 ## Find your way around
 
-<p align="center"><img src="docs/images/strip-all.svg" width="100%" alt="The patient's journey in seven stops: scan, features, prediction, evidence, answer or not, new hospital, app"></p>
+<p align="center"><img src="docs/images/strip-all.svg" width="100%" alt="The patient's journey in seven stops: scan, features, prediction, evidence, answer or not, new dataset, app"></p>
 
 The study follows one patient through seven folders. Every folder has its own guide, and along the journey a map like this one shows where you are.
 
