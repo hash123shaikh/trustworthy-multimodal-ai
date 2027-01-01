@@ -43,7 +43,7 @@ Before the claim checker was tightened, the histology development result was -0.
 
 - Supported fraction is almost always 1, so it separates nothing.
 - Similar-case agreement mostly reflects each hospital's usual diagnosis. A control that knows only that has AURC 0.111, better than every evidence selector (joint 0.144). The apparent gain in Lung1 (-0.072) should not be credited to retrieval.
-- Selectors were fitted on about 66 patients per fold. This study cannot rule out small benefits.
+- Selectors were fitted on about 66 patients per fold for histology and about 28 for EGFR. This study cannot rule out small benefits.
 
 ## Later comparisons (exploratory)
 
