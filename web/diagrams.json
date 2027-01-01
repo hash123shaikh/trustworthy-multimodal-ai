@@ -56,7 +56,7 @@
     {"n": "7", "icon": "pen", "tone": "strong", "t": "Write", "d": "The language model gets facts, passages, CT slices and the prediction."},
     {"n": "8", "icon": "check", "tone": "strong", "t": "Check", "d": "Does the cited source say this?"}]},
    {"cards": [{"tone": "green", "t": "Supported", "d": "Shown with its source"}, {"tone": "red", "t": "Not supported", "d": "Removed, with the reason"}]}]},
- {"id": "uncertainty", "title": "Four kinds of uncertainty", "lead": "A model can be unsure for different reasons. The tested system uses the first two. A later comparison adds the other two.",
+ {"id": "uncertainty", "title": "Four kinds of uncertainty", "lead": "A model can be unsure for different reasons. The tested system uses five signals of the first two kinds. Dropout, source stability and the other two kinds were added in a later comparison.",
   "rows": [
    {"cards": [{"icon": "people", "t": "Patient", "d": "Scan, reading, genes and clinical data"}]},
    {"cards": [
@@ -75,7 +75,7 @@
     {"n": "07", "icon": "chart", "t": "Uncertainty", "d": "Calibration, ensembles, conformal sets"}, {"n": "08", "icon": "check", "t": "Trustworthiness", "d": "Grounding, claim checks, abstention"},
     {"n": "09", "icon": "form", "t": "Evaluation", "d": "Metrics, statistics and ablations"}, {"n": "10", "icon": "screen", "t": "Application", "d": "The app and its case files"}]},
    {"cards": [{"icon": "shield", "tone": "green", "t": "Independent scientific auditor", "d": "Reads only. Checks leakage, statistics, claims and reproducibility."}]}]},
- {"id": "roadmap", "title": "Roadmap and status", "lead": "Each phase ends with a gate. The next phase starts only when the gate is passed.",
+ {"id": "roadmap", "title": "Roadmap and status", "lead": "The phases in order, with the gates set for them. Phases 8 and 9 were finished while one part of phase 7, the check by people, was still open.",
   "list": [
    {"when": "Phase 1", "status": "done", "t": "Research design", "d": "Questions, hypotheses and rules written down before any model was trained."},
    {"when": "Phase 2", "status": "done", "t": "Data engineering", "d": "Patients, exclusions and scan checks. Gate: no patient in both training and test."},

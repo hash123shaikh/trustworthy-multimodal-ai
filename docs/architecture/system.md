@@ -36,7 +36,7 @@ Counts, missing data and leakage safeguards: [datasets.md](../study/datasets.md)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../images/uncertainty-dark.svg">
-  <img alt="Four kinds of uncertainty: A model can be unsure for different reasons. The tested system uses the first two. A later comparison adds the other two." src="../images/uncertainty-light.svg">
+  <img alt="Four kinds of uncertainty: A model can be unsure for different reasons. The tested system uses five signals of the first two kinds. Dropout, source stability and the other two kinds were added in a later comparison." src="../images/uncertainty-light.svg">
 </picture>
 
 The tested system uses predictive and retrieval signals. Distance from the training patients and missing data were added in a later, exploratory comparison:

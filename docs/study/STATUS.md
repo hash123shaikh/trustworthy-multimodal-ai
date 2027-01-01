@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../images/roadmap-dark.svg">
-  <img alt="Roadmap and status: Each phase ends with a gate. The next phase starts only when the gate is passed." src="../images/roadmap-light.svg">
+  <img alt="Roadmap and status: The phases in order, with the gates set for them. Phases 8 and 9 were finished while one part of phase 7, the check by people, was still open." src="../images/roadmap-light.svg">
 </picture>
 
 All planned phases are complete. The external test was run once, at commit 5b530b3, and must not be run again.

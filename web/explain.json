@@ -1,0 +1,648 @@
+{
+ "home": {
+  "lead": "Most medical AI gives an answer and a percentage, but rarely says that it is unsure. This study built a system for lung cancer data that may decline to answer, and asked one question: does checking the evidence behind a prediction help it choose when to decline? This page lets you try the answer yourself before you open any patient.",
+  "blocks": [
+   [
+    "What you see",
+    "Each mark in the picture is one of 410 patients. A filled blue dot is a correct answer, an orange diamond is a wrong answer, and an empty ring is a patient for whom the system gave no answer. The marks are sorted by result, so a position does not stand for one fixed patient. The task is to tell two common lung cancer types apart: adenocarcinoma and squamous cell carcinoma. Every patient was scored by models that had not been trained on that patient."
+   ],
+   [
+    "What you can do here",
+    "Move the slider to choose how many patients get an answer, from 20% to 100%. The system always answers the patients with the lowest estimated risk first. The two buttons change how that risk is estimated. “Confidence only” uses the model's own probability. “With evidence checks” adds four signals: disagreement between five copies of the model, similar past patients, published papers, and the share of sentences in its explanation that passed a source check."
+   ],
+   [
+    "What we found",
+    "With 80% answered, confidence alone gives 264 right and 64 wrong answers. With evidence checks it is 263 right and 65 wrong, and 82 patients get no answer either way. With everyone answered, 96 of 410 predictions are wrong. The evidence checks are slightly ahead at some slider positions and slightly behind at others. Over the whole range the difference is too small to separate from chance."
+   ],
+   [
+    "Keep in mind",
+    "Declining works only when the system can tell its weak predictions from its strong ones. Evidence sounded like a good way to do that, and here it was not. The result is for this data, this model and these checks. A small benefit cannot be ruled out. For the second question, predicting a mutation in the EGFR gene, which some lung cancer drugs target, the evidence checks made the choice worse."
+   ]
+  ],
+  "terms": [
+   [
+    "Abstain",
+    "To give no answer because the estimated risk of error is too high or because both diagnoses remain plausible."
+   ],
+   [
+    "Adenocarcinoma and squamous cell carcinoma",
+    "Two common types of lung cancer that are treated differently."
+   ],
+   [
+    "Calibrated probability",
+    "A probability adjusted on separate patients, so that predictions made with 80% should be right about 80% of the time."
+   ],
+   [
+    "RNA expression",
+    "A measurement of how active each gene is in a tissue sample."
+   ]
+  ]
+ },
+ "cases": {
+  "lead": "The overview counted patients as dots. Here you can open each of them and see what the system said and why. The list answers a practical question: for which patients did the system answer, for which was it cautious, and for which did it stay silent?",
+  "blocks": [
+   [
+    "What you see",
+    "Each row is one real patient from a public, de-identified collection. In the list, green means the system answers, amber means a cautious answer, and red means it abstains, so it gives no answer. The bar shows the estimated risk of error, and the small mark on it is the limit. The four icons stand for CT scan, clinical data (such as age, sex and stage), radiologist reading and RNA expression (gene activity). A pale icon means that type is missing."
+   ],
+   [
+    "What you can do here",
+    "Switch between Cancer type, with 603 cases, and EGFR mutation, with 172. Search by case number or by the diagnosis the model leans towards, or filter by decision. “More filters” covers the hospital, the number of data types and, for cancer type, the patient group. The cancer type list holds 410 development patients, 78 from a separate dataset used for one final test, and 115 with large cell carcinoma, a type the model was never taught."
+   ],
+   [
+    "How the decision is made",
+    "The system abstains if the estimated risk is above the limit, which was set so that 80% of the development patients fall below it. It also abstains when its list of plausible diagnoses does not hold exactly the predicted one. So a low risk bar can still come with a red badge. A cautious answer means that both tests were passed, but the papers found leaned the other way, or fewer than half of the sentences in the explanation were supported by their source."
+   ],
+   [
+    "Why so many cases are red",
+    "Of 172 EGFR cases, 157 get no answer. The method may rule out a mutation only after seeing at least nine mutant calibration patients, and it had about seven, so mutant always stays plausible. For large cell carcinoma, 83 of 115 cases (72%) are red here, but Results reports 34%. Results counts only the risk limit, applied to each of the five models separately. This list uses their combined risk, which stops 61, and the plausible list stops 22 more."
+   ]
+  ],
+  "terms": [
+   [
+    "EGFR mutation",
+    "A change in the EGFR gene that some lung cancer drugs target; patients without it are called wild type."
+   ],
+   [
+    "Plausible diagnoses (conformal set)",
+    "The list of diagnoses the method cannot exclude, built so that it should contain the true one for 90% of patients."
+   ],
+   [
+    "Development patients",
+    "The patients used to build and compare the models, always scored by models that had not seen them in training."
+   ],
+   [
+    "Calibration patients",
+    "A separate part of the development patients, used only to adjust probabilities and to set the risk estimate."
+   ]
+  ]
+ },
+ "case/scan": {
+  "lead": "This is where a case starts: with the patient's own data. The tab shows the CT scan, if there is a usable one, and which of the four data types were available when the prediction was made.",
+  "blocks": [
+   [
+    "What you see",
+    "The viewer shows cross-sections of the chest, 28 per scan, from top to bottom. R and L mark the patient's right and left, so the right side of the body is on the left of the picture, as radiologists usually view it. Air in the lungs looks dark, and soft tissue and bone look light. The list beside it names the data this patient has and marks each missing type."
+   ],
+   [
+    "What you can do here",
+    "Move the slider, or turn the mouse wheel over the picture, to go through the slices. If the collection includes a usable tumour outline, a yellow line appears on the slices that contain tumour. “Show the tumour” switches the line on and off, and “Go to the largest slice” jumps to where the tumour area is biggest. Without an outline, the viewer opens in the middle of the chest. A few patients have no usable CT; the page then says so."
+   ],
+   [
+    "What the model received",
+    "The model was never told where the tumour is. If there was a CT, it got the whole lungs, cropped automatically with a 10 mm margin and resampled to voxels of 3 x 1 x 1 mm. CT-FM, a published network for scans, turned that volume into 512 numbers. Outlines exist for many scans from the patient groups Lung1 and Radiogenomics, but for none from the group Lung3. They are drawn here only to help you find the tumour."
+   ],
+   [
+    "Keep in mind",
+    "The pictures are reduced for the web. The model worked on the full prepared volume, not on these 28 slices. CT was also a weak source for telling the cancer types apart: used alone, it gave an AUROC of 0.50 in Lung1 and 0.62 in Radiogenomics, where 0.5 is guessing. Seeing a tumour clearly on the screen does not mean the model used it."
+   ]
+  ],
+  "terms": [
+   [
+    "CT scan",
+    "A three-dimensional X-ray picture of the body, viewed as a stack of thin slices."
+   ],
+   [
+    "Voxel",
+    "The smallest block of a three-dimensional picture, like a pixel with depth."
+   ],
+   [
+    "Tumour outline",
+    "A line drawn around the tumour by the makers of the dataset, slice by slice."
+   ],
+   [
+    "AUROC",
+    "The chance that the model ranks a random patient of one class above a random patient of the other; 0.5 is guessing and 1 is perfect."
+   ]
+  ]
+ },
+ "case/why": {
+  "lead": "The scan shows what went in. This tab shows the reasons given for the prediction and lets you check each one. It separates two things that are easily mixed up: text written by a language model, and the recorded facts and published papers it had to cite.",
+  "blocks": [
+   [
+    "What you see",
+    "The Explanation panel holds short claims. Some repeat a recorded fact about the patient, some report what a paper says, and one usually states the model's prediction and probability. Each claim names its source. Codes starting with P point to patient facts and codes starting with L to literature. The Sources panel shows them word for word, and papers link to their PubMed page."
+   ],
+   [
+    "What you can do here",
+    "Select a citation such as P1 or L1 and its source lights up, so you can compare the two yourself. If the checker removed claims, a line below the list lets you open them. Each removed claim is crossed out and comes with the reason, for example that the source contradicts it or does not clearly say it."
+   ],
+   [
+    "How it was made",
+    "Qwen3-VL-4B, a model that reads text and pictures, wrote the claims after the prediction was finished. It received up to eight facts, up to four passages and three CT slices, and was told to add nothing from memory or from the image. A patient fact must match the record exactly. For a literature claim, a second model, DeBERTa, must give at least 0.5 probability that the passage supports it."
+   ],
+   [
+    "Keep in mind",
+    "“Supported” means that the source says so. It does not mean the source is right, or that the prediction is right. In the cancer type task, when every claim was supported, the prediction was still wrong in 24% of patients, about the same as in all 410 (23%). The check is automatic, and people have not yet verified it. The explanation never changes the prediction, and it does not show how the model reached it."
+   ]
+  ],
+  "terms": [
+   [
+    "Language model",
+    "A program that writes text; here it only puts the listed evidence into sentences."
+   ],
+   [
+    "PubMed",
+    "A public database of medical research papers and their abstracts."
+   ],
+   [
+    "Passage",
+    "A short piece of a paper's abstract, here three sentences, quoted without changes."
+   ]
+  ]
+ },
+ "case/signals": {
+  "lead": "The explanation is for the reader. This tab shows what the system itself used to decide how much to trust the prediction: five numbers that are combined into one estimated risk of error.",
+  "blocks": [
+   [
+    "What you see",
+    "Each row is one signal, with its value and a bar. The dark mark shows the middle value (median) of the development patients, who were used to build and compare the models, so you can see whether this case is typical. For most signals a longer bar is better. Disagreement is the exception: there, a longer bar means the five models differ more. “Not available” means the signal could not be computed."
+   ],
+   [
+    "What each signal measures",
+    "Model probability is how sure the model is, adjusted so that 80% should be right about 80% of the time. Disagreement is the spread of the five models' probabilities. Similar past patients is the share, among the ten most similar training patients, who had the predicted diagnosis. Literature support is the average direction of the papers found, from −1 (against the prediction) to +1 (for it). “Claims backed by their source” counts the explanation's checked sentences and leaves out the claim that only repeats the prediction."
+   ],
+   [
+    "How they become one risk",
+    "A logistic model combines the five signals. It learned from separate patients, kept aside for calibration, which values go together with wrong predictions, and it gives the risk of error shown at the top. Patients outside the development group get the average of five such models. If that risk is above the limit, the system abstains. A second rule, the list of plausible diagnoses, can lead to the same decision even when all five signals look good."
+   ],
+   [
+    "What we found",
+    "For cancer type, two evidence signals gave little real help. The share of supported claims was 100% for 376 of the 410 development patients, so it could hardly separate right from wrong. Agreement among similar patients mostly reflected which cancer is usual at that hospital. Afterwards we tested a simple rule that knew only confidence and that usual diagnosis. Its error score, where lower is better, was 0.111, against 0.144 for all five signals."
+   ]
+  ],
+  "terms": [
+   [
+    "Signal",
+    "A number that may warn of a wrong prediction."
+   ],
+   [
+    "Median",
+    "The middle value: half of the patients are above it and half below."
+   ],
+   [
+    "Logistic model",
+    "A simple formula that turns several numbers into one probability."
+   ]
+  ]
+ },
+ "case/truth": {
+  "lead": "The last tab compares the system with the study records. It is hidden behind a button on purpose: read the evidence first, decide whether you would trust the prediction, and only then look.",
+  "blocks": [
+   [
+    "What you can do here",
+    "Press “Show the true diagnosis”. You will see the recorded diagnosis and whether the model was right. If the system abstained, the text speaks of its leaning, because no answer was given. For a patient with large cell carcinoma neither of the two possible answers could be right, since the model was never taught that type. Silence is the only good result there."
+   ],
+   [
+    "Where the truth comes from",
+    "The cancer type and the EGFR status (whether this gene is mutated) come from the clinical tables of the public collections. The diagnoses of other patients trained the models; this patient's diagnosis only scores the result. This patient's own record was not used to train the models that made this prediction. Patients with a missing or unclear diagnosis were left out of the study."
+   ],
+   [
+    "How often each decision was right",
+    "Among the 410 development patients for cancer type, 143 of 170 plain answers (green) were right, or 84%. Of 80 cautious answers (amber), 65 were right, or 81%. Of the 160 cases without an answer, the leaning would have been right in 106, or 66%. So abstaining removed weaker predictions, but it also held back many correct ones. For EGFR, only 10 of the 15 answers were right."
+   ],
+   [
+    "Keep in mind",
+    "One case proves nothing about the system in either direction. A right prediction can come with poor reasons, and a wrong one can come with well-sourced sentences. That is why the study's conclusions rest on all patients together. The Results pages show them, including the parts that did not work."
+   ]
+  ],
+  "terms": [
+   [
+    "Leaning",
+    "The diagnosis the model found more likely, shown even when the system does not answer."
+   ]
+  ]
+ },
+ "results/main": {
+  "lead": "The case pages show single patients. This page answers the main question for all of them: does the system make fewer mistakes when it also looks at the evidence (similar past patients, published papers and a check of its explanation) before it decides to answer? We wrote the question, the measure and the rule for success down before any model was trained.",
+  "blocks": [
+   [
+    "How to read the curves",
+    "The horizontal axis is the share of patients that get an answer, and the vertical axis is the share of those answers that are wrong. Both lines should fall towards the left, where only the cases with the lowest estimated risk of error are answered. The solid blue line uses confidence only. The dashed orange line adds the evidence checks. Point at the chart for the patient counts, and use the buttons to switch to EGFR mutation, a gene change that some lung cancer drugs target."
+   ],
+   [
+    "How to read the three results",
+    "The second chart turns each pair of curves into one number: the change in error score, called AURC. Left of zero means that the evidence checks helped. The dot is our estimate and the line is its 95% interval, from 2,000 repeated random draws of the patients. Success was defined in advance: the whole interval had to lie left of zero."
+   ],
+   [
+    "What we found",
+    "For cancer type in the 410 patients used for development, the change was −0.005, with an interval from −0.027 to 0.020. In 78 patients of the separate external dataset it was −0.020, from −0.087 to 0.041. Both intervals include zero, so no benefit was shown. For EGFR in 172 patients it was +0.075, from 0.023 to 0.129. The whole interval is on the wrong side: the checks made it worse."
+   ],
+   [
+    "Keep in mind",
+    "No measurable benefit is not proof of no effect. The external group is small and its interval is wide, so a modest gain or loss would fit as well. That test was run once, after the code was frozen, and will not be repeated. The EGFR question was marked exploratory from the start, because only 43 of its 172 patients have the mutation."
+   ]
+  ],
+  "terms": [
+   [
+    "AURC",
+    "Area under the risk-coverage curve: the average error rate over all shares of patients answered; lower is better."
+   ],
+   [
+    "95% interval",
+    "The range of values that fits the data reasonably well; if it includes zero, the direction of the effect is not clear."
+   ],
+   [
+    "External test",
+    "A single final test on a dataset that was never used to train or tune the models."
+   ]
+  ]
+ },
+ "results/hospitals": {
+  "lead": "The main result compares two ways of deciding when to answer. This page looks at the foundation below it: how good the predictions are in each patient group (Lung1, Radiogenomics and Lung3), whether the system notices a cancer it was never taught, and whether its list of plausible diagnoses keeps its promise.",
+  "blocks": [
+   [
+    "Accuracy by hospital",
+    "The first chart shows AUROC: how often the model ranks a random patient of one type above one of the other (0.5 is guessing). For the cancer type it is 0.91 in Radiogenomics but only 0.58 in Lung1, where the interval from 0.49 to 0.67 includes guessing. In Lung3 it is 0.63, from 0.50 to 0.75. For EGFR mutation in Radiogenomics it is 0.81. Data explain part of the gap: only Radiogenomics has RNA (0.97 alone, in 127 patients) and radiologist readings (0.74 alone)."
+   ],
+   [
+    "A cancer it was never taught",
+    "Large cell carcinoma, a third type of lung cancer, should always get no answer. The second chart counts how often the risk limit alone says stop: 34% on average over the five models, against 27% for ordinary Lung1 patients. So the system barely noticed. The Cases page gives no answer to 83 of 115 (72%), because it uses one combined risk, which rises when the models disagree, and adds the rule about plausible diagnoses. That is not recognition: there, 119 of 203 ordinary Lung1 patients (59%) get no answer either."
+   ],
+   [
+    "The list of plausible diagnoses",
+    "The third chart checks a promise. The list holds every diagnosis the system cannot exclude, and it should contain the true one for 90% of patients, marked by the dark line. It falls short for the less common diagnosis in each group: 75% for adenocarcinoma in Lung1, 83% for squamous cell carcinoma in Radiogenomics and 80% for squamous cell carcinoma in Lung3. An average over all patients would hide these failures."
+   ],
+   [
+    "Why we report each hospital alone",
+    "The mix of cancers differs: 83% of the Radiogenomics patients have adenocarcinoma, but only 25% in Lung1. A rule that knows nothing except the hospital reaches an AUROC of 0.78 on the combined data, which would look like skill. Lung3 is a separate dataset but comes from the same centre as Lung1, so it does not show how the system would do elsewhere."
+   ]
+  ],
+  "terms": [
+   [
+    "Coverage of the list",
+    "The share of patients whose true diagnosis is in the list of plausible diagnoses."
+   ],
+   [
+    "Less common diagnosis",
+    "The cancer type that fewer patients have in that hospital's group; it does not mean a rare disease."
+   ]
+  ]
+ },
+ "results/later": {
+  "lead": "The main result was that evidence checks did not help the system choose when to answer, so we looked for reasons and for better settings. This page shows those later checks. We wrote the plan down before computing them, but the main answer was already known, so they are exploratory: they give ideas for the next study and do not change the conclusion.",
+  "blocks": [
+   [
+    "How to read it",
+    "There are six charts. Each dot is the change against the comparison named above its chart, and the line is the 95% interval. Here right of zero means better, the opposite of the main result chart, because these scores rise when things improve. An interval that crosses zero shows no clear difference. “Show the numbers” opens the exact values and the patient counts."
+   ],
+   [
+    "Spotting wrong predictions, and combining data",
+    "The first chart adds signals from similar patients and papers to the model's own uncertainty. For cancer type the gain is unclear: +0.023, from −0.032 to 0.083. For EGFR mutation, a gene change that some drugs target, it is worse: −0.075, from −0.140 to −0.014. The second chart tries four other ways to combine the data types. None is clearly better. Contrastive fusion, which also learns to match each scan with its own reading, comes closest, with +0.019 for cancer type, from −0.003 to 0.044."
+   ],
+   [
+    "Other encoders, and other passages",
+    "Six other image networks and three other text networks replaced CT-FM (for scans) or MedCPT (for text) inside the same model, and none was clearly better. Longer passages look more promising. For cancer type, five sentences instead of three made the papers point to the true diagnosis more reliably (AUROC): +0.109, from 0.051 to 0.173. For EGFR the same change gave +0.004, so the lead did not repeat."
+   ],
+   [
+    "Keep in mind",
+    "The six charts hold 48 comparisons, and we made no correction for that number. With so many, a few intervals will miss zero by chance alone. All of them use the development patients; the external dataset was not touched again. We did not change the system because of these results. A promising setting has to be tested on other patients first."
+   ]
+  ],
+  "terms": [
+   [
+    "Exploratory",
+    "Done to find ideas, after the main result was known, so it cannot count as proof."
+   ],
+   [
+    "Encoder",
+    "A network that turns a scan or a text into a list of numbers that another model can use."
+   ],
+   [
+    "Fusion",
+    "The step that combines several types of data into one prediction."
+   ],
+   [
+    "Reranking",
+    "A second, slower model puts the passages that were found into a better order."
+   ],
+   [
+    "Error AUROC",
+    "How well a risk estimate separates wrong predictions from right ones; 0.5 is chance."
+   ]
+  ]
+ },
+ "results/steps": {
+  "lead": "This page asks what each part of the system adds. It goes from simple models on clinical data (B1) to the full system (B8), always with the same patients. If a simple step does as well as the full system, you should be able to see it.",
+  "blocks": [
+   [
+    "How to read the tables",
+    "There is one table for cancer type, with 406 patients, and one for EGFR mutation (a gene change that some drugs target), with 170. Only patients with a usable CT are included. The AUROC column says how well the model separates the two classes inside a hospital. The last column is the share of wrong answers when the model answers the 80% of patients it is surest about. Higher is better for AUROC, lower is better for the error."
+   ],
+   [
+    "The steps",
+    "B1 and B2 use clinical data only. B3 uses only the CT, once with a fine-tuned network and once with a small 3D network trained from scratch. B4 and B5 combine CT and clinical data in two ways. B6 is the study's model with all data types. B7 adds the votes of similar patients and papers. B8 changes only how the risk is estimated, so its AUROC equals that of B7."
+   ],
+   [
+    "What we found",
+    "For cancer type, using all data types helped. AUROC rose from 0.62 with clinical data to 0.73, a gain of 0.109 with an interval from 0.030 to 0.186. For EGFR there was no gain: 0.76 with clinical data alone and 0.76 with everything. Smoking history carries most of that signal. Adding similar patients and papers in B7 did not improve the prediction in either task."
+   ],
+   [
+    "Keep in mind",
+    "The two columns can disagree. For cancer type, the error is counted over both hospitals together, so a model can lower it by recognising the hospital and its usual diagnosis. AUROC within hospitals does not reward that. For example, the fine-tuned CT network has a low error of 22%, but an AUROC of only 0.62. These steps were added later and are exploratory."
+   ]
+  ],
+  "terms": [
+   [
+    "Boosted trees",
+    "A model built from many small decision trees, each correcting the ones before it."
+   ],
+   [
+    "Fine-tuned network",
+    "A network trained earlier on other pictures and then trained further on these scans."
+   ],
+   [
+    "CNN",
+    "Convolutional neural network, a common type of model for pictures."
+   ],
+   [
+    "Gated fusion",
+    "A way to combine data in which the model learns how much weight each type gets."
+   ]
+  ]
+ },
+ "results/limits": {
+  "lead": "The pages before this one show what we measured. This one says how far those numbers can carry a conclusion. Each line in the list names a weakness, and the text below explains what it changes.",
+  "blocks": [
+   [
+    "The checker has not been checked by people",
+    "Software decides whether a source supports a claim. In a test with 480 claims that should have been rejected, it let 4 through. But the true claims in that test were copied word for word, so real claims are harder. In the study itself, one sentence that appears in the explanations of 94 patients passed with a score of 0.501, where the limit is 0.5. Passes this close to the limit should not be trusted."
+   ],
+   [
+    "The groups are small",
+    "For cancer type, each risk estimate was fitted on about 66 patients, which is few for the five signals it combines. For EGFR mutation, a gene change that some drugs target, it was only about 28. The external dataset has 78 patients. With numbers like these, a small benefit can stay hidden. That is why we write “no measurable benefit”, and not that evidence checks cannot work."
+   ],
+   [
+    "The external test covers only part of the system",
+    "The external test used a separate patient group, Lung3. For it the study had CT, sex and tumour stage, but no gene activity (RNA), no radiologist readings and no age. So the test says little about how the full system works with all four data types. It also comes from the same centre as Lung1. It is a separate set of patients, but it does not show what would happen with other scanners, other doctors or another population."
+   ],
+   [
+    "The intervals are too narrow",
+    "The 95% intervals come from drawing the patients again and again while the trained models stay the same. Training again would add more variation, and the intervals leave that out. Also, CT-FM, the network that reads the scans, was pretrained without labels on public scans that probably include these collections. So its features may fit these patients slightly better than they would fit others."
+   ]
+  ],
+  "terms": [
+   [
+    "Bootstrap",
+    "A way to estimate uncertainty by drawing patients from the same group many times, with repeats."
+   ],
+   [
+    "Pretrained",
+    "Trained earlier on other data and then used here without further training."
+   ]
+  ]
+ },
+ "how/system": {
+  "lead": "The results say what happened. These pages explain how the system was built. This first one follows a patient from the raw data at the top to one of three possible outcomes at the bottom.",
+  "blocks": [
+   [
+    "How to read the diagram",
+    "Read it from top to bottom. The first row shows the four data types and the second row the method that turns each into numbers. Matching colours belong together, for example blue for CT. In the middle, attention fusion makes the prediction. Below it the evidence is collected, the explanation is written and checked, and the five signals lead to an answer (green), a cautious answer (amber) or no answer (red)."
+   ],
+   [
+    "The prediction",
+    "CT-FM turns the scan into 512 numbers, and MedCPT turns the radiologist reading into 768. Both are used as published. PCA then shortens the scan, the reading and the 2,000 genes to 32, 16 and 16 values. The fusion model gives each data type a weight, and a missing type gets exactly zero. During training, each type was hidden at random with probability 0.3, so the model learned to work with gaps."
+   ],
+   [
+    "The evidence path",
+    "Evidence is collected only after the prediction exists, and it can never change it. The language model sees the patient facts, the papers, three CT slices and the prediction. It does not see the similar patients, because they serve only as a signal. This separation is deliberate: generated text cannot alter the probability, and the effect of the evidence on the decision to answer can be measured on its own."
+   ],
+   [
+    "Training and testing",
+    "The 410 patients were divided into five parts. Each part was tested by models trained on the others, and the whole procedure was repeated five times. A fifth of the patients outside the test part was kept for calibration, the adjustment of the probabilities. In training, patients were weighted so that hospital and diagnosis were unrelated, and recognising the hospital would not pay. The main result uses the first of the five repeats."
+   ]
+  ],
+  "terms": [
+   [
+    "CT-FM",
+    "A published network for 3D CT scans, trained without labels on 148,000 public scans."
+   ],
+   [
+    "MedCPT",
+    "A published model that turns medical text into numbers, so that similar meanings lie close together."
+   ],
+   [
+    "PCA",
+    "A method that squeezes many numbers into a few that keep most of the differences between patients."
+   ],
+   [
+    "Attention",
+    "A mechanism that lets a model decide how much weight to give each input."
+   ]
+  ]
+ },
+ "how/pillars": {
+  "lead": "The system page showed the parts. This page says which of them belong to the question of the study. None of the three pillars is new on its own; the study tests what happens when they work together on real patients with missing data.",
+  "blocks": [
+   [
+    "The three pillars",
+    "Multimodal learning combines scans, readings, genes and clinical data, even when some are missing. Evidence-grounded retrieval finds sources and measures whether they support the prediction. Trust and uncertainty estimates the risk of error, removes unsupported claims and allows the system to stay silent. The box at the bottom joins them into one question about knowing when not to answer."
+   ],
+   [
+    "What others had already done",
+    "Our first literature search found earlier work that uses the quality of the evidence to decide when to give no answer, but mostly for answering questions about text. In the abstracts we read, we did not see it joined with a model for individual patients whose probabilities are calibrated (adjusted to match how often it is right), several data types, missing data and separate results for less common diagnoses. That search was brief, so we do not claim to be the first."
+   ],
+   [
+    "The answer",
+    "For this study, the answer to the central question is no. Judging prediction, evidence and uncertainty together did not measurably improve the choice for cancer type, and it made the choice worse for EGFR mutation, a gene change that some drugs target. The first pillar did help on its own: for cancer type, all data types together did better than clinical data alone. That comparison was made later and is exploratory."
+   ],
+   [
+    "Why a negative answer is useful",
+    "It shows that two attractive ideas are not the same as a safety check. A well-sourced explanation can sit on top of a wrong prediction. And agreement among similar patients can simply repeat what is common at a hospital. Another team that builds such a system can test for both problems from the start, with the simple comparison rules used here."
+   ]
+  ],
+  "terms": [
+   [
+    "Multimodal",
+    "Using several types of data about the same patient."
+   ],
+   [
+    "Evidence-grounded",
+    "Tied to sources that a reader can open and check."
+   ]
+  ]
+ },
+ "how/data": {
+  "lead": "Before any model can be trusted, the data must be clean and the test must be fair. This page shows the five steps from the raw files to the patients used in the study, and the rules that keep test patients out of training.",
+  "blocks": [
+   [
+    "Where the data come from",
+    "The scans and clinical tables come from three public collections in The Cancer Imaging Archive: Lung1, Radiogenomics and Lung3. The RNA data belong to Radiogenomics patients and come from the public dataset GSE103584. All patients are real and were de-identified before release. Radiogenomics is the only group for which the study had radiologist readings, gene activity (RNA) and EGFR status, that is, whether this gene is mutated."
+   ],
+   [
+    "What was checked and prepared",
+    "Each scan was cropped to the lungs. The crop was compared with 461 tumour outlines to be sure that no tumour was mostly cut off. Four scans showed mainly the abdomen, so their CT counts as missing. A search for repeated scans found none. Stage codes were put on one scale, because one hospital writes T2a where another writes T2. Coded readings became sentences through a fixed template."
+   ],
+   [
+    "Who ended up in the study",
+    "For cancer type there are 410 development patients: 203 from Lung1 and 207 from Radiogenomics. The external test has 78 patients from Lung3, and 115 patients have large cell carcinoma. Only 117 of the 410 have all four data types, while 213 have just CT and clinical data. For EGFR there are 172 patients, 43 of them with the mutation."
+   ],
+   [
+    "How the test stays fair",
+    "A patient is never in both training and test. Scaling, the choice of genes and PCA (which shortens long lists of numbers) are fitted again in every round, on training patients only. The search for similar patients can find training patients only. Clinical columns come from a fixed list, so survival, treatment and the hospital name can never become inputs. When the diagnoses were shuffled as a check, AUROC within each hospital fell to about chance."
+   ]
+  ],
+  "terms": [
+   [
+    "De-identified",
+    "Names and other details that point to a person were removed."
+   ],
+   [
+    "Leakage",
+    "When information from test patients slips into training and makes results look better than they are."
+   ],
+   [
+    "Checksum",
+    "A short code that changes if a file changes, used to confirm that it is the right file."
+   ],
+   [
+    "Stage (T and N)",
+    "Codes for how large or far-reaching the tumour is (T) and whether lymph nodes are affected (N)."
+   ]
+  ]
+ },
+ "how/rag": {
+  "lead": "On the case pages, every literature claim has a source. This page shows where those sources come from: how papers are collected, searched, weighed and turned into checked sentences. The method is called retrieval-augmented generation, or RAG.",
+  "blocks": [
+   [
+    "Prepared once: steps 1 to 3",
+    "Seven fixed PubMed searches about lung cancer, none of them about a patient, gave 2,034 abstracts. We left out 21 that may describe the same patients as our data. The rest were cut into 10,113 overlapping passages of three sentences. Two indexes cover them: one finds the same words, the other finds similar meaning. Generated text can never enter either index."
+   ],
+   [
+    "For each patient: steps 4 to 6",
+    "Each recorded finding about the patient, such as a tumour with a smooth edge, becomes one search. The 50 best results of each index are merged, and eight passages stay, at most one per paper. A separate checking model then compares every passage with two opposite statements, one for each diagnosis. The passages that are clearest are kept, whichever side they favour, so the search cannot pick only papers that agree with the prediction."
+   ],
+   [
+    "Write and check: steps 7 and 8",
+    "The writing model is told to give exactly one sentence about the prediction, at most three about the patient and at most two about the literature. It always picks the most likely word, so a rerun gives the same text. Each claim is then compared with its source. Supported claims (green box) are shown. The others (red box) are removed and listed with the reason."
+   ],
+   [
+    "Does the search work?",
+    "Partly. When given the title of a paper, it put that paper first in 77% of 400 tries. But it is not stable: after rewording the question, only 16% of the passages for a cancer type finding stayed the same, and 44% for EGFR mutation, a gene change that some drugs target. Nobody has yet judged whether the passages suit each patient, so we cannot say how good the search is."
+   ]
+  ],
+  "terms": [
+   [
+    "Index",
+    "A prepared list that makes a large collection of text quick to search."
+   ],
+   [
+    "BM25",
+    "A standard way to rank texts by the words they share with the question."
+   ],
+   [
+    "FAISS",
+    "A software library that finds the nearest lists of numbers, used here to search by meaning."
+   ],
+   [
+    "Entailment",
+    "The judgement that one text supports what another text says."
+   ]
+  ]
+ },
+ "how/uncertainty": {
+  "lead": "Evidence is one reason to trust or doubt a prediction. This page sorts the possible reasons for doubt into four kinds, because a model can be unsure in different ways and each way needs its own measurement.",
+  "blocks": [
+   [
+    "The four kinds",
+    "Predictive uncertainty asks whether the model itself is undecided. Retrieval uncertainty asks whether the sources are clear and agree. An unfamiliar patient lies far from everything in the training data. Missing data means that some of the four data types are not there. A patient can be easy in one sense and difficult in another, for example with complete data but an unusual tumour."
+   ],
+   [
+    "What the tested system used",
+    "The tested system used five signals from the first two kinds. Confidence and disagreement are predictive. Agreement of similar patients, literature support and the share of supported claims come from retrieval. The other measures in the diagram came later: dropout, the closeness and stability of the sources, distance from the training patients, and the number of missing data types. They belong to an exploratory comparison."
+   ],
+   [
+    "What we found",
+    "Adding the other three kinds to predictive uncertainty gave no clear gain in spotting wrong predictions. The change in error AUROC, which says how well wrong predictions are told from right ones, was +0.027 for cancer type, from −0.030 to 0.086, and −0.044 for EGFR, from −0.112 to 0.023. Predictive uncertainty alone reached 0.67 and 0.73, where 0.5 is chance. So the extra measures added little that we could show."
+   ],
+   [
+    "Where it fails",
+    "The weak point is patients with the less common diagnosis. There, predictive uncertainty did no better than chance at finding the mistakes: 0.47 for cancer type in 86 patients, and 0.38 for EGFR in the 43 patients who have this gene mutation. Mistakes were also most frequent there: 41% and 63% of the predictions were wrong. Missing data looked useful alone, but it can simply reveal the hospital, because hospitals differ in which data they have."
+   ]
+  ],
+  "terms": [
+   [
+    "Predictive uncertainty",
+    "Doubt that shows in the model's own output, such as a probability close to 50%."
+   ],
+   [
+    "Ensemble",
+    "Several copies of a model trained from different starting points; their differences show how settled the answer is."
+   ],
+   [
+    "Monte Carlo dropout",
+    "Running one model many times with random parts switched off, to see how much its answer moves."
+   ]
+  ]
+ },
+ "how/agents": {
+  "lead": "This page is about how the project can be continued, not about how patients are predicted. It shows a set of written roles for AI coding assistants. They were added after the study, so they have no part in the results you saw.",
+  "blocks": [
+   [
+    "What you see",
+    "At the top is the orchestrator, which plans the work, gives out tasks and decides what is accepted. Below it are ten specialists, numbered 01 to 10, from data engineering to the application. At the bottom, in green, is an independent auditor. That makes 12 roles. Each one is a text file that says what the role owns, which rules it follows and when its work is done."
+   ],
+   [
+    "How they work together",
+    "Each file in the project has one owner at a time, so two agents never change the same file at once. Every finished task ends with a report of 13 items, including the result with its interval, what failed and what was fitted on which patients. The auditor can only read. It looks for leakage (test data slipping into training), wrong statistics and claims that do not match the reports."
+   ],
+   [
+    "What they may not do",
+    "Five rule files cover data governance, scientific method, code, testing and model evaluation. Settings block direct runs of the external test and edits to the generated reports. New comparisons must be written into the protocol before they are computed. Negative results and failed runs must be reported like any other."
+   ],
+   [
+    "Keep in mind",
+    "These agents are different from the language model that writes the explanations. That model is part of the tested system; the agents are helpers for programming and checking. An auditor made of software does not replace independent people either. The claims and search results still need human judges."
+   ]
+  ],
+  "terms": [
+   [
+    "Agent",
+    "An AI assistant that is given a role, tools and rules, and then works on a task step by step."
+   ],
+   [
+    "Claude Code",
+    "The programming assistant for which these role files were written."
+   ],
+   [
+    "Protocol",
+    "The written plan of the study, with every later change dated."
+   ]
+  ]
+ },
+ "how/roadmap": {
+  "lead": "The last page shows the order of the work and what is still open. It is there so that you can judge which parts are finished and which conclusions must wait.",
+  "blocks": [
+   [
+    "How to read the list",
+    "Each row is a phase, with a short description and a status: done, partly done or next. Several phases name a gate, a condition that had to hold at the end. For data engineering, for example, no patient may be in both training and test. For RAG, the search for sources, no test patient may be found by the search."
+   ],
+   [
+    "What is finished",
+    "Research design, data, models for one data type, the combined model, the search for sources, uncertainty, the external test and this application are done. The order matters for two of them. The questions and the rule for success were written down before any model was trained. The external test ran once, only after the code was frozen, and it stays closed."
+   ],
+   [
+    "What is still open",
+    "Phase 7 is only partly done. The claim checker and the tests with removed, swapped and contradicted papers are finished, but people still have to judge a sample of claims and search results. The blinded sheets for this are prepared and not yet filled in. The external test and the application were completed while this human check was still open."
+   ],
+   [
+    "What comes next",
+    "Phase 10 needs more patients before any stronger claim can be made. One candidate is TCGA, a public cancer collection with pathology reports, genes and mutations, though few of its patients have CT. The best idea to test there is longer text passages for the literature search. It looked better for cancer type here, but not for EGFR, so it is a lead and not a result."
+   ]
+  ],
+  "terms": [
+   [
+    "Gate",
+    "A condition that must be met before the work moves on."
+   ],
+   [
+    "Frozen code",
+    "Code saved in a fixed version, so that nothing can be adjusted after the result is seen."
+   ],
+   [
+    "Blinded sheet",
+    "A list for human judges that hides what the system decided."
+   ]
+  ]
+ }
+}

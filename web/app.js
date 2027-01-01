@@ -45,10 +45,15 @@ const segment = (label, options, value, pick) => {
   return box;
 };
 
+// The explanations of every page are in explain.json.
+const opening = id => explain[id] ? h("p", { class: "opening" }, explain[id].lead) : null;
+const about = id => explain[id] ? h("section", { class: "explain", "aria-label": "Explanation" }, h("div", {}, explain[id].blocks.map(([t, d]) => h("article", {}, h("h3", {}, t), h("p", {}, d)))),
+  explain[id].terms.length > 0 && h("dl", {}, explain[id].terms.map(([t, d]) => h("div", {}, h("dt", {}, t), h("dd", {}, d))))) : null;
+
 // A long page as tabs, one shown at a time. Each tab has its own address, for example #/results/later.
 function tabs(path, items, open, label, picked) {
   const bar = h("nav", { class: "tabs", "aria-label": label }), pager = h("nav", { class: "pager", "aria-label": "Back and next" }), at = Math.max(0, items.findIndex(x => x[0] === open));
-  const panes = items.map(([id, , ...kids]) => h("div", { class: "pane", id: `tab-${id}`, tabindex: "-1" }, ...kids));
+  const panes = items.map(([id, , ...kids]) => h("div", { class: "pane", id: `tab-${id}`, tabindex: "-1" }, opening(`${path.split("/")[0]}/${id}`), ...kids, about(`${path.split("/")[0]}/${id}`)));
   const box = h("div", { class: "tabbed" }, bar, ...panes, pager);
   const link = (i, cls, text) => h("a", { class: cls, href: `#/${path}/${items[i][0]}`, onclick: e => {
     if (e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -69,7 +74,7 @@ function tabs(path, items, open, label, picked) {
 }
 
 const base = "data";
-let index, study, drawn;
+let index, study, drawn, explain;
 const cache = new Map();
 async function json(path) {
   if (!cache.has(path)) {
@@ -108,7 +113,7 @@ function home() {
     h("div", { class: "hero" }, h("div", {}, h("h1", {}, "When should a medical AI say it doesn’t know?"),
       h("p", { class: "lead" }, "This system reads lung cancer data, shows the evidence behind each statement, and can decline to answer."),
       h("p", { class: "finding" }, h("b", {}, "What we found: "), "checking the evidence did not measurably improve its choice of when to decline. Switch between the two methods here and the picture barely changes."),
-      h("a", { class: "go", href: "#/cases/histology" }, "Explore the patients")), dial()),
+      h("a", { class: "go", href: "#/cases/histology" }, "Explore the patients")), dial()), opening("home"), about("home"),
     h("section", { class: "block" }, h("h2", {}, "How a case moves through the system"), flow()),
     h("section", { class: "block" }, h("h2", {}, "The study in four numbers"), h("dl", { class: "facts" }, [
       [study.curves.histology.n, "patients from two hospitals used for development"], [study.main[1].n, "patients from a separate dataset, tested only once"],
@@ -133,7 +138,7 @@ function cases(task) {
   const list = h("div", { class: "list" }), more = h("div", { class: "more" }), count = h("p", { class: "soft", "aria-live": "polite" });
   const draw = () => {
     const hits = t.cases.filter(c => matches(c, task));
-    count.textContent = `${hits.length} of ${t.cases.length} cases. The mark on each risk bar is the limit: above it, the system abstains.${filters.group && filters.group !== "development" ? " The app uses this one limit for everyone. The test itself used a separate limit for each of its five models, so the share of abstentions in Results is different." : ""}`;
+    count.textContent = `${hits.length} of ${t.cases.length} cases. The mark on each risk bar is the limit: above it, the system abstains.${filters.group && filters.group !== "development" ? " The list compares this limit with one combined risk for each patient. The test itself compared the same limit with the risk of each of its five models separately, so the share of abstentions in Results is different." : ""}`;
     list.replaceChildren(h("div", { class: "row head", "aria-hidden": "true" }, ["Case", "Decision", "Model leans towards", "Estimated risk of error", "Data", "Hospital"].map(x => h("span", {}, x))),
       ...(hits.length ? hits.slice(0, shown).map(c => h("a", { class: "row", href: `#/case/${c.id}` }, h("b", { class: "num" }, `Case ${String(c.n).padStart(3, "0")}`), h("span", {}, badge(c.action)), h("span", {}, cap(t.classes[c.pred])),
         h("span", { class: "strip" }, gauge(c.risk, t.threshold), h("b", {}, pct(c.risk))), mods(c), h("span", { class: "soft" }, c.hospital)))
@@ -144,14 +149,14 @@ function cases(task) {
   const pick = (k, label, options) => h("label", {}, label, h("select", { onchange: e => { filters[k] = e.target.value; shown = 20; draw(); } }, options.map(([v, x]) => h("option", { value: v, selected: filters[k] === v }, x))));
   const n = a => t.cases.filter(c => c.action === a).length;
   draw();
-  return ["Cases", "cases", h("div", {}, h("h1", {}, "Cases"), h("div", { class: "bar" },
+  return ["Cases", "cases", h("div", {}, h("h1", {}, "Cases"), opening("cases"), h("div", { class: "bar" },
     segment("Question", [["histology", "Cancer type"], ["egfr", "EGFR mutation"]], task, v => { location.hash = `#/cases/${v}`; }),
     h("label", {}, "Search", h("input", { type: "search", value: filters.q, placeholder: "Case number or diagnosis", oninput: e => { filters.q = e.target.value; shown = 20; draw(); } })),
     pick("action", "Decision", [["", "All decisions"], ...Object.entries(DECISION).map(([k, v]) => [k, `${v} (${n(k)})`])]),
     h("details", { class: "filters", open: !!(filters.group || filters.hospital || filters.mods) }, h("summary", {}, "More filters"), h("div", {}, task === "histology" && pick("group", "Patients", [["", "All patients"], ...Object.entries(GROUP)]),
     pick("hospital", "Hospital", [["", "All hospitals"], ...[...new Set(t.cases.map(c => c.hospital))].sort().map(x => [x, x])]),
     pick("mods", "Data available", [["", "Any"], ...[4, 3, 2, 1].map(k => [String(k), k === 4 ? "All four types" : k === 1 ? "One type" : `${k} types`])])))), count,
-    task === "egfr" && h("p", { class: "soft" }, "It abstains on most EGFR cases: with so few mutant patients to calibrate on, it can almost never rule a mutation out."), h("br"), list, more)];
+    task === "egfr" && h("p", { class: "soft" }, "It abstains on most EGFR cases: with so few mutant patients to calibrate on, it can almost never rule a mutation out."), h("br"), list, more, about("cases"))];
 }
 
 /* ---------- one case ---------- */
@@ -276,7 +281,7 @@ function results(open) {
       ...["histology", "egfr"].map(t => h("div", { class: "steps" }, h("h4", {}, QUESTION[t]), grid(["Step", "AUROC (95% interval)", "Error at 80% answered"], study.steps.filter(m => m.task === t).map(m => [m.step, `${m.auroc.toFixed(2)} (${m.low.toFixed(2)} to ${m.high.toFixed(2)})`, pct(m.error)])))))],
     ["limits", "Limits", h("section", { class: "block" }, h("h2", {}, "What these results cannot tell you"), h("ul", { class: "limits" }, [
       "The claim checker is automatic. People have not yet verified its decisions.", "“Supported” means the source says it. The source can still be wrong, and so can the prediction.",
-      "Each abstention method was tuned on about 66 patients, so a small benefit could have been missed.", "The external dataset has 78 patients, comes from the same centre as Lung1, and has no RNA, radiologist readings or age.", "Intervals treat the trained models as fixed, so they are somewhat too narrow."].map(x => h("li", {}, x))))]], open, "Parts of the results"))];
+      "Each abstention method was tuned on about 66 patients for cancer type and about 28 for EGFR, so a small benefit could have been missed.", "The external dataset has 78 patients, comes from the same centre as Lung1, and has no RNA, radiologist readings or age.", "Intervals treat the trained models as fixed, so they are somewhat too narrow."].map(x => h("li", {}, x))))]], open, "Parts of the results"))];
 }
 // The same file draws the images on GitHub (scripts/draw_diagrams.py).
 const STATUS = { done: ["answer", "Done"], part: ["partial", "Partly done"], next: ["later", "Next"] };
@@ -309,7 +314,7 @@ document.getElementById("theme").addEventListener("click", () => {
 });
 document.querySelector(".skip").addEventListener("click", e => { e.preventDefault(); main.focus(); });
 try {
-  [index, study, drawn] = await Promise.all([json(`${base}/index.json`), json(`${base}/study.json`), json("diagrams.json")]);
+  [index, study, drawn, explain] = await Promise.all([json(`${base}/index.json`), json(`${base}/study.json`), json("diagrams.json"), json("explain.json")]);
   addEventListener("hashchange", go);
   await go(true);
 } catch (e) { main.replaceChildren(h("p", { class: "loading" }, `The data could not be loaded. ${e.message}`)); }
