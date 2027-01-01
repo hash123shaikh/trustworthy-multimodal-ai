@@ -285,9 +285,8 @@ const diagram = g => h("section", { class: "block", id: `d-${g.id}`, tabindex: "
   h("div", { class: "dia" }, g.rows?.map((r, i) => [i > 0 && icon("M12 4v15M6 13.5l6 6 6-6"), r.label && h("p", { class: "tag-line" }, r.label), h("ol", { class: `cards c${r.cols ?? r.cards.length} ${r.flow ? "run" : ""}` }, r.cards.map(card))]),
     g.list && h("ol", { class: "road" }, g.list.map(e => h("li", {}, h("b", {}, e.when), h("div", {}, h("h3", {}, e.t), h("p", {}, e.d)), h("span", { class: `badge ${STATUS[e.status][0]}` }, STATUS[e.status][1]))))),
   g.id === "rag" && h("p", {}, h("b", {}, "Does it help? "), "The explanations follow their sources: with the papers removed, no claim about the literature was kept in 60 tested patients. But it did not measurably improve the choice of when to answer, and people have not yet judged how good the search is."));
-const TAB = { "system": "Whole system", "pillars": "What is new", "data": "Data", "rag": "Sources (RAG)", "uncertainty": "Uncertainty", "agents": "Agents", "roadmap": "Roadmap" };
 const how = open => ["How it works", "how", h("div", {}, h("h1", {}, "How it works"),
-  tabs("how", drawn.diagrams.map(g => [g.id, TAB[g.id] ?? g.title, diagram(g)]), open, "Topics"),
+  tabs("how", drawn.diagrams.map(g => [g.id, g.title, diagram(g)]), open, "Topics"),
   h("p", { class: "after" }, "Technical details, code and the study protocol are on ", h("a", { href: "https://github.com/hash123shaikh/trustworthy-multimodal-ai" }, "GitHub"), "."))];
 
 /* ---------- navigation ---------- */
