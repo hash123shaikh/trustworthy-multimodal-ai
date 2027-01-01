@@ -101,7 +101,7 @@ def test_study_totals_match_the_results_document():
 def test_text_is_never_inserted_as_html():
     for f in ("app.js", "charts.js"):
         assert not re.search(r"innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(", (ROOT / "web" / f).read_text())
-    assert not re.search(r'(src|href)="https?://(?!github\.com)', (ROOT / "web" / "index.html").read_text())  # nothing loads from outside
+    assert not re.search(r'(src|href)="https?://(?!github\.com|hash123shaikh\.github\.io)', (ROOT / "web" / "index.html").read_text())  # nothing loads from outside
 
 
 real = pytest.mark.skipif(not (ROOT / "runs" / "histology" / "external" / "scores.parquet").exists(), reason="no saved runs")

@@ -9,7 +9,8 @@ A case explorer in plain HTML, CSS and JavaScript, with no build step. [Open the
 | File | What it does |
 |---|---|
 | [`index.html`](index.html), [`style.css`](style.css), [`theme.js`](theme.js) | page, look, light and dark mode |
-| [`app.js`](app.js) | the four pages: Overview, Cases, Results, How it works |
+| [`steps.css`](steps.css) | fonts and colours of the portfolio, tabs |
+| [`app.js`](app.js) | the four pages: Overview, Cases, Results, How it works. Long pages are split into tabs, each with its own link |
 | [`charts.js`](charts.js) | charts |
 | [`diagrams.json`](diagrams.json) | text of all diagrams, also drawn as images for the documents by [`scripts/`](../scripts/README.md) |
 | [`data/`](data/README.md) | the patients, their scans and the group results, with credits and licences |

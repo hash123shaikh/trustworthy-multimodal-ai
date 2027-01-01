@@ -1,0 +1,31 @@
+/* The look of the portfolio, and tabs for the long pages. Loaded after style.css. */
+@font-face { font-family: "Source Serif 4"; src: url("fonts/source-serif-4.woff2") format("woff2"); font-weight: 200 900; font-display: swap; }
+@font-face { font-family: "Source Sans 3"; src: url("fonts/source-sans-3.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+:root { --page: #f1f6f9; --accent: oklch(.47 .125 285); --tint: oklch(.94 .025 285); }
+[data-theme="dark"] { --page: #101a21; --panel: #15222b; --accent: oklch(.8 .105 285); --on-accent: #101a21; --tint: oklch(.33 .05 285); }
+body { font-family: "Source Sans 3", system-ui, sans-serif; font-size: 1.0625rem; }
+svg text { font-family: "Source Sans 3", system-ui, sans-serif; }
+[hidden] { display: none !important; }
+h1, h2, .brand { font-family: "Source Serif 4", Georgia, serif; font-weight: 600; letter-spacing: -.01em; }
+h1 { font-size: clamp(1.8rem, 3.6vw, 2.7rem); line-height: 1.12; }
+.block > h2, .panel > h2, .dial h2 { color: var(--accent); font-weight: 600; } .block > h2, .panel > h2 { font-size: 1.45rem; }
+.notice { background: var(--tint); color: var(--ink); } .notice a { color: var(--accent); }
+.top .home { color: var(--soft); text-decoration: none; border-right: 1px solid var(--line); padding: .3rem 1.2rem .3rem 0; } .top .home:hover { text-decoration: underline; }
+main { max-width: 1180px; padding-top: 1.75rem; }
+.panel, .list, .dia, .dial, .flow { border: 1px solid var(--line); border-radius: 10px; } .film, .verdict { border-radius: 10px; }
+
+.tabs { position: sticky; top: 0; z-index: 4; display: flex; flex-wrap: wrap; gap: 0 .25rem; margin: 1.25rem 0; background: var(--page); border-bottom: 1px solid var(--line); }
+.tab { padding: .8rem 1rem; color: var(--soft); text-decoration: none; border-bottom: 3px solid transparent; margin-bottom: -1px; }
+.tab:hover { color: var(--ink); } .tab[aria-current] { color: var(--accent); font-weight: 600; border-color: var(--accent); }
+.pane:focus { outline: none; } .pane > .block { margin-top: 0; } .pane .case, .pane .charts { margin-top: 0; }
+.pager { display: flex; justify-content: space-between; gap: .75rem; margin-top: 1.5rem; }
+.pager a { display: inline-flex; align-items: center; min-height: 2.9rem; padding: .4rem 1.3rem; border: 1px solid var(--accent); border-radius: 6px; color: var(--accent); background: var(--panel); text-decoration: none; font-weight: 600; }
+.pager .next { margin-left: auto; background: var(--accent); color: var(--on-accent); } .pager a:hover { text-decoration: underline; }
+
+.filters { align-self: end; } .filters summary { padding: .5rem 0; color: var(--accent); } .filters[open] { flex-basis: 100%; } .filters > div { display: flex; flex-wrap: wrap; gap: .75rem 1rem; padding-top: .3rem; }
+.more { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-top: 1rem; } .more:empty { display: none; }
+@media (max-width: 700px) { .tabs { position: static; } .tab { padding: .55rem .7rem; } }
+#tab-scan .case { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } #tab-main .charts > .panel { grid-column: 1 / -1; }
+@media (min-width: 861px) { #tab-why .case > .panel:first-child { position: sticky; top: 4.5rem; } }
+@media (max-width: 860px) { #tab-scan .case { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) { .top { row-gap: .5rem; } .top .home { flex-basis: 100%; border: 0; padding: 0; } }
