@@ -283,9 +283,9 @@ cd trustworthy-multimodal-ai
 python3 -m http.server 8600 --directory web    # then open http://127.0.0.1:8600
 ```
 
-<p align="center"><a href="https://hash123shaikh.github.io/trustworthy-multimodal-ai/#/case/histology-315"><img src="docs/images/case.png" width="100%" alt="The case page in the demo: the decision with its reason, a CT scan, and an explanation whose sentences link to their sources"></a></p>
+<p align="center"><a href="https://hash123shaikh.github.io/trustworthy-multimodal-ai/#/case/histology-315"><img src="docs/images/case.png" width="100%" alt="The case page in the demo: the decision with its reason, a CT scan with the tumour outlined, and tabs for the explanation, the risk signals and the true diagnosis"></a></p>
 
-Start with **Cases**. The coloured bar is the decision and its reason. Select `P4` or `L2` to see where a sentence comes from, look for claims the checker removed, and move the slider to go through the scan. The yellow line marks the tumour, where the dataset has an outline. On **Overview**, let the system answer more patients and watch the mistakes grow.
+Start with **Cases**. The coloured bar is the decision and its reason. Open **Explanation and sources** and select `P4` or `L2` to see where a sentence comes from, look for claims the checker removed, and under **Scan and data** move the slider to go through the scan. The yellow line marks the tumour, where the dataset has an outline. On **Overview**, let the system answer more patients and watch the mistakes grow.
 
 Not every kept sentence is true. The checker asks only whether the source says something similar, and Case 315 shows how a doubtful claim can get through.
 
