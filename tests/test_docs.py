@@ -6,7 +6,7 @@ import pytest
 
 from tmai.config import ROOT
 
-SKIP = {"cache", "runs", "external", "labelling", ".git", "archive", ".pytest_cache"}
+SKIP = {"cache", "runs", "external", "labelling", ".git", ".pytest_cache"}
 PAGES = [p for p in ROOT.rglob("*.md") if not SKIP & set(p.relative_to(ROOT).parts)]
 STAGES = sorted((ROOT / "experiments").glob("0*"))
 
@@ -67,7 +67,7 @@ def test_links_to_sections_resolve(page):
 
 
 GUIDED = ["", "docs", "docs/architecture", "docs/study", "docs/results", "experiments", "experiments/configs", "web", "web/data", "tests", "notebooks", "scripts",
-          "requirements", ".claude", "tmai", *(str(p.relative_to(ROOT)) for p in STAGES),
+          "requirements", "tmai", *(str(p.relative_to(ROOT)) for p in STAGES),
           *(str(p.parent.relative_to(ROOT)) for p in (ROOT / "tmai").glob("*/__init__.py"))]
 
 
@@ -93,7 +93,7 @@ def test_version_is_the_same_everywhere():
 
 
 def test_no_disclaimer_banner():
-    """The owner asked for this wording to stay out. The original brief and archived plans are kept as written."""
+    """The owner asked for this wording to stay out. The original brief is kept as written."""
     pages = [p for p in PAGES if p.name != "RESEARCH_BRIEF.md"] + [ROOT / "web" / "index.html", ROOT / "tmai" / "app" / "main.py"]
     assert not [p for p in pages if re.search(r"not for clinical use|research software|research only", p.read_text(), re.I)]
 

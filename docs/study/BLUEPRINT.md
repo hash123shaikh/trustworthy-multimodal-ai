@@ -33,7 +33,7 @@ Everything marked "Added" that is an experiment was run **after** the main resul
 | 11 | Clinical text preparation | Added in 0.5.0 | [`notes.py`](../../tmai/data/notes.py): sections, masked identifiers, dates, negation, doubt and history, duplicates, places kept. Tested on invented notes only, because no cohort has free notes. The study itself uses coded readings. |
 | 12 | Genomic preparation | Done | Genes chosen and scaled on training patients only. Tested. |
 | 13 | Outcome and follow-up | Needs a decision or people | Diagnosis needs no follow-up. Your two-year failure cohort would: see [the rules](datasets.md#outcome). |
-| 14 | Governance and leakage | Added in 0.4.0 | [Leakage table](datasets.md#how-leakage-is-prevented) and [rules](../../.claude/rules/data-governance.md). |
+| 14 | Governance and leakage | Added in 0.4.0 | [Leakage table](datasets.md#how-leakage-is-prevented). |
 
 ## Models
 
@@ -83,10 +83,10 @@ Everything marked "Added" that is an experiment was run **after** the main resul
 
 | # | Point | Status | Where, or why not |
 |---|---|---|---|
-| 34 | Agent organisation | Added in 0.4.0 | [Diagram](../architecture/agents.md). |
-| 35 | Agent responsibilities | Added in 0.4.0 | 12 role files in [`.claude/agents/`](../architecture/agents.md). |
+| 34 | Agent organisation | Added in 0.4.0 | Written for an AI coding assistant after the study. No longer kept here. |
+| 35 | Agent responsibilities | Added in 0.4.0 | 12 role files, written for an AI coding assistant after the study. No longer kept here. |
 | 36 | How agents communicate | Added in 0.4.0 | [13-item report](HANDOVER.md). One owner per file. |
-| 37 | Claude Code configuration | Added in 0.4.0 | Agents, five rule files and `.claude/settings.json`, which blocks the closed external test. |
+| 37 | Claude Code configuration | Added in 0.4.0 | Written for an AI coding assistant after the study. No longer kept here. |
 | 38 | Milestones | Added in 0.4.0 | [Roadmap and status](STATUS.md). |
 | 39 | Phase gates | Added in 0.4.0 | [Roadmap and status](STATUS.md). |
 | 40 | Compute and software | Added in 0.5.0 | [Computer and software](SETUP.md). Docker image tested without a GPU or patient data; DVC tracks the order of steps with checksums only. |
@@ -97,7 +97,7 @@ Everything marked "Added" that is an experiment was run **after** the main resul
 |---|---|---|---|
 | 41 | Possible papers | Needs a decision or people | The negative result can be written up now. A stronger claim needs more patients. |
 | 42 | The most important experiment | Added in 0.4.0 | No uncertainty, predictive, retrieval, or both. No clear gain in histology, worse in EGFR: [histology](../results/histology/uncertainty.md), [EGFR](../results/egfr/uncertainty.md). |
-| 43 | Master agent prompt | Added in 0.4.0 | `.claude/agents/master-orchestrator.md`, with the rules. |
+| 43 | Master agent prompt | Added in 0.4.0 | Written for an AI coding assistant after the study. No longer kept here. |
 | 44 | First commands | Done | [README](../../README.md). |
 
 ## Principles

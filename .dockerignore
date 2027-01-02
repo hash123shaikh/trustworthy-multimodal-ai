@@ -9,13 +9,10 @@
 !notebooks
 !pyproject.toml
 !README.md
-!AGENTS.md
-!CLAUDE.md
 !LICENSE
 !CITATION.cff
 !Dockerfile
 !.dockerignore
 !dvc.yaml
-!.claude
 !requirements
 **/__pycache__

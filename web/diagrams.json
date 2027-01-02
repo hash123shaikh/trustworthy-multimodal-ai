@@ -65,16 +65,6 @@
     {"icon": "search", "tone": "strong", "t": "Unfamiliar patient", "d": "How far is this patient from the training patients?"},
     {"icon": "form", "tone": "plain", "t": "Missing data", "d": "How many of the four data types are missing?"}], "cols": 2},
    {"cards": [{"icon": "shield", "tone": "strong", "t": "Reliability assessment", "d": "Estimated risk of error, enough evidence or not, answer or abstain"}]}]},
- {"id": "agents", "title": "Agent team", "lead": "Role files in .claude/agents/ for continuing the work with Claude Code. They were added after the study.",
-  "rows": [
-   {"cards": [{"icon": "crown", "tone": "strong", "t": "Principal research orchestrator", "d": "Direction, task allocation, integration, quality control and final decisions"}]},
-   {"cols": 2, "cards": [
-    {"n": "01", "icon": "store", "t": "Data engineering", "d": "Finding, loading and preparing datasets"}, {"n": "02", "icon": "scan", "t": "Imaging AI", "d": "Scan encoders and features"},
-    {"n": "03", "icon": "text", "t": "Clinical text", "d": "Text preparation and encoders"}, {"n": "04", "icon": "gene", "t": "Genomics AI", "d": "Gene expression features"},
-    {"n": "05", "icon": "merge", "t": "Multimodal learning", "d": "Fusion and missing data"}, {"n": "06", "icon": "search", "t": "RAG engineering", "d": "Indexing, search and ranking"},
-    {"n": "07", "icon": "chart", "t": "Uncertainty", "d": "Calibration, ensembles, conformal sets"}, {"n": "08", "icon": "check", "t": "Trustworthiness", "d": "Grounding, claim checks, abstention"},
-    {"n": "09", "icon": "form", "t": "Evaluation", "d": "Metrics, statistics and ablations"}, {"n": "10", "icon": "screen", "t": "Application", "d": "The app and its case files"}]},
-   {"cards": [{"icon": "shield", "tone": "green", "t": "Independent scientific auditor", "d": "Reads only. Checks leakage, statistics, claims and reproducibility."}]}]},
  {"id": "roadmap", "title": "Roadmap and status", "lead": "The phases in order, with the gates set for them. Phases 8 and 9 were finished while one part of phase 7, the check by people, was still open.",
   "list": [
    {"when": "Phase 1", "status": "done", "t": "Research design", "d": "Questions, hypotheses and rules written down before any model was trained."},

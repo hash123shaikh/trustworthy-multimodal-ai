@@ -8,7 +8,7 @@ Every point of a longer 47-point version is checked in [BLUEPRINT.md](BLUEPRINT.
 |---|---|---|
 | 1. Objective | CT, radiology readings, RNA, clinical data, literature and similar patients | The outcome is lung cancer type and EGFR status, not two-year locoregional failure. No video: none of the cohorts has it. |
 | 2. Hypotheses | all five tested | [Findings](../../README.md#research-questions-and-answers): two were not met, one is partly supported |
-| 3, 4. Roles and agents | 12 [role files](../architecture/agents.md) | They were written after the study, for continuing it. |
+| 3, 4. Roles and agents | 12 role files | They were written for an AI coding assistant after the study, and are no longer kept here. |
 | 5. Data | three TCIA cohorts, one GEO series, PubMed ([inventory](datasets.md)) | TCGA, GDC, cBioPortal, PubMed Central and Europe PMC are not used. |
 | 6. Data engineering | cohort, missing data, duplicates, splits, leakage checks | Notes preparation is tested on invented notes, because no cohort has free notes. |
 | 7. Models | six image and three text encoders compared, five kinds of fusion | No gene Transformer or pathway features: at most 127 patients have RNA. |

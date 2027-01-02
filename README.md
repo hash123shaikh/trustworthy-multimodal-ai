@@ -381,7 +381,6 @@ The study follows one patient through seven folders. Every folder has its own gu
 | [`notebooks/`](notebooks/README.md) | a tour of the public results |
 | [`tests/`](tests/README.md) | automatic checks |
 | [`scripts/`](scripts/README.md), [`requirements/`](requirements/README.md) | downloads, diagrams, pinned packages |
-| [`.claude/`](.claude/README.md) | agent roles and rules for continuing the work |
 
 `cache/`, `runs/`, `external/` and `labelling/` appear when you run the study. They hold patient-level or downloaded data, so git ignores them. What comes next: [STATUS.md](docs/study/STATUS.md).
 

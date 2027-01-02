@@ -575,41 +575,6 @@
    ]
   ]
  },
- "how/agents": {
-  "lead": "This page is about how the project can be continued, not about how patients are predicted. It shows a set of written roles for AI coding assistants. They were added after the study, so they have no part in the results you saw.",
-  "blocks": [
-   [
-    "What you see",
-    "At the top is the orchestrator, which plans the work, gives out tasks and decides what is accepted. Below it are ten specialists, numbered 01 to 10, from data engineering to the application. At the bottom, in green, is an independent auditor. That makes 12 roles. Each one is a text file that says what the role owns, which rules it follows and when its work is done."
-   ],
-   [
-    "How they work together",
-    "Each file in the project has one owner at a time, so two agents never change the same file at once. Every finished task ends with a report of 13 items, including the result with its interval, what failed and what was fitted on which patients. The auditor can only read. It looks for leakage (test data slipping into training), wrong statistics and claims that do not match the reports."
-   ],
-   [
-    "What they may not do",
-    "Five rule files cover data governance, scientific method, code, testing and model evaluation. Settings block direct runs of the external test and edits to the generated reports. New comparisons must be written into the protocol before they are computed. Negative results and failed runs must be reported like any other."
-   ],
-   [
-    "Keep in mind",
-    "These agents are different from the language model that writes the explanations. That model is part of the tested system; the agents are helpers for programming and checking. An auditor made of software does not replace independent people either. The claims and search results still need human judges."
-   ]
-  ],
-  "terms": [
-   [
-    "Agent",
-    "An AI assistant that is given a role, tools and rules, and then works on a task step by step."
-   ],
-   [
-    "Claude Code",
-    "The programming assistant for which these role files were written."
-   ],
-   [
-    "Protocol",
-    "The written plan of the study, with every later change dated."
-   ]
-  ]
- },
  "how/roadmap": {
   "lead": "The last page shows the order of the work and what is still open. It is there so that you can judge which parts are finished and which conclusions must wait.",
   "blocks": [

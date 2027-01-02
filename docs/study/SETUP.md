@@ -12,7 +12,7 @@ The blueprint suggests one folder per kind of file. This repository has one fold
 | `data/metadata/` | [`datasets.md`](datasets.md) |
 | `configs/` | `experiments/configs/` |
 | `src/` | `tmai/` |
-| `agents/` | `.claude/agents/` |
+| `agents/` | not kept |
 | `checkpoints/` | not kept: the models are small and are trained again from the seed in minutes |
 | `retrieval_index/` | `cache/passage_vectors.npy`; the FAISS index is built from it in seconds |
 | `reports/` | `docs/results/` |

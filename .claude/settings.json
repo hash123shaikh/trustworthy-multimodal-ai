@@ -1,8 +1,0 @@
-{
-  "permissions": {
-    "deny": [
-      "Bash(python experiments/06_external_test/external.py:*)",
-      "Edit(./docs/results/**)"
-    ]
-  }
-}

@@ -11,7 +11,6 @@ Read in this order:
 | [system.md](system.md) | How do the parts work together? With diagrams of the system, data and uncertainty |
 | [rag.md](rag.md) | How are sources found, cited and checked? |
 | [design.md](design.md) | Why was it designed this way? |
-| [agents.md](agents.md) | Which agent roles can continue the work? |
 
 ---
 

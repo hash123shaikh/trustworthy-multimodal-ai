@@ -10,7 +10,6 @@
 | [architecture/system.md](architecture/system.md) | the whole system, data and uncertainty, in diagrams |
 | [architecture/rag.md](architecture/rag.md) | retrieval-augmented generation: search, explanation, checks |
 | [architecture/design.md](architecture/design.md) | the original design and its reasons |
-| [architecture/agents.md](architecture/agents.md) | agent roles for continuing the work |
 | [study/BLUEPRINT.md](study/BLUEPRINT.md) | the 47-point plan: what was done and what was not |
 | [study/datasets.md](study/datasets.md) | datasets, who has which data, leakage safeguards |
 | [study/PROTOCOL.md](study/PROTOCOL.md) | hypotheses, rules and every dated change |
@@ -24,7 +23,6 @@
 | [results/known_item.md](results/known_item.md) | can the search find a known article? |
 | [results/claims.md](results/claims.md) | is the claim checker right? |
 | [results/](results/README.md) | reports written by the experiment stages |
-| `archive/` | finished plans |
 
 ---
 

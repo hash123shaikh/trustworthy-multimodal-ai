@@ -1,6 +1,6 @@
 # Report after a task
 
-Every agent or person who finishes a task fills this in.
+Everyone who finishes a task fills this in.
 
 1. **Task and owner**
 2. **Question** it answers
