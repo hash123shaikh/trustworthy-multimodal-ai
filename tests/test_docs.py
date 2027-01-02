@@ -93,8 +93,8 @@ def test_version_is_the_same_everywhere():
 
 
 def test_no_disclaimer_banner():
-    """The owner asked for this wording to stay out. The original brief is kept as written."""
-    pages = [p for p in PAGES if p.name != "RESEARCH_BRIEF.md"] + [ROOT / "web" / "index.html", ROOT / "tmai" / "app" / "main.py"]
+    """The owner asked for this wording to stay out."""
+    pages = PAGES + [ROOT / "web" / "index.html", ROOT / "tmai" / "app" / "main.py"]
     assert not [p for p in pages if re.search(r"not for clinical use|research software|research only", p.read_text(), re.I)]
 
 
